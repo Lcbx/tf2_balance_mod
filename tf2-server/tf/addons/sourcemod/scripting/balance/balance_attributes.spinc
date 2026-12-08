@@ -114,7 +114,7 @@ stock bool BalanceSetAttribute(int entity, const char[] attribute, const char[] 
     return BalanceApplyAttribute(entity, attribute, key, value, false);
 }
 
-bool BalanceRestoreAttribute(int entity, const char[] attribute, const char[] key)
+stock bool BalanceRestoreAttribute(int entity, const char[] attribute, const char[] key)
 {
     char scopeKey[224];
     if (entity <= MaxClients || !IsValidEntity(entity)
