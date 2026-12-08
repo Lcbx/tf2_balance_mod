@@ -55,6 +55,6 @@ fi
 if [[ -f tf2-server/tf/addons/metamod/sourcemod.vdf && -f tf2-server/tf/addons/sourcemod/scripting/spcomp64.exe && -f tf2-server/tf/addons/sourcemod/bin/sourcemod_mm.x64.dll ]]; then
   echo 'SourceMod already installed; skipping build.'
 else
-  bash "$root/build-sourcemod-tf2.sh"
+  bash "$root/compile-sourcemod-tf2.sh"
 fi
 echo 'Setup complete. Run: bash build-and-start.sh'

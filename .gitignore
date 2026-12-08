@@ -8,7 +8,7 @@
 /sourcemod/
 /steamcmd/
 
-# Track our plugin source within the installed server, but not server files.
+# Keep balance sources alongside SourceMod's scripting files.
 /tf2-server/*
 !/tf2-server/tf/
 /tf2-server/tf/*
@@ -18,4 +18,4 @@
 /tf2-server/tf/addons/sourcemod/*
 !/tf2-server/tf/addons/sourcemod/scripting/
 /tf2-server/tf/addons/sourcemod/scripting/*
-!/tf2-server/tf/addons/sourcemod/scripting/huntsman_balance.sp
+!/tf2-server/tf/addons/sourcemod/scripting/balance/

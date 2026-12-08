@@ -8,9 +8,11 @@ On Windows, install Git for Windows (including Git Bash), Python with pip, Visua
 bash setup-tf2.sh
 ```
 
-The setup script installs SteamCMD and the TF2 dedicated server, installs Metamod:Source 1.12.0.1231, clones SourceMod if necessary, and invokes `build-sourcemod-tf2.sh` to build and install SourceMod and its dependencies. The server download is large. Existing complete server and addon installations are reused. The script stops if it finds an incomplete Metamod or SourceMod installation or an existing SourceMod build directory; inspect these before retrying. It does not configure Visual Studio or Python for you. The build targets x64 TF2 and omits the optional MySQL extension and GeoIP database.
+The setup script installs SteamCMD and the TF2 dedicated server, installs Metamod:Source 1.12.0.1231, clones SourceMod if necessary, and invokes `compile-sourcemod-tf2.sh` to build and install SourceMod and its dependencies. The server download is large. Existing complete server and addon installations are reused. The script stops if it finds an incomplete Metamod or SourceMod installation or an existing SourceMod build directory; inspect these before retrying. It does not configure Visual Studio or Python for you. The build targets x64 TF2 and omits the optional MySQL extension and GeoIP database.
 
 The SourceMod checkout uses its development branch, and SourceMod and build dependency branches can change over time. A fresh setup may therefore differ from an earlier build. A source build does not prove that binaries are safe. The previously downloaded SourceMod release ZIP was quarantined by Defender and is not used by these scripts.
+
+Download [tr_walkway from GameBanana](https://gamebanana.com/mods/74812) and extract `tr_walkway_rc2.bsp` from the archive into `tf2-server/tf/maps/`. The map is a third-party download and is not installed by `setup-tf2.sh`. Follow any installation instructions included with the download for additional files.
 
 ## Build and play
 
@@ -18,8 +20,20 @@ The SourceMod checkout uses its development branch, and SourceMod and build depe
 bash build-and-start.sh
 ```
 
-This compiles `huntsman_balance.sp` in the server's SourceMod scripting directory into the plugins directory, then starts the 64-bit TF2 server on `cp_badlands` in insecure LAN mode. In the server console, use `meta list`, `sm version`, and `sm plugins list` to verify installation. In TF2's developer console, connect with `connect 127.0.0.1:27015`.
+This compiles every `.sp` file in `tf2-server/tf/addons/sourcemod/scripting/balance/`, prompts for a password, then starts the 64-bit TF2 server on `tr_walkway_rc2` in insecure LAN mode. The script enables `sv_allow_point_servercommand always` so the map can run its bot controls; this also allows other loaded maps to issue server commands for the lifetime of the server. The map and its bots on a dedicated server have not been tested. The same password is used to join and for RCON. It appears in the server process command line, so choose one you don't use elsewhere. In the server console, use `meta list`, `sm version`, and `sm plugins list` to verify installation. In TF2's developer console, connect using the IP and SV port reported by the server, for example `connect 192.168.1.29:27015` (your IP can differ), and enter the password when prompted. On the server computer, `connect 127.0.0.1:27015` may also work.
 
-`tf2-server/tf/addons/sourcemod/scripting/huntsman_balance.sp` contains the Huntsman change. Its in-game chat message describes the 15% projectile speed bonus; it does not change the standard item tooltip. Actual play testing is still needed. Plugins only affect the server running them.
+The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB walkway map. Direct downloads can be slow. If the client still reports a missing map, check that `cl_downloadfilter` is set to `all` in the client console, or copy the server's `tr_walkway_rc2.bsp` into the client's `Team Fortress 2/tf/maps/` folder.
+
+`tf2-server/tf/addons/sourcemod/scripting/balance/huntsman_balance.sp` contains the Huntsman change. Its in-game chat message describes the projectile speed bonus; it does not change the standard item tooltip. Actual play testing is still needed. Plugins only affect the server running them.
+
+## Reload while the server is running
+
+After editing a source file, run this from a separate Git Bash window:
+
+```bash
+bash reload-balance.sh
+```
+
+The script compiles every balance source and prompts for the password chosen when starting the server, then reloads each plugin over RCON. New plugins are loaded if they aren't already running. Enter the password without quotes; it won't be displayed. Keep it secret: RCON grants server command access. The default address is 192.168.1.29:27015. To use a different address or port, set them for the command, for example `TF2_RCON_HOST=192.168.1.29 TF2_RCON_PORT=27015 bash reload-balance.sh`. Use `bash reload-balance.sh --build-only` to compile without contacting the server.
 
 Reference: [Building SourceMod](https://wiki.alliedmods.net/Building_SourceMod).
