@@ -4,49 +4,99 @@
 #include <sourcemod>
 #include <sdkhooks>
 #include <sdktools>
+#include "balance_common.spinc"
+#include "balance_attributes.spinc"
+
+#define ARROW_SPEED_SCALE 1.15
 
 public Plugin myinfo =
 {
     name = "Huntsman Balance",
     author = "TF2 balance mod",
-    description = "Huntsman arrows travel 15% faster",
+    description = "Huntsman arrows travel faster and crits become mini-crits",
     version = "1.0"
 };
 
+ArrayList g_Bows;
+
 public void OnPluginStart()
 {
+    g_Bows = new ArrayList();
     RegConsoleCmd("sm_balance", Command_Balance);
+    HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
+    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
     {
         if (IsClientInGame(client))
-            OnClientPutInServer(client);
+            RequestFrame(ApplyToClient, GetClientUserId(client));
     }
 }
 
-public void OnClientPutInServer(int client)
+public void OnMapStart()
 {
-    SDKHook(client, SDKHook_WeaponSwitchPost, OnWeaponSwitch);
+    BalanceAttributesOnMapStart();
+    g_Bows.Clear();
+}
+
+public void OnPluginEnd()
+{
+    for (int i = 0; i < g_Bows.Length; i++)
+    {
+        int weapon = EntRefToEntIndex(g_Bows.Get(i));
+        if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
+            BalanceRestoreAttribute(weapon, "crits_become_minicrits", "crits");
+    }
+    BalanceAttributesShutdown();
+}
+
+public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
+{
+    RequestFrame(ApplyToClient, event.GetInt("userid"));
+}
+
+public void ApplyToClient(any userid)
+{
+    int client = GetClientOfUserId(userid);
+    if (!BalanceIsClass(client, TFClass_Sniper) || !IsPlayerAlive(client))
+        return;
+
+    int weapon = GetPlayerWeaponSlot(client, 0);
+    if (!IsHuntsman(weapon))
+        return;
+
+    int reference = EntIndexToEntRef(weapon);
+    if (g_Bows.FindValue(reference) == -1)
+        g_Bows.Push(reference);
+    else if (!BalanceRestoreAttribute(weapon, "crits_become_minicrits", "crits"))
+        return;
+
+    BalanceSetAttribute(weapon, "crits_become_minicrits", "crits", 1.0);
 }
 
 bool IsHuntsman(int weapon)
 {
-    if (weapon <= MaxClients || !IsValidEntity(weapon))
-        return false;
     char classname[64];
-    GetEntityClassname(weapon, classname, sizeof(classname));
-    return StrEqual(classname, "tf_weapon_compound_bow");
+    return BalanceWeaponClassname(weapon, classname, sizeof(classname))
+        && StrEqual(classname, "tf_weapon_compound_bow");
 }
 
-public void OnWeaponSwitch(int client, int weapon)
+void PrintHuntsmanBalance(int client)
 {
-    if (IsHuntsman(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Huntsman: +15%% arrow projectile speed.");
+    char speed[24];
+    BalanceFormatPercentChange(speed, sizeof(speed), ARROW_SPEED_SCALE);
+    PrintToChat(client, "\x04[Balance]\x01 Huntsman: %s arrow projectile speed; crits become mini-crits.", speed);
+}
+
+public void BalanceOnWeaponSwitch(int client, int weapon)
+{
+    if (BalanceIsClass(client, TFClass_Sniper) && IsHuntsman(weapon))
+        PrintHuntsmanBalance(client);
 }
 
 public Action Command_Balance(int client, int args)
 {
     if (client > 0)
-        PrintToChat(client, "\x04[Balance]\x01 Huntsman: +15%% arrow projectile speed.");
+        PrintHuntsmanBalance(client);
     return Plugin_Handled;
 }
 
@@ -71,6 +121,6 @@ public void BoostArrow(any reference)
         return;
     float velocity[3];
     GetEntPropVector(arrow, Prop_Data, "m_vecAbsVelocity", velocity);
-    ScaleVector(velocity, 1.15);
+    ScaleVector(velocity, ARROW_SPEED_SCALE);
     TeleportEntity(arrow, NULL_VECTOR, NULL_VECTOR, velocity);
 }

@@ -1,0 +1,48 @@
+#if defined _balance_common_included
+    #endinput
+#endif
+#define _balance_common_included
+
+#include <sdkhooks>
+#include <tf2_stocks>
+
+// Each plugin supplies this callback for its own weapon switch message.
+forward void BalanceOnWeaponSwitch(int client, int weapon);
+
+void BalanceHookConnectedClients()
+{
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsClientInGame(client))
+            OnClientPutInServer(client);
+    }
+}
+
+public void OnClientPutInServer(int client)
+{
+    SDKHook(client, SDKHook_WeaponSwitchPost, BalanceOnWeaponSwitch);
+}
+
+bool BalanceIsClass(int client, TFClassType playerClass)
+{
+    return client > 0 && client <= MaxClients && IsClientInGame(client)
+        && TF2_GetPlayerClass(client) == playerClass;
+}
+
+bool BalanceWeaponClassname(int weapon, char[] classname, int maxlength)
+{
+    if (weapon <= MaxClients || !IsValidEntity(weapon))
+        return false;
+    GetEntityClassname(weapon, classname, maxlength);
+    return true;
+}
+
+void BalanceFormatPercentChange(char[] result, int maxlength, float multiplier)
+{
+    // SourceMod's float formatting can truncate a value just below a decimal
+    // boundary. Round first and format with integer arithmetic.
+    int percents = RoundToNearest( multiplier * 100.0 - 100.0 );
+    bool negative = percents < 0;
+    if (negative) percents = -percents;
+    Format(result, maxlength, "%s%i%%", negative ? "-" : "+", percents);
+}

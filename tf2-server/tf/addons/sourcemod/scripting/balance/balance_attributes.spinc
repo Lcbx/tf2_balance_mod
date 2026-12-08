@@ -1,0 +1,132 @@
+#if defined _balance_attributes_included
+    #endinput
+#endif
+#define _balance_attributes_included
+
+#include <sourcemod>
+#include <sdktools>
+
+// State belongs to the plugin that includes this file, not to all plugins.
+int g_BalanceAttributeScriptRef = INVALID_ENT_REFERENCE;
+
+// Call on map start, and call Shutdown after restoring tracked entities on unload.
+void BalanceAttributesOnMapStart()
+{
+    g_BalanceAttributeScriptRef = INVALID_ENT_REFERENCE;
+}
+
+void BalanceAttributesShutdown()
+{
+    int script = EntRefToEntIndex(g_BalanceAttributeScriptRef);
+    if (script != INVALID_ENT_REFERENCE && IsValidEntity(script))
+        RemoveEntity(script);
+    g_BalanceAttributeScriptRef = INVALID_ENT_REFERENCE;
+}
+
+// Attribute names and keys are inserted into Squirrel string literals.
+bool BalanceAttributesSafeText(const char[] text)
+{
+    int length = strlen(text);
+    if (length == 0 || length > 96)
+        return false;
+    for (int i = 0; i < length; i++)
+    {
+        if (text[i] < ' ' || text[i] == '"' || text[i] == 92)
+            return false;
+    }
+    return true;
+}
+
+bool BalanceAttributesKey(const char[] key, char[] result, int maxlength)
+{
+    char plugin[PLATFORM_MAX_PATH];
+    GetPluginFilename(INVALID_HANDLE, plugin, sizeof(plugin));
+    // SourceMod can return a Windows path for plugins in subdirectories.
+    for (int i = 0; plugin[i] != '\0'; i++)
+    {
+        if (plugin[i] == 92)
+            plugin[i] = '/';
+    }
+    if (!BalanceAttributesSafeText(key) || !BalanceAttributesSafeText(plugin))
+    {
+        LogError("Invalid attribute tracking key or plugin filename");
+        return false;
+    }
+    // The full filename separates plugins; the key separates each owned change.
+    return Format(result, maxlength, "balance:%s:%s", plugin, key) < maxlength - 1;
+}
+
+// A successful return verifies the expected value through the item itself.
+// A bad script, unknown attribute or conflicting change reports failure.
+bool BalanceAttributesRun(const char[] code)
+{
+    int script = EntRefToEntIndex(g_BalanceAttributeScriptRef);
+    if (script == INVALID_ENT_REFERENCE || !IsValidEntity(script))
+    {
+        script = CreateEntityByName("logic_script");
+        if (script == -1 || !DispatchSpawn(script))
+        {
+            LogError("Could not create logic_script for balance attributes");
+            return false;
+        }
+        g_BalanceAttributeScriptRef = EntIndexToEntRef(script);
+    }
+
+    DispatchKeyValue(script, "targetname", "balance_attribute_pending");
+    SetVariantString(code);
+    if (!AcceptEntityInput(script, "RunScriptCode"))
+        return false;
+
+    char status[32];
+    GetEntPropString(script, Prop_Data, "m_iName", status, sizeof(status));
+    return StrEqual(status, "balance_attribute_ok");
+}
+
+// Each key identifies one attribute per entity. GetAttribute cannot tell a
+// built-in value from a runtime value, so restoring a previous value may create
+// a runtime override. Other plugins changing the same attribute must coordinate.
+bool BalanceApplyAttribute(int entity, const char[] attribute, const char[] key, float value, bool multiply)
+{
+    char scopeKey[224];
+    if (entity <= MaxClients || !IsValidEntity(entity)
+        || !BalanceAttributesSafeText(attribute) || !BalanceAttributesKey(key, scopeKey, sizeof(scopeKey)))
+        return false;
+
+    char code[1024];
+    Format(code, sizeof(code),
+        "local w=EntIndexToHScript(%d);local k=\"%s\";local a=\"%s\";if(w!=null){w.ValidateScriptScope();local s=w.GetScriptScope();if(!(k in s)){local v=w.GetAttribute(a,-999.0);local n=%.8f;if(%d) n *= (v == -999.0 ? 1.0 : v);w.AddAttribute(a,n,-1.0);local x=w.GetAttribute(a,-999.0);if(x>n-0.0001 && x<n+0.0001){s[k]<-{attribute=a,old=v,applied=n};self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}}",
+        entity, scopeKey, attribute, value, multiply ? 1 : 0);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Failed to apply attribute '%s' with key '%s' to entity %d", attribute, key, entity);
+    return false;
+}
+
+// Use multiplication for relative changes to an existing float attribute.
+stock bool BalanceApplyAttributeMultiplier(int entity, const char[] attribute, const char[] key, float multiplier)
+{
+    return BalanceApplyAttribute(entity, attribute, key, multiplier, true);
+}
+
+// Use a direct value for switches and other non-multiplicative attributes.
+stock bool BalanceSetAttribute(int entity, const char[] attribute, const char[] key, float value)
+{
+    return BalanceApplyAttribute(entity, attribute, key, value, false);
+}
+
+bool BalanceRestoreAttribute(int entity, const char[] attribute, const char[] key)
+{
+    char scopeKey[224];
+    if (entity <= MaxClients || !IsValidEntity(entity)
+        || !BalanceAttributesSafeText(attribute) || !BalanceAttributesKey(key, scopeKey, sizeof(scopeKey)))
+        return false;
+
+    char code[1024];
+    Format(code, sizeof(code),
+        "local w=EntIndexToHScript(%d);local k=\"%s\";local a=\"%s\";if(w!=null){local s=w.GetScriptScope();if(s!=null && (k in s)){local r=s[k];local v=w.GetAttribute(a,-999.0);if(r.attribute==a && v>r.applied-0.0001 && v<r.applied+0.0001){if(r.old == -999.0) w.RemoveAttribute(a);else w.AddAttribute(a,r.old,-1.0);local x=w.GetAttribute(a,-999.0);if(x>r.old-0.0001 && x<r.old+0.0001){delete s[k];self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}}else{self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}",
+        entity, scopeKey, attribute);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Failed to restore attribute '%s' with key '%s' on entity %d (it may have changed)", attribute, key, entity);
+    return false;
+}
