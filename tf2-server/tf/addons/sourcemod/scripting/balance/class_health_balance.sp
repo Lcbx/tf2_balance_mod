@@ -12,7 +12,7 @@ public Plugin myinfo =
 {
     name = "Class Health Balance",
     author = "TF2 balance mod",
-    description = "+15 base health for Scout, Engineer, Sniper, and Spy",
+    description = "bump light classes and pyro's base health",
     version = "1.0"
 };
 
@@ -85,19 +85,20 @@ void PrintClassBalance(int client, TFClassType playerClass)
         case TFClass_Engineer: strcopy(name, sizeof(name), "Engineer");
         case TFClass_Sniper: strcopy(name, sizeof(name), "Sniper");
         case TFClass_Spy: strcopy(name, sizeof(name), "Spy");
+        case TFClass_Pyro: strcopy(name, sizeof(name), "Pyro");
     }
 
     int bonus = RoundToNearest(HEALTH_BONUS);
     int magnitude = bonus < 0 ? -bonus : bonus;
     PrintToChat(client, "\x04[Balance]\x01 %s: %s%d base health (%d before equipment).",
-        name, bonus < 0 ? "-" : "+", magnitude, 125 + bonus);
+        name, bonus < 0 ? "-" : "+", magnitude, (playerClass == TFClass_Pyro ? 175 : 125) + bonus);
 }
 
 bool HasHealthBonusClass(int client)
 {
     TFClassType playerClass = TF2_GetPlayerClass(client);
     return playerClass == TFClass_Scout || playerClass == TFClass_Engineer
-        || playerClass == TFClass_Sniper || playerClass == TFClass_Spy;
+        || playerClass == TFClass_Sniper || playerClass == TFClass_Spy || playerClass == TFClass_Pyro;
 }
 
 bool UpdateClassHealth(int client)

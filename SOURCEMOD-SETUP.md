@@ -32,6 +32,10 @@ The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB
 
 `class_health_balance.sp` adds 15 maximum health to Scout, Engineer, Sniper, and Spy: their ordinary 125 base health becomes 140. This uses a player attribute so item health bonuses and penalties still apply. The attribute also affects TF2's normal overheal calculation. The change is removed when the plugin is unloaded or a player switches to another class.
 
+`heavy_speed_balance.sp` gives Heavy a movement speed multiplier of 240/230, bringing his normal speed from 230 to 240 units per second. It also scales movement with other speed modifiers, including while the minigun is spun up. The bonus is removed on class change or plugin unload.
+
+`spy_knife_balance.sp` reduces Spy's movement speed by 5% while a knife is active, unless he is disguised or cloaked. The multiplier is applied to the knife's active-weapon speed attribute and stacks with other speed modifiers. A chat message appears when switching to the knife.
+
 `balance_attributes.spinc` provides helpers for setting, multiplying, and restoring float attributes via TF2's VScript. A plugin using it should track modified entities, restore each attribute before unloading or reapplying, call `BalanceAttributesOnMapStart` at map start, and call `BalanceAttributesShutdown` after restoration. Give each change a distinct key; the helper also namespaces it by plugin filename. The helpers check the resulting attribute value and log failures. TF2's VScript getter does not distinguish a built-in value from a runtime value, so restoring a pre-existing value can create a runtime override. Plugins that modify the same attribute must coordinate; separate keys do not make those changes stack safely.
 
 ## Reload while the server is running
