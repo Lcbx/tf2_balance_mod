@@ -7,14 +7,15 @@
 #include "balance_attributes.spinc"
 
 #define DAMAGE_SCALE (0.75)
-#define INTERVAL_SCALE (1.0 / 1.3)
 #define AMMO_SCALE (14.0 / 25.0)
+#define CHARGE_RATE_SCALE (1.25)
+#define INTERVAL_SCALE (1.0 / 1.25)
 
 public Plugin myinfo =
 {
     name = "Sniper Rifle Balance",
     author = "TF2 balance mod",
-    description = "Sniper rifle has less ammo & dmg, fires faster",
+    description = "Sniper rifle has less ammo & dmg, fires and charges faster, has tracers",
     version = "1.0"
 };
 
@@ -70,18 +71,21 @@ public void BalanceOnWeaponSwitch(int client, int weapon)
     if (!BalanceIsClass(client, TFClass_Sniper) || !IsRifle(weapon))
         return;
 
-    char damage[24], rate[24], ammo[24];
+    char damage[24], ammo[24], rate[24], charge[24];
     BalanceFormatPercentChange(damage, sizeof(damage), DAMAGE_SCALE);
-    BalanceFormatPercentChange(rate, sizeof(rate), 1.0 / INTERVAL_SCALE);
     BalanceFormatPercentChange(ammo, sizeof(ammo), AMMO_SCALE);
-    PrintToChat(client, "\x04[Balance]\x01 Sniper Rifle: %s damage, %s firing rate, %s max primary ammo.", damage, rate, ammo);
+    BalanceFormatPercentChange(rate, sizeof(rate), 1.0 / INTERVAL_SCALE);
+    BalanceFormatPercentChange(charge, sizeof(charge), CHARGE_RATE_SCALE);
+    PrintToChat(client, "\x04[Balance]\x01 Sniper Rifle: %s damage, %s max ammo, %s firing rate, %s charge rate; shots leave tracers.", damage, ammo, rate, charge);
 }
 
 void RestoreRifle(int weapon)
 {
     BalanceRestoreAttribute(weapon, "damage penalty", "damage");
-    BalanceRestoreAttribute(weapon, "faster reload rate", "reload");
     BalanceRestoreAttribute(weapon, "maxammo primary reduced", "ammo");
+    BalanceRestoreAttribute(weapon, "faster reload rate", "reload");
+    BalanceRestoreAttribute(weapon, "SRifle Charge rate increased", "charge");
+    BalanceRestoreAttribute(weapon, "sniper fires tracer", "tracer");
 }
 
 public void ApplyToClient(any userid)
@@ -101,6 +105,8 @@ public void ApplyToClient(any userid)
         RestoreRifle(weapon);
 
     BalanceApplyAttributeMultiplier(weapon, "damage penalty", "damage", DAMAGE_SCALE);
-    BalanceApplyAttributeMultiplier(weapon, "faster reload rate", "reload", INTERVAL_SCALE);
     BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE);
+    BalanceApplyAttributeMultiplier(weapon, "faster reload rate", "reload", INTERVAL_SCALE);
+    BalanceApplyAttributeMultiplier(weapon, "SRifle Charge rate increased", "charge", CHARGE_RATE_SCALE);
+    BalanceSetAttribute(weapon, "sniper fires tracer", "tracer", 1.0);
 }
