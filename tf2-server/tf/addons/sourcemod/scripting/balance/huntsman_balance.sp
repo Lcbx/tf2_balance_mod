@@ -8,12 +8,13 @@
 #include "balance_attributes.spinc"
 
 #define ARROW_SPEED_SCALE 1.15
+#define AMMO_SCALE (9.0 / 12.0)
 
 public Plugin myinfo =
 {
     name = "Huntsman Balance",
     author = "TF2 balance mod",
-    description = "Huntsman arrows travel faster and crits become mini-crits",
+    description = "Huntsman arrow speed, crit, and ammo changes",
     version = "1.0"
 };
 
@@ -44,7 +45,10 @@ public void OnPluginEnd()
     {
         int weapon = EntRefToEntIndex(g_Bows.Get(i));
         if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
+        {
             BalanceRestoreAttribute(weapon, "crits_become_minicrits", "crits");
+            BalanceRestoreAttribute(weapon, "maxammo primary reduced", "ammo");
+        }
     }
     BalanceAttributesShutdown();
 }
@@ -67,10 +71,16 @@ public void ApplyToClient(any userid)
     int reference = EntIndexToEntRef(weapon);
     if (g_Bows.FindValue(reference) == -1)
         g_Bows.Push(reference);
-    else if (!BalanceRestoreAttribute(weapon, "crits_become_minicrits", "crits"))
-        return;
+    else
+    {
+        bool restoredCrits = BalanceRestoreAttribute(weapon, "crits_become_minicrits", "crits");
+        bool restoredAmmo = BalanceRestoreAttribute(weapon, "maxammo primary reduced", "ammo");
+        if (!restoredCrits || !restoredAmmo)
+            return;
+    }
 
     BalanceSetAttribute(weapon, "crits_become_minicrits", "crits", 1.0);
+    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE);
 }
 
 bool IsHuntsman(int weapon)
@@ -82,9 +92,11 @@ bool IsHuntsman(int weapon)
 
 void PrintHuntsmanBalance(int client)
 {
-    char speed[24];
+    char speed[24], ammo[24];
     BalanceFormatPercentChange(speed, sizeof(speed), ARROW_SPEED_SCALE);
-    PrintToChat(client, "\x04[Balance]\x01 Huntsman: %s arrow projectile speed; crits become mini-crits.", speed);
+    BalanceFormatPercentChange(ammo, sizeof(ammo), AMMO_SCALE);
+    PrintToChat(client, "\x04[Balance]\x01 Huntsman: %s arrow projectile speed; %s max arrows; crits become mini-crits.", speed, ammo);
+
 }
 
 public void BalanceOnWeaponSwitch(int client, int weapon)

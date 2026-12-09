@@ -5,6 +5,7 @@
 
 #include <sdkhooks>
 #include <tf2_stocks>
+#include "balance_attributes.spinc"
 
 // Each plugin supplies this callback for its own weapon switch message.
 forward void BalanceOnWeaponSwitch(int client, int weapon);
@@ -37,7 +38,73 @@ bool BalanceWeaponClassname(int weapon, char[] classname, int maxlength)
     return true;
 }
 
-void BalanceFormatPercentChange(char[] result, int maxlength, float multiplier)
+// Runtime attributes do not remove excess ammo that a player already has.
+stock void BalanceClampWeaponAmmo(int client, int weapon, int limit)
+{
+    if (client <= 0 || client > MaxClients || !IsClientInGame(client)
+        || weapon <= MaxClients || !IsValidEntity(weapon) || limit < 0)
+        return;
+
+    int ammoType = GetEntProp(weapon, Prop_Send, "m_iPrimaryAmmoType");
+    if (ammoType >= 0 && ammoType < GetEntPropArraySize(client, Prop_Send, "m_iAmmo")
+        && GetEntProp(client, Prop_Send, "m_iAmmo", _, ammoType) > limit)
+        SetEntProp(client, Prop_Send, "m_iAmmo", limit, _, ammoType);
+}
+
+// Set limit to clamp existing ammo; -1 leaves it unchanged. Restore the
+// attribute with key "ammo" on unload or before reapplying it.
+stock bool BalanceApplyWeaponAmmoMultiplier(int client, int weapon, const char[] attribute, float multiplier, int limit = -1)
+{
+    if (!BalanceApplyAttributeMultiplier(weapon, attribute, "ammo", multiplier))
+        return false;
+
+    if (limit >= 0)
+        BalanceClampWeaponAmmo(client, weapon, limit);
+    return true;
+}
+
+// Return the living enemy attacker, or 0 for invalid, self, or friendly damage.
+stock int BalanceEventEnemyAttacker(Event event)
+{
+    int attacker = GetClientOfUserId(event.GetInt("attacker"));
+    int victim = GetClientOfUserId(event.GetInt("userid"));
+    if (attacker <= 0 || !IsClientInGame(attacker) || !IsPlayerAlive(attacker)
+        || victim <= 0 || !IsClientInGame(victim) || attacker == victim
+        || GetClientTeam(attacker) == GetClientTeam(victim))
+        return 0;
+    return attacker;
+}
+
+stock int BalanceDamageAttacker(Event event)
+{
+    return event.GetInt("damageamount") > 0 ? BalanceEventEnemyAttacker(event) : 0;
+}
+
+stock int BalanceKillAttacker(Event event)
+{
+    return (event.GetInt("death_flags") & TF_DEATHFLAG_DEADRINGER) ? 0 : BalanceEventEnemyAttacker(event);
+}
+
+// Heal up to the player's current maximum without reducing existing overheal.
+// Pass full=true to restore all missing health; amount is ignored in that case.
+// Plugins using this helper must manage BalanceAttributesOnMapStart/Shutdown.
+stock bool BalanceHealClient(int client, int amount, bool full = false)
+{
+    if (client <= 0 || client > MaxClients || !IsClientInGame(client)
+        || !IsPlayerAlive(client) || (!full && amount <= 0))
+        return false;
+
+    char code[384];
+    Format(code, sizeof(code),
+        "local p=EntIndexToHScript(%d);if(p!=null){local hp=p.GetHealth();local max=p.GetMaxHealth();if(hp<max){if(%d) hp=max;else{hp+=%d;if(hp>max) hp=max;}p.SetHealth(hp);}self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}",
+        client, full ? 1 : 0, amount);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Could not heal client %d", client);
+    return false;
+}
+
+stock void BalanceFormatPercentChange(char[] result, int maxlength, float multiplier)
 {
     // SourceMod's float formatting can truncate a value just below a decimal
     // boundary. Round first and format with integer arithmetic.

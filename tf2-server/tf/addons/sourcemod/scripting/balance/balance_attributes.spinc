@@ -114,6 +114,44 @@ stock bool BalanceSetAttribute(int entity, const char[] attribute, const char[] 
     return BalanceApplyAttribute(entity, attribute, key, value, false);
 }
 
+// Set an on/off attribute to zero and keep its exact original value in VScript.
+// Some integer-backed attributes appear as tiny floats and must not be rounded
+// or compared using the tolerance used by the normal float attribute helpers.
+// Use a unique key and restore with BalanceRestoreDisabledAttribute.
+stock bool BalanceDisableAttribute(int entity, const char[] attribute, const char[] key)
+{
+    char scopeKey[224];
+    if (entity <= MaxClients || !IsValidEntity(entity)
+        || !BalanceAttributesSafeText(attribute) || !BalanceAttributesKey(key, scopeKey, sizeof(scopeKey)))
+        return false;
+
+    char code[1536];
+    Format(code, sizeof(code),
+        "local w=EntIndexToHScript(%d);local k=\"%s\";local a=\"%s\";if(w!=null){w.ValidateScriptScope();local s=w.GetScriptScope();local v=w.GetAttribute(a,-999.0);if(k in s){local r=s[k];if(r.attribute==a && v==0.0) self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}else{w.AddAttribute(a,0.0,-1.0);if(w.GetAttribute(a,-999.0)==0.0){s[k]<-{attribute=a,old=v};self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}}",
+        entity, scopeKey, attribute);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Failed to disable attribute '%s' with key '%s' on entity %d", attribute, key, entity);
+    return false;
+}
+
+stock bool BalanceRestoreDisabledAttribute(int entity, const char[] attribute, const char[] key)
+{
+    char scopeKey[224];
+    if (entity <= MaxClients || !IsValidEntity(entity)
+        || !BalanceAttributesSafeText(attribute) || !BalanceAttributesKey(key, scopeKey, sizeof(scopeKey)))
+        return false;
+
+    char code[1536];
+    Format(code, sizeof(code),
+        "local w=EntIndexToHScript(%d);local k=\"%s\";local a=\"%s\";if(w!=null){local s=w.GetScriptScope();if(s==null || !(k in s)){self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}else{local r=s[k];local v=w.GetAttribute(a,-999.0);if(r.attribute==a && v==0.0){local old=r.old;if(old == -999.0) w.RemoveAttribute(a);else w.AddAttribute(a,old,-1.0);if(w.GetAttribute(a,-999.0)==old){delete s[k];self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}}}",
+        entity, scopeKey, attribute);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Failed to restore disabled attribute '%s' with key '%s' on entity %d (it may have changed)", attribute, key, entity);
+    return false;
+}
+
 stock bool BalanceRestoreAttribute(int entity, const char[] attribute, const char[] key)
 {
     char scopeKey[224];

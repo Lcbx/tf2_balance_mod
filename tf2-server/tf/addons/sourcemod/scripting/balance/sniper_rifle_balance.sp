@@ -102,15 +102,5 @@ public void ApplyToClient(any userid)
 
     BalanceApplyAttributeMultiplier(weapon, "damage penalty", "damage", DAMAGE_SCALE);
     BalanceApplyAttributeMultiplier(weapon, "faster reload rate", "reload", INTERVAL_SCALE);
-    BalanceApplyAttributeMultiplier(weapon, "maxammo primary reduced", "ammo", AMMO_SCALE);
-
-    // Inventory can already have been filled before the attribute was added.
-    int ammoType = GetEntProp(weapon, Prop_Send, "m_iPrimaryAmmoType");
-    if (ammoType >= 0 && ammoType < GetEntPropArraySize(client, Prop_Send, "m_iAmmo"))
-    {
-        int ammo = GetEntProp(client, Prop_Send, "m_iAmmo", _, ammoType);
-        int limit = RoundToFloor(25.0 * AMMO_SCALE);
-        if (ammo > limit)
-            SetEntProp(client, Prop_Send, "m_iAmmo", limit, _, ammoType);
-    }
+    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE);
 }
