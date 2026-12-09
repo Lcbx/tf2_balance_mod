@@ -1,71 +1,117 @@
 # TF2 balance mod
 
+This project runs balance changes as SourceMod plugins on a TF2 dedicated server. The plugin sources and shared includes live in `tf2-server/tf/addons/sourcemod/scripting/balance/`; they are tracked in Git, while the server and third-party checkouts are ignored. Changes apply only on this server. Standard client item tooltips do not automatically reflect them.
+
 ## First-time setup
 
-On Windows, install Git for Windows (including Git Bash), Python with pip, Visual Studio 2022 C++ desktop tools, and a Windows SDK. From Git Bash in this workspace, run:
+Install Git for Windows (including Git Bash), Python with pip, Visual Studio 2022 with the C++ desktop workload, and a Windows SDK. From Git Bash at the project root, run:
 
 ```bash
 bash setup-tf2.sh
 ```
 
-The setup script installs SteamCMD and the TF2 dedicated server, installs Metamod:Source 1.12.0.1231, clones SourceMod if necessary, and invokes `compile-sourcemod-tf2.sh` to build and install SourceMod and its dependencies. The server download is large. Existing complete server and addon installations are reused. The script stops if it finds an incomplete Metamod or SourceMod installation or an existing SourceMod build directory; inspect these before retrying. It does not configure Visual Studio or Python for you. The build targets x64 TF2 and omits the optional MySQL extension and GeoIP database.
+This downloads SteamCMD, installs the TF2 dedicated server and Metamod:Source, and builds SourceMod from source. The server download is large. Existing complete installations are reused; incomplete installations and an existing SourceMod build directory need inspection before retrying. The script does not install Visual Studio or Python. SourceMod and dependency branches can change, so fresh builds may differ. The x64 build omits the optional MySQL extension and GeoIP database. The previously quarantined SourceMod release ZIP is not used.
 
-The SourceMod checkout uses its development branch, and SourceMod and build dependency branches can change over time. A fresh setup may therefore differ from an earlier build. A source build does not prove that binaries are safe. The previously downloaded SourceMod release ZIP was quarantined by Defender and is not used by these scripts.
+**Fresh checkout limitation:** `compile-sourcemod-tf2.sh` currently permits tracked `.sp` files in a fresh SourceMod directory but rejects the tracked `.spinc` includes as unexpected files. Inspect the script and resolve that check before relying on a clean setup; the current installed server does not need rebuilding for balance changes.
 
-Download [tr_walkway from GameBanana](https://gamebanana.com/mods/74812) and extract `tr_walkway_rc2.bsp` from the archive into `tf2-server/tf/maps/`. The map is a third-party download and is not installed by `setup-tf2.sh`. Follow any installation instructions included with the download for additional files.
+The default map is a separate download: get [tr_walkway](https://gamebanana.com/mods/74812) and extract `tr_walkway_rc2.bsp` to `tf2-server/tf/maps/`. Follow the map archive's instructions for any additional files.
 
-## Build and play
+## Start and connect
+
+From Git Bash:
 
 ```bash
 bash build-and-start.sh
+# Or choose another installed map:
+bash build-and-start.sh cp_process_final
 ```
 
-This compiles every `.sp` file in `tf2-server/tf/addons/sourcemod/scripting/balance/`, prompts for a password, then starts the 64-bit TF2 server on `tr_walkway_rc2` in insecure LAN mode. To choose another installed map, pass its name as the first argument, for example `bash build-and-start.sh cp_process_final`.
+The script compiles all balance plugins, then prompts for a nonempty password containing only letters and numbers. It uses that password for both joining and RCON, and starts the 64-bit server in insecure LAN mode. The password appears in the server process command line; use one you do not use elsewhere. Additional arguments after the optional map are passed to the server.
 
-When starting on `tr_walkway_rc2`, the script enables `sv_cheats 1`, `mp_teams_unbalance_limit 0`, and `sv_allow_point_servercommand always` for the map's bot controls. These settings persist if you change maps while the server is running; restart with a different map to use its normal settings. The map and its bots on a dedicated server have not been tested. The same password is used to join and for RCON. It appears in the server process command line, so choose one you don't use elsewhere. In the server console, use `meta list`, `sm version`, and `sm plugins list` to verify installation. In TF2's developer console, connect using the IP and SV port reported by the server, for example `connect 192.168.1.29:27015` (your IP can differ), and enter the password when prompted. On the server computer, `connect 127.0.0.1:27015` may also work.
+In the server console, `meta list`, `sm version`, and `sm plugins list` show the installed components and loaded plugins. In the TF2 client developer console, connect to the IP and SV port printed by the server, for example:
 
-The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB walkway map. Direct downloads can be slow. If the client still reports a missing map, check that `cl_downloadfilter` is set to `all` in the client console, or copy the server's `tr_walkway_rc2.bsp` into the client's `Team Fortress 2/tf/maps/` folder.
+```text
+connect 192.168.1.29:27015
+```
 
-`tf2-server/tf/addons/sourcemod/scripting/balance/huntsman_balance.sp` changes the Huntsman's arrow speed, reduces its normal maximum ammo from 12 to 9, and converts its full crits to mini-crits, including crit-boosted bodyshots. Its in-game chat message describes these changes; it does not change the standard item tooltip. The balance plugins share `balance_common.spinc` for switch hooks and message formatting. Plugins only affect the server running them.
+Enter the password when prompted. Use the actual address shown by your server; loopback (`127.0.0.1`) may not work with its network configuration.
 
-`sniper_rifle_balance.sp` applies TF2 runtime attributes to sniper rifles, including the Bazaar Bargain, Classic, Machina, and rifle reskins; the Huntsman is separate. Rifles fire tracers using the Machina's tracer attribute; the Classic uses its own trail effect. Damage, ammo, and base charge-rate multipliers are defined at the top of the source file. The current ammo multiplier reduces the standard 25-round reserve to 14, and base charge rate increases by 20%. The Bazaar Bargain's head-based charge modifier is added separately, and TF2 caps charge rate, so its final charge rate may not increase by exactly 20%. The switch message displays percentage changes calculated from the multipliers. Existing attributes and other equipment may affect the final values. The changes do not update the standard item tooltip. Please test scoped firing, rifle variants, resupply, and client behavior in game.
+On `tr_walkway_rc2`, startup enables `sv_cheats 1`, `mp_teams_unbalance_limit 0`, and `sv_allow_point_servercommand always` for the map's controls. These settings persist across map changes; restart on a different map to use normal settings. Downloads are enabled with `net_maxfilesize 64`. If the client reports a missing map, check its `cl_downloadfilter` is `all`, or copy the BSP into the client's `Team Fortress 2/tf/maps/` folder.
 
-`razorback_balance.sp` gives the Razorback a 40 maximum health penalty. With the class health change, a Sniper normally has 100 maximum health while wearing it; other health modifiers can change that total.
+## Edit and reload balance plugins
 
-`short_circuit_balance.sp` reduces the Engineer's normal maximum metal from 200 to 65 while the Short Circuit is equipped, including when another weapon is active. Other maximum-metal modifiers can change the total.
-
-`wrangler_balance.sp` halves the Engineer's maximum health while a Wrangler or its reskins are equipped. This normally reduces the mod's 140 health to 70, and adjusts to other maximum-health bonuses and penalties.
-
-`demoman_boots_balance.sp` gives the Bootlegger and Ali Baba's Wee Booties a 10% melee damage bonus and removes their shield-dependent movement speed bonus. Their original +25 health bonus and other attributes are unchanged. The damage bonus is a player attribute while melee is active, so it is not copied into dropped weapons. The plugin will not overwrite another plugin's custom player `damage bonus` attribute.
-
-`melee_deploy_balance.sp` removes increased deploy-time attributes from melee weapons, including the Ullapool Caber and Atomizer. It also cancels the 75% sword draw and holster delay while preserving the sword attribute and its increased reach. The sword correction briefly uses the player's custom `deploy time decreased` attribute and will not overwrite another plugin's value.
-
-`volcano_fragment_balance.sp` gives the Sharpened Volcano Fragment a melee damage bonus that grows linearly with missing health, approaching +65% at zero health. While held, it grants Escape Plan-style speed tiers: +10%, +20%, +40% and +60% at or below 80%, 60%, 40% and 20% health respectively. Its existing damage penalty and ignition remain. The plugin uses the player's current maximum health and does not overwrite another plugin's custom player `move speed bonus` attribute.
-
-`lochnload_balance.sp` removes the Loch-n-Load's building damage bonus and clip size penalty, sets its blast radius penalty to 35%, and reduces reload speed by 20% (25% longer reload time). Its other attributes remain unchanged; a chat message describes the changes when the weapon is selected.
-
-`class_health_balance.sp` adds 15 maximum health to Scout, Engineer, Sniper, and Spy: their ordinary 125 base health becomes 140. This uses a player attribute so item health bonuses and penalties still apply. The attribute also affects TF2's normal overheal calculation. The change is removed when the plugin is unloaded or a player switches to another class.
-
-`heavy_speed_balance.sp` gives Heavy a movement speed multiplier of 240/230, bringing his normal speed from 230 to 240 units per second. It also scales movement with other speed modifiers, including while the minigun is spun up. The bonus is removed on class change or plugin unload.
-
-`spy_knife_balance.sp` reduces Spy's movement speed by 5% while a knife is active, unless he is disguised or cloaked. The multiplier is applied to the knife's active-weapon speed attribute and stacks with other speed modifiers. A chat message appears when switching to the knife.
-
-`spy_sapper_balance.sp` lets Spy move at his normal class speed while holding a sapper and disguised as a slower class. Other movement modifiers still apply, and putting the sapper away restores the normal disguise slowdown. TF2 calculates a Heavy disguise using Heavy's original 230 base speed; the Heavy plugin's 240 speed applies to actual Heavy players.
-
-`diamondback_balance.sp` disables the Diamondback's stored revenge crits, limits its reserve ammo to 6, heals the Spy by 15 on each damaging bullet hit against an enemy player, and restores full health on a kill. Healing is capped at maximum health. Its normal damage penalty and random-crit restriction remain. The weapon's regular tooltip is unchanged.
-
-`enforcer_balance.sp` replaces the Enforcer's resistance piercing with TF2's mark-for-death-on-hit attribute, halves its clip size from 6 to 3, and limits reserve ammo to 3. The standard effect marks one enemy at a time, normally for 15 seconds. Its other attributes remain unchanged; a chat message describes the change when the weapon is selected.
-
-`balance_attributes.spinc` provides helpers for setting, multiplying, and restoring float attributes via TF2's VScript. A plugin using it should track modified entities, restore each attribute before unloading or reapplying, call `BalanceAttributesOnMapStart` at map start, and call `BalanceAttributesShutdown` after restoration. Give each change a distinct key; the helper also namespaces it by plugin filename. The helpers check the resulting attribute value and log failures. TF2's VScript getter does not distinguish a built-in value from a runtime value, so restoring a pre-existing value can create a runtime override. Plugins that modify the same attribute must coordinate; separate keys do not make those changes stack safely.
-
-## Reload while the server is running
-
-After editing a source file, run this from a separate Git Bash window:
+Edit a `.sp` file in `scripting/balance/`, then run in a separate Git Bash window while the server is running:
 
 ```bash
 bash reload-balance.sh
 ```
 
-The script compiles every balance source and prompts for the password chosen when starting the server, then reloads each plugin over RCON. New plugins are loaded if they aren't already running. Enter the password without quotes; it won't be displayed. Keep it secret: RCON grants server command access. The default address is 192.168.1.29:27015. To use a different address or port, set them for the command, for example `TF2_RCON_HOST=192.168.1.29 TF2_RCON_PORT=27015 bash reload-balance.sh`. Use `bash reload-balance.sh --build-only` to compile without contacting the server.
+This compiles every balance source and prompts for the server's RCON password. It reloads each plugin, or loads it if it was not already loaded. The default RCON address is `192.168.1.29:27015`; override it to match the server if necessary:
+
+```bash
+TF2_RCON_HOST=192.168.1.29 TF2_RCON_PORT=27015 bash reload-balance.sh
+```
+
+For compilation without contacting the server, run `bash reload-balance.sh --build-only`. It still writes `.smx` files to the server's SourceMod plugins directory; it does not reload running plugins. Compilation alone does not verify game behavior. Check the server console and `tf2-server/tf/addons/sourcemod/logs/` for errors, then test in game.
+
+## Current balance changes
+
+Values below describe the current source, not a guarantee of in-game behavior. Constants and chat messages can drift; check the relevant source when tuning a change. Several changes, including the Wrangler and the watches, still need in-game verification.
+
+| Plugin | Intended behavior from current source |
+| --- | --- |
+| `class_health_balance.sp` | Scout, Engineer, Sniper, Spy, and Pyro gain 15 base health: 140 for the first four, 190 for Pyro. |
+| `heavy_speed_balance.sp` | Heavy's base movement speed increases from 230 to 240 units per second; modifiers continue to apply. |
+| `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows, and full crits become mini-crits. |
+| `sniper_rifle_balance.sp` | Rifles have 25% less damage, 14 instead of 25 standard reserve ammo, 25% faster firing and 25% faster base charge, plus tracers. The Classic uses its own trail; Bazaar Bargain's head-based modifier and TF2's charge-rate cap affect the final rate. |
+| `razorback_balance.sp` | −40 maximum health; a Sniper with no other health modifiers has 100. |
+| `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
+| `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
+| `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |
+| `melee_deploy_balance.sp` | Removes melee deploy-time penalties and compensates the sword draw and holster delay while preserving sword reach. |
+| `volcano_fragment_balance.sp` | Missing health increases direct melee damage linearly toward +50%; while held, speed rises by 15%, 25%, 30%, and 40% at or below 80%, 60%, 40%, and 20% health. |
+| `lochnload_balance.sp` | Removes the building-damage bonus and clip penalty, gives −35% blast radius and −20% reload speed. |
+| `spy_knife_balance.sp` | −5% speed while a knife is active, except while disguised or cloaked. |
+| `spy_sapper_balance.sp` | Removes the slowdown from disguising as a slower class while holding a sapper; other speed modifiers still apply. |
+| `diamondback_balance.sp` | Disables stored crits, limits reserve ammo to 6, and heals 10 on eligible hits and 50 on eligible kills, capped at maximum health. |
+| `enforcer_balance.sp` | Replaces resistance piercing with mark for death, scales the clip to 2 rounds, and limits reserve ammo to 3. |
+| `dead_ringer_balance.sp` | Applies a 2.0 deploy-time multiplier and delays feign readiness using a 0.4-second base deployment time. |
+| `invis_watch_balance.sp` | Applies a 1.2 movement-speed multiplier while cloaked with the regular watch or supported stock reskins. |
+
+## Implementation standards
+
+- Put balance plugins in `scripting/balance/` and use a descriptive `<subject>_balance.sp` name. Keep tunable values in named constants near the top and identify affected classes, weapons, item variants, and conditions explicitly.
+- Tell affected players about relevant changes in `[Balance]` chat when they switch to a weapon or class, or when an equipped item is applied. Derive displayed values from the same constants as the behavior, including percentage rounding; avoid repeated messages from per-frame or timer updates. Describe equipped versus active effects accurately.
+- Prefer native TF2 attributes and existing shared helpers when they express the intended behavior. Check the TF2 source and item schema for the attribute's actual scope and stacking rules; adding an attribute successfully does not by itself prove a gameplay effect. Use hooks or other mechanisms where native attributes are insufficient.
+- Apply changes to existing players on plugin load and to new inventory on spawn or resupply. Handle class changes, weapon replacement, disconnect, map changes, and plugin unload as appropriate. Track entities with references rather than assuming entity indexes stay valid. Avoid allowing bonuses to transfer to dropped items.
+- Restore owned attributes when unloading or reapplying, without overwriting another plugin's changes. Coordinate plugins that modify the same attribute. Clamp existing ammo or health when lowering a maximum if necessary, while respecting the intended interaction with overheal and other modifiers.
+- Compile all plugins, then verify the affected behavior in game, including relevant variants, switching, resupply, pickups, and reloading the plugin. Check server logs. A successful SourcePawn compile does not validate embedded VScript or prove the effect works.
+
+## Shared helpers
+
+`balance_common.spinc` includes the attribute helper and provides:
+
+- `BalanceHookConnectedClients` and `BalanceOnWeaponSwitch` for switch notifications; plugins using this hook supply the callback and should avoid defining a competing `OnClientPutInServer`.
+- `BalanceIsClass` and `BalanceWeaponClassname` for client/class and entity checks.
+- `BalanceApplyWeaponAmmoMultiplier` and `BalanceClampWeaponAmmo` for weapon primary-ammo limits. The multiplier helper uses the attribute key `ammo`; restore it before reapplying and on unload. The clamp uses the weapon's primary ammo type, so shared resources such as metal need appropriate handling.
+- `BalanceEventEnemyAttacker`, `BalanceDamageAttacker`, and `BalanceKillAttacker` to filter event attackers; the kill helper also excludes Dead Ringer fake deaths. `BalanceHealClient` heals up to maximum health without reducing existing overheal.
+- `BalanceFormatPercentChange` to format a multiplier as a rounded signed percentage.
+
+`balance_attributes.spinc` manages per-plugin `logic_script` execution and item attribute ownership:
+
+- `BalanceSetAttribute` sets a value; `BalanceApplyAttributeMultiplier` multiplies an existing value; `BalanceDisableAttribute` handles on/off attributes, including integer-backed values. Use the matching restore helper and the same key.
+- Track changed entities, restore them before unload or reapplication, call `BalanceAttributesOnMapStart` on map start, and call `BalanceAttributesShutdown` after restoration. Keys are namespaced by plugin filename but do not prevent conflicts between plugins changing the same attribute.
+- The helpers verify the resulting item attribute and log failures. TF2's getter cannot distinguish a built-in value from a runtime value, so restoring a pre-existing value can create a runtime override. Player custom attributes use a different API and need their own ownership handling.
+- `BalanceAttributesRun` executes supplied VScript; it only reports success when the script sets the expected status. Review and test embedded Squirrel separately from SourcePawn.
+
+## Script reference
+
+| Script | Purpose |
+| --- | --- |
+| `setup-tf2.sh` | Installs or reuses SteamCMD, the TF2 server and Metamod; clones SourceMod if missing and invokes its build when needed. |
+| `compile-sourcemod-tf2.sh` | Fetches build dependencies, configures and compiles x64 SourceMod, and installs the package into the server. It refuses to overwrite an existing registration or build directory. |
+| `build-and-start.sh` | Compiles balance plugins, prompts for the shared join/RCON password, and starts the server with an optional map and additional server arguments. |
+| `reload-balance.sh` | Compiles all balance plugins; unless `--build-only` is passed, calls the RCON helper to reload or load them. |
+| `reload-balance.py` | Implements the RCON connection used by the reload script, including password prompt and host/port environment variables. |
 
 Reference: [Building SourceMod](https://wiki.alliedmods.net/Building_SourceMod).

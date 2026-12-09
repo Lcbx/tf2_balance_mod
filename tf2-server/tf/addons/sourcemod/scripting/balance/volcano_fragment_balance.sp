@@ -8,7 +8,7 @@
 #include "balance_attributes.spinc"
 
 #define FRAGMENT_INDEX 348
-// At zero health, the damage multiplier approaches 1.65. Unlike the
+// At zero health, the damage multiplier approaches 1.0 plus this bonus. Unlike the
 // Equalizer, the Fragment does not receive a new full-health damage penalty.
 #define MAX_MISSING_HEALTH_DAMAGE_BONUS 0.5
 #define SPEED_ATTRIBUTE "move speed bonus"
@@ -177,5 +177,6 @@ bool SetSpeedTier(int client, int tier)
 public void OnWeaponSwitch(int client, int weapon)
 {
     if (TF2_GetPlayerClass(client) == TFClass_Pyro && IsFragment(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Volcano Fragment: missing health increases melee damage (up to +65%%) and movement speed (up to +60%% while held).");
+        PrintToChat(client, "\x04[Balance]\x01 Volcano Fragment: missing health increases melee damage (up to +%d%%) and movement speed (up to +%d%% while held).",
+            RoundToNearest(MAX_MISSING_HEALTH_DAMAGE_BONUS * 100.0), RoundToNearest((SpeedMultiplier(4) - 1.0) * 100.0));
 }

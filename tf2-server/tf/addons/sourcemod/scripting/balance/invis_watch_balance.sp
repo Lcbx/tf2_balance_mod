@@ -92,7 +92,8 @@ public void RefreshWatch(any userid)
             return;
         g_Watch[client] = EntIndexToEntRef(watch);
         if (g_Watch[client] != previous)
-            PrintToChat(client, "\x04[Balance]\x01 Invisibility Watch: +25%% movement speed while cloaked.");
+            PrintToChat(client, "\x04[Balance]\x01 Invisibility Watch: +%d%% movement speed while cloaked.",
+                RoundToNearest((CLOAK_SPEED_SCALE - 1.0) * 100.0));
         return;
     }
 }
