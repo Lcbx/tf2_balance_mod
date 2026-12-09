@@ -6,8 +6,8 @@
 #include "balance_common.spinc"
 
 #define DIAMONDBACK_INDEX 525
-#define HEAL_PER_HIT 15
-#define HEAL_PER_KILL 45
+#define HEAL_PER_HIT 10
+#define HEAL_PER_KILL 50
 #define RESERVE_AMMO_SCALE (6.0 / 24.0)
 #define SPY_BASE_RESERVE_AMMO 24.0
 #define RESERVE_AMMO_LIMIT (RoundToFloor(SPY_BASE_RESERVE_AMMO * RESERVE_AMMO_SCALE))

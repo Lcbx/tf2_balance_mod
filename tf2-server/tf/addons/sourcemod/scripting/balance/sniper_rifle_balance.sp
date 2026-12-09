@@ -8,7 +8,7 @@
 
 #define DAMAGE_SCALE (0.75)
 #define INTERVAL_SCALE (1.0 / 1.3)
-#define AMMO_SCALE (13.9/24.0)
+#define AMMO_SCALE (14.0 / 25.0)
 
 public Plugin myinfo =
 {
