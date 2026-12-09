@@ -34,6 +34,8 @@ The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB
 
 `demoman_boots_balance.sp` gives the Bootlegger and Ali Baba's Wee Booties a 10% melee damage bonus and removes their shield-dependent movement speed bonus. Their original +25 health bonus and other attributes are unchanged. The damage bonus is a player attribute while melee is active, so it is not copied into dropped weapons. The plugin will not overwrite another plugin's custom player `damage bonus` attribute.
 
+`melee_deploy_balance.sp` removes increased deploy-time attributes from melee weapons, including the Ullapool Caber and Atomizer. It also cancels the 75% sword draw and holster delay while preserving the sword attribute and its increased reach. The sword correction briefly uses the player's custom `deploy time decreased` attribute and will not overwrite another plugin's value.
+
 `volcano_fragment_balance.sp` gives the Sharpened Volcano Fragment a melee damage bonus that grows linearly with missing health, approaching +65% at zero health. While held, it grants Escape Plan-style speed tiers: +10%, +20%, +40% and +60% at or below 80%, 60%, 40% and 20% health respectively. Its existing damage penalty and ignition remain. The plugin uses the player's current maximum health and does not overwrite another plugin's custom player `move speed bonus` attribute.
 
 `lochnload_balance.sp` removes the Loch-n-Load's building damage bonus and clip size penalty, sets its blast radius penalty to 35%, and reduces reload speed by 20% (25% longer reload time). Its other attributes remain unchanged; a chat message describes the changes when the weapon is selected.

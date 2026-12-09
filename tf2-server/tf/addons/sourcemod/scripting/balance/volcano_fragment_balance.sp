@@ -10,7 +10,7 @@
 #define FRAGMENT_INDEX 348
 // At zero health, the damage multiplier approaches 1.65. Unlike the
 // Equalizer, the Fragment does not receive a new full-health damage penalty.
-#define MAX_MISSING_HEALTH_DAMAGE_BONUS 0.65
+#define MAX_MISSING_HEALTH_DAMAGE_BONUS 0.5
 #define SPEED_ATTRIBUTE "move speed bonus"
 
 public Plugin myinfo =
@@ -114,10 +114,10 @@ float SpeedMultiplier(int tier)
 {
     switch (tier)
     {
-        case 1: return 1.1;
-        case 2: return 1.2;
-        case 3: return 1.4;
-        case 4: return 1.6;
+        case 1: return 1.15;
+        case 2: return 1.25;
+        case 3: return 1.3;
+        case 4: return 1.4;
     }
     return 1.0;
 }
