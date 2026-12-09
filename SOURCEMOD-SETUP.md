@@ -32,6 +32,8 @@ The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB
 
 `razorback_balance.sp` gives the Razorback a 40 maximum health penalty. With the class health change, a Sniper normally has 100 maximum health while wearing it; other health modifiers can change that total.
 
+`lochnload_balance.sp` removes the Loch-n-Load's building damage bonus and clip size penalty, sets its blast radius penalty to 35%, and reduces reload speed by 20% (25% longer reload time). Its other attributes remain unchanged; a chat message describes the changes when the weapon is selected.
+
 `class_health_balance.sp` adds 15 maximum health to Scout, Engineer, Sniper, and Spy: their ordinary 125 base health becomes 140. This uses a player attribute so item health bonuses and penalties still apply. The attribute also affects TF2's normal overheal calculation. The change is removed when the plugin is unloaded or a player switches to another class.
 
 `heavy_speed_balance.sp` gives Heavy a movement speed multiplier of 240/230, bringing his normal speed from 230 to 240 units per second. It also scales movement with other speed modifiers, including while the minigun is spun up. The bonus is removed on class change or plugin unload.
