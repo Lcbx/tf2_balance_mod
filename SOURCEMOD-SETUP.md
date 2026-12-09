@@ -34,6 +34,8 @@ The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB
 
 `demoman_boots_balance.sp` gives the Bootlegger and Ali Baba's Wee Booties a 10% melee damage bonus and removes their shield-dependent movement speed bonus. Their original +25 health bonus and other attributes are unchanged. The damage bonus is a player attribute while melee is active, so it is not copied into dropped weapons. The plugin will not overwrite another plugin's custom player `damage bonus` attribute.
 
+`volcano_fragment_balance.sp` gives the Sharpened Volcano Fragment a melee damage bonus that grows linearly with missing health, approaching +65% at zero health. While held, it grants Escape Plan-style speed tiers: +10%, +20%, +40% and +60% at or below 80%, 60%, 40% and 20% health respectively. Its existing damage penalty and ignition remain. The plugin uses the player's current maximum health and does not overwrite another plugin's custom player `move speed bonus` attribute.
+
 `lochnload_balance.sp` removes the Loch-n-Load's building damage bonus and clip size penalty, sets its blast radius penalty to 35%, and reduces reload speed by 20% (25% longer reload time). Its other attributes remain unchanged; a chat message describes the changes when the weapon is selected.
 
 `class_health_balance.sp` adds 15 maximum health to Scout, Engineer, Sniper, and Spy: their ordinary 125 base health becomes 140. This uses a player attribute so item health bonuses and penalties still apply. The attribute also affects TF2's normal overheal calculation. The change is removed when the plugin is unloaded or a player switches to another class.
