@@ -32,6 +32,10 @@ The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB
 
 `razorback_balance.sp` gives the Razorback a 40 maximum health penalty. With the class health change, a Sniper normally has 100 maximum health while wearing it; other health modifiers can change that total.
 
+`short_circuit_balance.sp` reduces the Engineer's normal maximum metal from 200 to 65 while the Short Circuit is equipped, including when another weapon is active. Other maximum-metal modifiers can change the total.
+
+`wrangler_balance.sp` halves the Engineer's maximum health while a Wrangler or its reskins are equipped. This normally reduces the mod's 140 health to 70, and adjusts to other maximum-health bonuses and penalties.
+
 `demoman_boots_balance.sp` gives the Bootlegger and Ali Baba's Wee Booties a 10% melee damage bonus and removes their shield-dependent movement speed bonus. Their original +25 health bonus and other attributes are unchanged. The damage bonus is a player attribute while melee is active, so it is not copied into dropped weapons. The plugin will not overwrite another plugin's custom player `damage bonus` attribute.
 
 `melee_deploy_balance.sp` removes increased deploy-time attributes from melee weapons, including the Ullapool Caber and Atomizer. It also cancels the 75% sword draw and holster delay while preserving the sword attribute and its increased reach. The sword correction briefly uses the player's custom `deploy time decreased` attribute and will not overwrite another plugin's value.
