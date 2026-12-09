@@ -30,6 +30,8 @@ The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB
 
 `sniper_rifle_balance.sp` applies TF2 runtime attributes to the Sniper Rifle, Bazaar Bargain, Classic, and rifle reskins; the Huntsman is separate. Its damage, firing interval, and ammo multipliers are defined at the top of the source file. The current ammo multiplier reduces the standard 25-round reserve to 14. The switch message displays percentage changes calculated from the multipliers. Existing attributes and other equipment may affect the final values. The changes do not update the standard item tooltip. Please test scoped firing, rifle variants, resupply, and client behavior in game.
 
+`razorback_balance.sp` gives the Razorback a 40 maximum health penalty. With the class health change, a Sniper normally has 100 maximum health while wearing it; other health modifiers can change that total.
+
 `class_health_balance.sp` adds 15 maximum health to Scout, Engineer, Sniper, and Spy: their ordinary 125 base health becomes 140. This uses a player attribute so item health bonuses and penalties still apply. The attribute also affects TF2's normal overheal calculation. The change is removed when the plugin is unloaded or a player switches to another class.
 
 `heavy_speed_balance.sp` gives Heavy a movement speed multiplier of 240/230, bringing his normal speed from 230 to 240 units per second. It also scales movement with other speed modifiers, including while the minigun is spun up. The bonus is removed on class change or plugin unload.
