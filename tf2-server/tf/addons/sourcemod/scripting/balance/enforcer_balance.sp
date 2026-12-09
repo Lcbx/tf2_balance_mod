@@ -6,7 +6,7 @@
 #include "balance_common.spinc"
 
 #define ENFORCER_INDEX 460
-#define CLIP_SIZE_SCALE (3.0 / 6.0)
+#define CLIP_SIZE_SCALE (2.0 / 6.0)
 #define SPY_BASE_RESERVE_AMMO 24.0
 #define RESERVE_AMMO_SCALE (3.0 / SPY_BASE_RESERVE_AMMO)
 #define RESERVE_AMMO_LIMIT (RoundToFloor(SPY_BASE_RESERVE_AMMO * RESERVE_AMMO_SCALE))

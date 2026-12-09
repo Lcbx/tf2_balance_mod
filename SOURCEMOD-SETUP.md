@@ -36,6 +36,8 @@ The server allows downloads and sets `net_maxfilesize 64` for the roughly 30 MiB
 
 `spy_knife_balance.sp` reduces Spy's movement speed by 5% while a knife is active, unless he is disguised or cloaked. The multiplier is applied to the knife's active-weapon speed attribute and stacks with other speed modifiers. A chat message appears when switching to the knife.
 
+`spy_sapper_balance.sp` lets Spy move at his normal class speed while holding a sapper and disguised as a slower class. Other movement modifiers still apply, and putting the sapper away restores the normal disguise slowdown. TF2 calculates a Heavy disguise using Heavy's original 230 base speed; the Heavy plugin's 240 speed applies to actual Heavy players.
+
 `diamondback_balance.sp` disables the Diamondback's stored revenge crits, limits its reserve ammo to 6, heals the Spy by 15 on each damaging bullet hit against an enemy player, and restores full health on a kill. Healing is capped at maximum health. Its normal damage penalty and random-crit restriction remain. The weapon's regular tooltip is unchanged.
 
 `enforcer_balance.sp` replaces the Enforcer's resistance piercing with TF2's mark-for-death-on-hit attribute, halves its clip size from 6 to 3, and limits reserve ammo to 3. The standard effect marks one enemy at a time, normally for 15 seconds. Its other attributes remain unchanged; a chat message describes the change when the weapon is selected.
