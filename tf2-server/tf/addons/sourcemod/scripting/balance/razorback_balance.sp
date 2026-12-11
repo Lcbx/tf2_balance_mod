@@ -24,6 +24,7 @@ public void OnPluginStart()
 {
     g_Razorbacks = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
+    HookEvent("player_spawn", OnPlayerSpawn, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
     {
         g_LastRazorback[client] = INVALID_ENT_REFERENCE;
@@ -56,6 +57,13 @@ public void OnPluginEnd()
     BalanceAttributesShutdown();
 }
 
+public void OnPlayerSpawn(Event event, const char[] name, bool dontBroadcast)
+{
+    int client = GetClientOfUserId(event.GetInt("userid"));
+    if (client > 0)
+        g_LastRazorback[client] = INVALID_ENT_REFERENCE;
+}
+
 public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
 {
     RequestFrame(ApplyToClient, event.GetInt("userid"));
@@ -84,13 +92,16 @@ public void ApplyToClient(any userid)
         if (index == -1)
             g_Razorbacks.Push(reference);
 
-        // Applying an item attribute does not remove existing excess health.
-        char code[384];
-        Format(code, sizeof(code),
-            "local p=EntIndexToHScript(%d);if(p!=null){local max=p.GetMaxHealth();if(p.GetHealth()>max)p.SetHealth(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}",
-            client);
-        if (!BalanceAttributesRun(code))
-            LogError("Could not clamp health after applying the Razorback penalty to client %d", client);
+        // Clamp only when first equipping the penalty, not on resupply.
+        if (g_LastRazorback[client] == INVALID_ENT_REFERENCE)
+        {
+            char code[384];
+            Format(code, sizeof(code),
+                "local p=EntIndexToHScript(%d);if(p!=null){local max=p.GetMaxHealth();if(p.GetHealth()>max)p.SetHealth(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}",
+                client);
+            if (!BalanceAttributesRun(code))
+                LogError("Could not clamp health after applying the Razorback penalty to client %d", client);
+        }
 
         if (g_LastRazorback[client] != reference)
             PrintToChat(client, "\x04[Balance]\x01 Razorback: -%d maximum health.", HEALTH_PENALTY);

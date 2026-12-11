@@ -217,7 +217,8 @@ void AdjustCachedSpeed(int client, float multiplier)
 {
     if (client <= 0 || client > MaxClients || !IsClientInGame(client) || !IsPlayerAlive(client)
         || TF2_GetPlayerClass(client) != TFClass_DemoMan
-        || !GetEntProp(client, Prop_Send, "m_bShieldEquipped"))
+        || !GetEntProp(client, Prop_Send, "m_bShieldEquipped")
+        || TF2_IsPlayerInCondition(client, TFCond_Charging))
         return;
 
     // TF2 caches max speed. A speed of 1 means the player cannot move; leave it alone.

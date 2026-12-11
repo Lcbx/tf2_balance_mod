@@ -9,6 +9,7 @@
 
 #define ARROW_SPEED_SCALE 1.15
 #define AMMO_SCALE (9.0 / 12.0)
+#define AMMO_LIMIT 9
 
 public Plugin myinfo =
 {
@@ -23,7 +24,6 @@ ArrayList g_Bows;
 public void OnPluginStart()
 {
     g_Bows = new ArrayList();
-    RegConsoleCmd("sm_balance", Command_Balance);
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
@@ -79,8 +79,9 @@ public void ApplyToClient(any userid)
             return;
     }
 
-    BalanceSetAttribute(weapon, "crits_become_minicrits", "crits", 1.0);
-    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE);
+    if (!TF2_IsPlayerInCondition(client, TFCond_Kritzkrieged))
+        BalanceSetAttribute(weapon, "crits_become_minicrits", "crits", 1.0);
+    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE, AMMO_LIMIT);
 }
 
 bool IsHuntsman(int weapon)
@@ -95,7 +96,7 @@ void PrintHuntsmanBalance(int client)
     char speed[24], ammo[24];
     BalanceFormatPercentChange(speed, sizeof(speed), ARROW_SPEED_SCALE);
     BalanceFormatPercentChange(ammo, sizeof(ammo), AMMO_SCALE);
-    PrintToChat(client, "\x04[Balance]\x01 Huntsman: %s arrow projectile speed; %s max arrows; crits become mini-crits.", speed, ammo);
+    PrintToChat(client, "\x04[Balance]\x01 Huntsman: %s arrow projectile speed; %s max arrows; crits become mini-crits except during Kritzkrieg.", speed, ammo);
 
 }
 
@@ -105,11 +106,30 @@ public void BalanceOnWeaponSwitch(int client, int weapon)
         PrintHuntsmanBalance(client);
 }
 
-public Action Command_Balance(int client, int args)
+// Keep Kritzkrieg critical hits while retaining the bow's usual crit penalty.
+public void TF2_OnConditionAdded(int client, TFCond condition)
 {
-    if (client > 0)
-        PrintHuntsmanBalance(client);
-    return Plugin_Handled;
+    if (condition == TFCond_Kritzkrieged)
+        UpdateCritPenalty(client, false);
+}
+
+public void TF2_OnConditionRemoved(int client, TFCond condition)
+{
+    if (condition == TFCond_Kritzkrieged)
+        UpdateCritPenalty(client, true);
+}
+
+void UpdateCritPenalty(int client, bool enabled)
+{
+    if (!BalanceIsClass(client, TFClass_Sniper))
+        return;
+    int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
+    if (!IsHuntsman(weapon) || g_Bows.FindValue(EntIndexToEntRef(weapon)) == -1)
+        return;
+    if (enabled)
+        BalanceSetAttribute(weapon, "crits_become_minicrits", "crits", 1.0);
+    else
+        BalanceRestoreAttribute(weapon, "crits_become_minicrits", "crits");
 }
 
 public void OnEntityCreated(int entity, const char[] classname)

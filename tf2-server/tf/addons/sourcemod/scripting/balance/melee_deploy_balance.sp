@@ -28,7 +28,10 @@ public void OnPluginStart()
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
+        {
             OnClientPutInServer(client);
+            RequestFrame(RefreshInventory, GetClientUserId(client));
+        }
 }
 
 public void OnMapStart()
@@ -81,14 +84,6 @@ public void RefreshInventory(any userid)
         return;
     g_Melee[client] = INVALID_ENT_REFERENCE;
     UpdateMelee(client);
-}
-
-public void OnGameFrame()
-{
-    // Dropped-weapon pickups can replace the melee slot without an inventory event.
-    for (int client = 1; client <= MaxClients; client++)
-        if (IsClientInGame(client) && IsPlayerAlive(client))
-            UpdateMelee(client);
 }
 
 void UpdateMelee(int client)

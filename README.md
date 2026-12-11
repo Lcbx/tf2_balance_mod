@@ -2,9 +2,25 @@
 
 This project runs balance changes as SourceMod plugins on a TF2 dedicated server. The plugin sources and shared includes live in `tf2-server/tf/addons/sourcemod/scripting/balance/`; they are tracked in Git, while the server and third-party checkouts are ignored. Changes apply only on this server. Standard client item tooltips do not automatically reflect them.
 
-## First-time setup
+## Dependencies
 
-Install Git for Windows (including Git Bash), Python with pip, Visual Studio 2022 with the C++ desktop workload, and a Windows SDK. From Git Bash at the project root, run:
+### Running the plugins
+
+- A TF2 dedicated server with Metamod:Source and SourceMod installed, including SourceMod's SDKTools, SDKHooks, and TF2 extensions.
+- The compiled balance plugins (`.smx`) in `tf/addons/sourcemod/plugins/`. This repository tracks the `.sp` sources and shared `.spinc` includes, not the compiled plugins. Compile them as described below or obtain compiled copies from your own build.
+- The map you choose to run. The scripts default to [tr_walkway](https://gamebanana.com/mods/74812), which is a separate download; extract `tr_walkway_rc2.bsp` to `tf2-server/tf/maps/` and follow the archive's instructions for any additional files.
+
+Once the `.smx` files are installed, the plugins do not require Python, Git, Visual Studio, or the SourceMod source checkout to run. SteamCMD is useful for installing and updating the server, but is not needed while it is running.
+
+### Building and development
+
+- To compile the balance plugins, use SourceMod's `spcomp64.exe` and its scripting includes, together with the tracked `.sp` and `.spinc` files. `reload-balance.sh --build-only` does this using Git Bash. `build-and-start.sh` also compiles the plugins every time it starts the server, so it requires the compiler and Git Bash even when compiled plugins already exist.
+- To reload plugins with `reload-balance.sh`, also install Python; the RCON helper uses only the Python standard library.
+- To use the automated first-time setup below and build SourceMod itself, install Git for Windows (including Git Bash, curl, and tar), Python with pip, Visual Studio 2022 with the C++ desktop workload, and a Windows SDK. The setup downloads SteamCMD and the TF2 server, and fetches the SourceMod, Metamod:Source, HL2SDK, and AMBuild source dependencies. These source checkouts and build tools are not needed to run already compiled plugins.
+
+## First-time setup (Windows, from source)
+
+After installing the setup dependencies above, run from Git Bash at the project root:
 
 ```bash
 bash setup-tf2.sh
@@ -12,9 +28,15 @@ bash setup-tf2.sh
 
 This downloads SteamCMD, installs the TF2 dedicated server and Metamod:Source, and builds SourceMod from source. The server download is large. Existing complete installations are reused; incomplete installations and an existing SourceMod build directory need inspection before retrying. The script does not install Visual Studio or Python. SourceMod and dependency branches can change, so fresh builds may differ. The x64 build omits the optional MySQL extension and GeoIP database. The previously quarantined SourceMod release ZIP is not used.
 
-**Fresh checkout limitation:** `compile-sourcemod-tf2.sh` currently permits tracked `.sp` files in a fresh SourceMod directory but rejects the tracked `.spinc` includes as unexpected files. Inspect the script and resolve that check before relying on a clean setup; the current installed server does not need rebuilding for balance changes.
+## Update the server
 
-The default map is a separate download: get [tr_walkway](https://gamebanana.com/mods/74812) and extract `tr_walkway_rc2.bsp` to `tf2-server/tf/maps/`. Follow the map archive's instructions for any additional files.
+Stop the server before updating. From Git Bash at the project root, run:
+
+```bash
+./steamcmd/steamcmd.exe +force_install_dir "$(cd tf2-server && pwd -W)" +login anonymous +app_update 232250 +quit
+```
+
+Wait for SteamCMD to report that app 232250 is fully installed, then start the server again. `setup-tf2.sh` skips SteamCMD when the server is already installed, so rerunning setup does not update it. After a game update, check `meta list`, `sm version`, and `sm plugins list`; Metamod or SourceMod may also need updates if they no longer load.
 
 ## Start and connect
 
@@ -56,13 +78,17 @@ For compilation without contacting the server, run `bash reload-balance.sh --bui
 
 ## Current balance changes
 
+Use `!balance` in chat (or `sm_balance` in the console) for a summary for your current class. Switch to a changed weapon for more details.
+
 Values below describe the current source, not a guarantee of in-game behavior. Constants and chat messages can drift; check the relevant source when tuning a change. Several changes, including the Wrangler and the watches, still need in-game verification.
 
 | Plugin | Intended behavior from current source |
 | --- | --- |
+| `balance_help.sp` | Provides the `sm_balance` class summary. |
+| `weapon_drops_balance.sp` | Removes dropped weapons, preventing players from picking them up. The melee deploy plugin relies on this for inventory tracking. |
 | `class_health_balance.sp` | Scout, Engineer, Sniper, Spy, and Pyro gain 15 base health: 140 for the first four, 190 for Pyro. |
 | `heavy_speed_balance.sp` | Heavy's base movement speed increases from 230 to 240 units per second; modifiers continue to apply. |
-| `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows, and full crits become mini-crits. |
+| `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows, and full crits become mini-crits except during Kritzkrieg. |
 | `sniper_rifle_balance.sp` | Rifles have 25% less damage, 14 instead of 25 standard reserve ammo, 25% faster firing and 25% faster base charge, plus tracers. The Classic uses its own trail; Bazaar Bargain's head-based modifier and TF2's charge-rate cap affect the final rate. |
 | `razorback_balance.sp` | −40 maximum health; a Sniper with no other health modifiers has 100. |
 | `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |

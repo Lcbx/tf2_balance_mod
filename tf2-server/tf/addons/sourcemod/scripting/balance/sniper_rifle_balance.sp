@@ -8,6 +8,7 @@
 
 #define DAMAGE_SCALE (0.75)
 #define AMMO_SCALE (14.0 / 25.0)
+#define AMMO_LIMIT 14
 #define CHARGE_RATE_SCALE (1.25)
 #define INTERVAL_SCALE (1.0 / 1.25)
 
@@ -105,7 +106,7 @@ public void ApplyToClient(any userid)
         RestoreRifle(weapon);
 
     BalanceApplyAttributeMultiplier(weapon, "damage penalty", "damage", DAMAGE_SCALE);
-    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE);
+    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE, AMMO_LIMIT);
     BalanceApplyAttributeMultiplier(weapon, "faster reload rate", "reload", INTERVAL_SCALE);
     BalanceApplyAttributeMultiplier(weapon, "SRifle Charge rate increased", "charge", CHARGE_RATE_SCALE);
     BalanceSetAttribute(weapon, "sniper fires tracer", "tracer", 1.0);

@@ -8,7 +8,7 @@ sm_dir=tf2-server/tf/addons/sourcemod
 [[ ! -e tf2-server/tf/addons/metamod/sourcemod.vdf ]] || { echo 'SourceMod registration already exists; refusing to overwrite it.' >&2; exit 1; }
 # Permit tracked balance sources in a fresh checkout, but refuse other files.
 if [[ -d "$sm_dir" ]]; then
-  unexpected=$(find "$sm_dir" -type f ! -path "$sm_dir/scripting/balance/*.sp" -print -quit)
+  unexpected=$(find "$sm_dir" -type f ! -path "$sm_dir/scripting/balance/*.sp" ! -path "$sm_dir/scripting/balance/*.spinc" -print -quit)
   [[ -z "$unexpected" ]] || { echo "Existing SourceMod file found: $unexpected; inspect before retrying." >&2; exit 1; }
 elif [[ -e "$sm_dir" ]]; then
   echo "Unexpected path: $sm_dir" >&2; exit 1
