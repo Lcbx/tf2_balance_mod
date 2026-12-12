@@ -5,14 +5,14 @@
 #include <tf2_stocks>
 #include "balance_attributes.spinc"
 
-#define HEALTH_BONUS 15.0
+#define HEALTH_BONUS 25.0
 #define HEALTH_ATTRIBUTE "max health additive bonus"
 
 public Plugin myinfo =
 {
     name = "Class Health Balance",
     author = "TF2 balance mod",
-    description = "bump light classes and pyro's base health",
+    description = "bump Pyro's base health to 200",
     version = "1.0"
 };
 
@@ -71,34 +71,21 @@ public void ApplyAfterSpawn(any userid)
     TFClassType playerClass = TF2_GetPlayerClass(client);
     bool applied = UpdateClassHealth(client);
     if (applied && playerClass != g_LastClass[client] && HasHealthBonusClass(client))
-        PrintClassBalance(client, playerClass);
+        PrintClassBalance(client);
     if (applied)
         g_LastClass[client] = playerClass;
 }
 
-void PrintClassBalance(int client, TFClassType playerClass)
+void PrintClassBalance(int client)
 {
-    char name[16];
-    switch (playerClass)
-    {
-        case TFClass_Scout: strcopy(name, sizeof(name), "Scout");
-        case TFClass_Engineer: strcopy(name, sizeof(name), "Engineer");
-        case TFClass_Sniper: strcopy(name, sizeof(name), "Sniper");
-        case TFClass_Spy: strcopy(name, sizeof(name), "Spy");
-        case TFClass_Pyro: strcopy(name, sizeof(name), "Pyro");
-    }
-
     int bonus = RoundToNearest(HEALTH_BONUS);
-    int magnitude = bonus < 0 ? -bonus : bonus;
-    PrintToChat(client, "\x04[Balance]\x01 %s: %s%d base health (%d before equipment).",
-        name, bonus < 0 ? "-" : "+", magnitude, (playerClass == TFClass_Pyro ? 175 : 125) + bonus);
+    PrintToChat(client, "\x04[Balance]\x01 Pyro: +%d base health (%d before equipment).",
+        bonus, 175 + bonus);
 }
 
 bool HasHealthBonusClass(int client)
 {
-    TFClassType playerClass = TF2_GetPlayerClass(client);
-    return playerClass == TFClass_Scout || playerClass == TFClass_Engineer
-        || playerClass == TFClass_Sniper || playerClass == TFClass_Spy || playerClass == TFClass_Pyro;
+    return TF2_GetPlayerClass(client) == TFClass_Pyro;
 }
 
 bool UpdateClassHealth(int client)
