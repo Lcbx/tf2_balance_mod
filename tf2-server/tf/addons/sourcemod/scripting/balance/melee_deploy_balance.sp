@@ -21,6 +21,8 @@ public Plugin myinfo =
 ArrayList g_Weapons;
 int g_Melee[MAXPLAYERS + 1];
 bool g_SwordCompensated[MAXPLAYERS + 1];
+// 0 = unknown, 1 = not a sword, 2 = sword.
+int g_SwordStatus[MAXPLAYERS + 1];
 
 public void OnPluginStart()
 {
@@ -39,18 +41,23 @@ public void OnMapStart()
     BalanceAttributesOnMapStart();
     g_Weapons.Clear();
     for (int client = 1; client <= MaxClients; client++)
+    {
         g_Melee[client] = INVALID_ENT_REFERENCE;
+        g_SwordStatus[client] = 0;
+    }
 }
 
 public void OnClientPutInServer(int client)
 {
     g_Melee[client] = INVALID_ENT_REFERENCE;
+    g_SwordStatus[client] = 0;
     SDKHook(client, SDKHook_WeaponSwitch, OnWeaponSwitch);
 }
 
 public void OnClientDisconnect(int client)
 {
     g_Melee[client] = INVALID_ENT_REFERENCE;
+    g_SwordStatus[client] = 0;
 }
 
 public void OnPluginEnd()
@@ -81,7 +88,14 @@ public void RefreshInventory(any userid)
     int client = GetClientOfUserId(userid);
     if (!client || !IsClientInGame(client))
         return;
+    for (int i = g_Weapons.Length - 1; i >= 0; i--)
+    {
+        int weapon = EntRefToEntIndex(g_Weapons.Get(i));
+        if (weapon == INVALID_ENT_REFERENCE || !IsValidEntity(weapon))
+            g_Weapons.Erase(i);
+    }
     g_Melee[client] = INVALID_ENT_REFERENCE;
+    g_SwordStatus[client] = 0;
     UpdateMelee(client);
 }
 
@@ -97,6 +111,7 @@ void UpdateMelee(int client)
     if (g_Melee[client] == reference)
         return;
     g_Melee[client] = reference;
+    g_SwordStatus[client] = 0;
 
     int index = g_Weapons.FindValue(reference);
     if (index != -1)
@@ -127,6 +142,31 @@ bool RemovePenalty(int weapon, const char[] attribute, const char[] key)
     return false;
 }
 
+bool IsSword(int client, int weapon)
+{
+    if (g_SwordStatus[client] != 0)
+        return g_SwordStatus[client] == 2;
+
+    char code[300];
+    Format(code, sizeof(code),
+        "local w=EntIndexToHScript(%d);if(w!=null)self.__KeyValueFromString(\"targetname\",w.GetAttribute(\"is_a_sword\",0.0)!=0.0 ? \"balance_attribute_ok\" : \"balance_not_sword\");",
+        weapon);
+    if (BalanceAttributesRun(code))
+        g_SwordStatus[client] = 2;
+    else
+    {
+        int script = EntRefToEntIndex(g_BalanceAttributeScriptRef);
+        if (script != INVALID_ENT_REFERENCE && IsValidEntity(script))
+        {
+            char status[32];
+            GetEntPropString(script, Prop_Data, "m_iName", status, sizeof(status));
+            if (StrEqual(status, "balance_not_sword"))
+                g_SwordStatus[client] = 1;
+        }
+    }
+    return g_SwordStatus[client] == 2;
+}
+
 // The engine uses is_a_sword for both the 1.75x switch delay and melee reach.
 // Compensate only during a switch involving a sword; leave the flag intact.
 public Action OnWeaponSwitch(int client, int weapon)
@@ -141,11 +181,7 @@ public Action OnWeaponSwitch(int client, int weapon)
         return Plugin_Continue;
 
     UpdateMelee(client);
-    char swordCheck[256];
-    Format(swordCheck, sizeof(swordCheck),
-        "local w=EntIndexToHScript(%d);if(w!=null && w.GetAttribute(\"is_a_sword\",0.0)!=0.0)self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");",
-        melee);
-    if (!BalanceAttributesRun(swordCheck))
+    if (!IsSword(client, melee))
         return Plugin_Continue;
     char code[1300];
     Format(code, sizeof(code),
@@ -163,12 +199,9 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (!IsPlayerAlive(client) || weapon != GetPlayerWeaponSlot(client, TFWeaponSlot_Melee))
         return;
+    UpdateMelee(client);
     int index = g_Weapons.FindValue(EntIndexToEntRef(weapon));
-    char code[256];
-    Format(code, sizeof(code),
-        "local w=EntIndexToHScript(%d);if(w!=null && w.GetAttribute(\"is_a_sword\",0.0)!=0.0)self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");",
-        weapon);
-    if ((index != -1 && g_Weapons.Get(index, 1)) || BalanceAttributesRun(code))
+    if ((index != -1 && g_Weapons.Get(index, 1)) || IsSword(client, weapon))
         PrintToChat(client, "\x04[Balance]\x01 Melee weapon: deploy penalty removed.");
 }
 

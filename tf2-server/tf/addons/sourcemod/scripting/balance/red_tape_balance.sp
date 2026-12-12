@@ -158,7 +158,8 @@ public void TrackExistingSappers(any unused)
     int sapper = -1;
     while ((sapper = FindEntityByClassname(sapper, "obj_attachment_sapper")) != -1)
     {
-        if (GetEntProp(sapper, Prop_Send, "m_bPlacing"))
+        if (g_Sappers.FindValue(EntIndexToEntRef(sapper)) != -1
+            || GetEntProp(sapper, Prop_Send, "m_bPlacing"))
             continue;
         int client = GetEntPropEnt(sapper, Prop_Send, "m_hBuilder");
         if (client > 0 && client <= MaxClients && IsClientInGame(client)

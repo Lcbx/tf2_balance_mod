@@ -12,6 +12,7 @@
 #define SAPPER_ATTRIBUTE "damage applies to sappers"
 #define SENTRY_ATTRIBUTE "SET BONUS: dmg from sentry reduced"
 #define FORCE_ATTRIBUTE "damage force reduction"
+#define RETRY_DELAY 5.0
 
 public Plugin myinfo =
 {
@@ -23,6 +24,8 @@ public Plugin myinfo =
 
 int g_WeaponRef[MAXPLAYERS + 1];
 bool g_Resistance[MAXPLAYERS + 1];
+bool g_ResistanceTracked[MAXPLAYERS + 1];
+float g_ResistanceRetry[MAXPLAYERS + 1];
 
 public void OnPluginStart()
 {
@@ -47,6 +50,8 @@ public void OnMapStart()
     {
         g_WeaponRef[client] = INVALID_ENT_REFERENCE;
         g_Resistance[client] = false;
+        g_ResistanceTracked[client] = false;
+        g_ResistanceRetry[client] = 0.0;
     }
 }
 
@@ -54,6 +59,8 @@ public void OnClientPutInServer(int client)
 {
     g_WeaponRef[client] = INVALID_ENT_REFERENCE;
     g_Resistance[client] = false;
+    g_ResistanceTracked[client] = false;
+    g_ResistanceRetry[client] = 0.0;
     SDKHook(client, SDKHook_WeaponSwitchPost, OnWeaponSwitch);
     SDKHook(client, SDKHook_OnTakeDamage, OnTakeDamage);
 }
@@ -68,13 +75,15 @@ bool IsHomewrecker(int weapon)
     return item == 153 || item == 466;
 }
 
-void RestoreResistance(int client, int weapon)
+bool RestoreResistance(int client, int weapon)
 {
-    if (!g_Resistance[client])
-        return;
-    BalanceRestoreAttribute(weapon, SENTRY_ATTRIBUTE, "sentry");
-    BalanceRestoreAttribute(weapon, FORCE_ATTRIBUTE, "force");
+    if (!g_ResistanceTracked[client])
+        return true;
+    bool sentry = BalanceRestoreAttribute(weapon, SENTRY_ATTRIBUTE, "sentry");
+    bool force = BalanceRestoreAttribute(weapon, FORCE_ATTRIBUTE, "force");
     g_Resistance[client] = false;
+    g_ResistanceTracked[client] = !sentry || !force;
+    return !g_ResistanceTracked[client];
 }
 
 void RestoreClient(int client)
@@ -88,6 +97,8 @@ void RestoreClient(int client)
     }
     g_WeaponRef[client] = INVALID_ENT_REFERENCE;
     g_Resistance[client] = false;
+    g_ResistanceTracked[client] = false;
+    g_ResistanceRetry[client] = 0.0;
 }
 
 public void OnPluginEnd()
@@ -120,19 +131,30 @@ void UpdateResistance(int client, int activeWeapon)
     int weapon = EntRefToEntIndex(g_WeaponRef[client]);
     if (weapon == INVALID_ENT_REFERENCE || !IsValidEntity(weapon))
         return;
-    if (activeWeapon != weapon)
+    bool active = activeWeapon == weapon;
+    if ((active && g_Resistance[client]) || (!active && !g_ResistanceTracked[client]))
+        return;
+    if (GetGameTime() < g_ResistanceRetry[client])
+        return;
+    if (g_ResistanceTracked[client] && !RestoreResistance(client, weapon))
     {
-        RestoreResistance(client, weapon);
+        g_ResistanceRetry[client] = GetGameTime() + RETRY_DELAY;
         return;
     }
-    if (g_Resistance[client])
+    if (!active)
         return;
 
     // Track first so partial application can be rolled back on failure.
-    g_Resistance[client] = true;
+    g_ResistanceTracked[client] = true;
     if (!BalanceApplyAttributeMultiplier(weapon, SENTRY_ATTRIBUTE, "sentry", SENTRY_DAMAGE_SCALE)
         || !BalanceApplyAttributeMultiplier(weapon, FORCE_ATTRIBUTE, "force", RESISTANCE_SCALE))
+    {
         RestoreResistance(client, weapon);
+        g_ResistanceRetry[client] = GetGameTime() + RETRY_DELAY;
+        return;
+    }
+    g_Resistance[client] = true;
+    g_ResistanceRetry[client] = 0.0;
 }
 
 public void OnWeaponSwitch(int client, int weapon)

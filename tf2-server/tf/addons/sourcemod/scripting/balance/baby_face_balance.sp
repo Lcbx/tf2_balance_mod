@@ -9,6 +9,7 @@
 #define DOUBLE_JUMP_ATTRIBUTE "no double jump"
 #define BUILTIN_SPEED_SCALE 0.90
 #define NATIVE_FULL_BOOST 1.45
+#define RETRY_DELAY 5.0
 // Preserve the original full-boost speed after removing the base penalty.
 #define TARGET_FULL_BOOST (BUILTIN_SPEED_SCALE * NATIVE_FULL_BOOST)
 
@@ -22,6 +23,7 @@ public Plugin myinfo =
 
 int g_WeaponRef[MAXPLAYERS + 1];
 float g_Scale[MAXPLAYERS + 1];
+float g_RetryAfter[MAXPLAYERS + 1];
 
 public void OnPluginStart()
 {
@@ -35,7 +37,10 @@ public void OnMapStart()
 {
     BalanceAttributesOnMapStart();
     for (int client = 1; client <= MaxClients; client++)
+    {
         g_WeaponRef[client] = INVALID_ENT_REFERENCE;
+        g_RetryAfter[client] = 0.0;
+    }
 }
 
 void AdjustSpeed(int client, float multiplier)
@@ -59,6 +64,7 @@ void RestoreClient(int client)
             AdjustSpeed(client, BUILTIN_SPEED_SCALE / g_Scale[client]);
     }
     g_WeaponRef[client] = INVALID_ENT_REFERENCE;
+    g_RetryAfter[client] = 0.0;
 }
 
 public void OnPluginEnd()
@@ -137,10 +143,16 @@ public void OnGameFrame()
         float previous = g_Scale[client];
         if (FloatAbs(scale - previous) < 0.00001)
             continue;
-        if (!BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed"))
+        if (GetGameTime() < g_RetryAfter[client])
             continue;
+        if (!BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed"))
+        {
+            g_RetryAfter[client] = GetGameTime() + RETRY_DELAY;
+            continue;
+        }
         if (BalanceSetAttribute(weapon, SPEED_ATTRIBUTE, "speed", scale))
         {
+            g_RetryAfter[client] = 0.0;
             g_Scale[client] = scale;
             AdjustSpeed(client, scale / previous);
         }
