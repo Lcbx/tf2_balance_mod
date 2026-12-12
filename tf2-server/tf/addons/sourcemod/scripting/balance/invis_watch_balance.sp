@@ -63,6 +63,13 @@ void ResetClient(int client)
     g_RetryAfter[client] = 0.0;
 }
 
+bool IsStockWatchDefinition(int definition)
+{
+    // Stock, both Enthusiast's Timepieces, Quackenbirdt and MvM stock watch.
+    return definition == 30 || definition == 297 || definition == 1205
+        || definition == 947 || definition == 212;
+}
+
 public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
 {
     RequestFrame(RefreshWatch, event.GetInt("userid"));
@@ -86,8 +93,7 @@ public void RefreshWatch(any userid)
         if (GetEntPropEnt(watch, Prop_Send, "m_hOwnerEntity") != client)
             continue;
         int definition = GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex");
-        // Stock watch, Enthusiast's Timepiece, Quackenbirdt and MvM stock watch.
-        if (definition != 30 && definition != 297 && definition != 947 && definition != 212)
+        if (!IsStockWatchDefinition(definition))
             return;
         g_Watch[client] = EntIndexToEntRef(watch);
         return;
@@ -100,7 +106,7 @@ public void BalanceOnLoadoutItem(int client, int watch)
         || !HasEntProp(watch, Prop_Send, "m_iItemDefinitionIndex"))
         return;
     int definition = GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex");
-    if (definition == 30 || definition == 297 || definition == 947 || definition == 212)
+    if (IsStockWatchDefinition(definition))
     {
         char speed[24];
         BalanceFormatPercentChange(speed, sizeof(speed), CLOAK_SPEED_SCALE);

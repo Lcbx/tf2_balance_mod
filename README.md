@@ -102,34 +102,34 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `cozy_camper_balance.sp` | The Cozy Camper no longer prevents flinching when aiming with a fully charged sniper rifle. |
 | `jarate_balance.sp` | Jarate and its reskins reduce movement speed by 5% while equipped. |
 | `scorch_shot_balance.sp` | Reduces the Scorch Shot's explosion radius by 30% and removes direct-hit knockback. |
-| `crossbow_balance.sp` | Crusader's Crossbow and its Festive variant have 35% longer deploy time. |
+| `crossbow_balance.sp` | Crusader's Crossbow has 35% longer deploy time. |
 | `baby_face_balance.sp` | Baby Face's Blaster disables double jumping and has no base speed penalty, while retaining its original maximum boost speed. |
-| `shortstop_balance.sp` | The Shortstop reloads 30% faster and no longer increases damage or airblast knockback taken while active. |
+| `shortstop_balance.sp` | The Shortstop reloads 30% faster and no longer increases knockback taken while active. |
 | `pocket_pistol_balance.sp` | Removes Pretty Boy's Pocket Pistol's fire rate bonus. |
 | `buffalo_steak_balance.sp` | Removes the Buffalo Steak Sandvich's damage vulnerability. |
-| `homewrecker_balance.sp` | Homewrecker and Maul reduce primary reserve ammo by 30%, cannot remove sappers, and reduce sentry damage by 50% and knockback by 40% while active, including resistance to sentry rockets. |
+| `homewrecker_balance.sp` | Homewrecker and Maul reduce primary reserve ammo by 30%, cannot remove sappers, and reduce sentry damage by 50% and knockback by 40% while active. |
 | `short_circuit_balance.sp` | Limits maximum metal to 65 while equipped. |
 | `pomson_balance.sp` | Removes the Pomson 6000's ÜberCharge and cloak drain, reduces its firing rate by 10%, and eliminates reloading. |
-| `wrangler_balance.sp` | Drains 10 health per second while the Wrangler or a reskin is active, down to a minimum of 1 health. |
+| `wrangler_balance.sp` | Drains 8 health per second while the Wrangler or a reskin is active, down to a minimum of 1 health. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |
-| `caber_balance.sp` | Ullapool Caber direct hits deal the Demoman's current health as base damage, with a minimum of 100. Its explosion retains normal splash and self-damage, without adding damage to the direct target. Non-Caber kills restore its explosion. |
+| `caber_balance.sp` | Ullapool Caber direct hits deal the Demoman's current health as base damage, with a minimum of 100. Its explosion retains normal splash and self-damage, without adding damage to the direct target. Non-Caber kills reset its explosion. |
 | `base_jumper_balance.sp` | The B.A.S.E. Jumper grants 10% movement speed. |
 | `dalokohs_balance.sp` | The Dalokohs Bar and Fishcake have 50% shorter eating time. |
 | `eyelander_balance.sp` | The Eyelander and its reskins reduce movement speed by 5% while active; head bonuses remain. |
 | `vaccinator_balance.sp` | Removes the Vaccinator's ÜberCharge rate bonus; its overheal charge-rate penalty remains. |
 | `melee_deploy_balance.sp` | Removes melee deploy-time penalties and compensates the sword draw and holster delay while preserving sword reach. |
-| `volcano_fragment_balance.sp` | Missing health increases direct melee damage linearly toward +50%; while held, speed rises by 15%, 25%, 30%, and 40% at or below 80%, 60%, 40%, and 20% health. |
+| `volcano_fragment_balance.sp` | Missing health increases direct melee damage linearly toward +50%; while held, speed rises by 10%/25%/30%/40% when below 80%/60%/40%/20% health. |
 | `lochnload_balance.sp` | Removes the building-damage bonus and clip penalty, gives −35% blast radius and −20% reload speed. |
 | `spy_knife_balance.sp` | −5% speed while a knife is active, except while disguised or cloaked. |
 | `eternal_reward_balance.sp` | Your Eternal Reward and the Wanga Prick no longer increase cloak drain; normal disguises still require and consume a full cloak meter. |
 | `spy_sapper_balance.sp` | Removes the slowdown from disguising as a slower class while holding a sapper; other speed modifiers still apply. |
-| `red_tape_balance.sp` | Red-Tape Recorder and its promotional variant disable buildings without damage or downgrades, take an extra wrench swing to remove, and lose health over 20 seconds. |
-| `ambassador_balance.sp` | Removes critical damage falloff from the Ambassador and its Festive variant. |
+| `red_tape_balance.sp` | Red-Tape Recorder only disables buildings (no damage or downgrades), takes an extra wrench swing to remove, and lasts 20 seconds. |
+| `ambassador_balance.sp` | Removes critical damage ffalloff from the Ambassador. |
 | `diamondback_balance.sp` | Disables stored crits, limits reserve ammo to 6, and heals 10 on eligible hits and 50 on eligible kills, capped at maximum health. |
 | `enforcer_balance.sp` | Replaces resistance piercing with mark for death, scales the clip to 2 rounds, and limits reserve ammo to 3. |
-| `dead_ringer_balance.sp` | Applies a 2.0 deploy-time multiplier and delays feign readiness using a 0.4-second base deployment time. |
-| `invis_watch_balance.sp` | Applies a 1.2 movement-speed multiplier while cloaked with the regular watch or supported stock reskins. |
-| `running_gloves_balance.sp` | The Gloves of Running Urgently, its supported variants, and the Eviction Notice replace maximum health drain with being marked for death while active and briefly after switching. |
+| `dead_ringer_balance.sp` | adds a 0.8s delay to feign readiness. |
+| `invis_watch_balance.sp` | stock watch gives +20% movement-speed while cloaked. |
+| `running_gloves_balance.sp` | The Gloves of Running Urgently and the Eviction Notice replace maximum health drain with being marked for death while active and briefly after switching. |
 | `tribalmans_shiv_balance.sp` | Hitting an enemy player grants a three-second speed boost. |
 
 ## Addendum: primary ammo balancing

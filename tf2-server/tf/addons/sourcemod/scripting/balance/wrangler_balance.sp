@@ -5,7 +5,7 @@
 #include <sdktools>
 #include "balance_common.spinc"
 
-#define HEALTH_PER_SECOND 10
+#define HEALTH_PER_SECOND 8
 
 public Plugin myinfo =
 {

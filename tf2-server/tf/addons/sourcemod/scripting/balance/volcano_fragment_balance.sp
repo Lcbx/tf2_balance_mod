@@ -113,7 +113,7 @@ float SpeedMultiplier(int tier)
 {
     switch (tier)
     {
-        case 1: return 1.15;
+        case 1: return 1.1;
         case 2: return 1.25;
         case 3: return 1.3;
         case 4: return 1.4;
