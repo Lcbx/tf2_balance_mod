@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent
 SOURCEMOD = ROOT / "tf2-server" / "tf" / "addons" / "sourcemod"
 DEFAULT_HOST = "192.168.1.189"
 DEFAULT_PORT = 27015
+RELOAD_LOG = SOURCEMOD / "logs" / "reload-balance.log"
 
 
 def port_number(value):
@@ -100,6 +101,15 @@ def send(sock, request_id, packet_type, body):
 
 
 def reload_plugins(host, port, names):
+    RELOAD_LOG.parent.mkdir(parents=True, exist_ok=True)
+    RELOAD_LOG.write_text(f"Connecting to {host}:{port}\n", encoding="utf-8")
+
+    def report(message):
+        with RELOAD_LOG.open("a", encoding="utf-8") as log:
+            log.write(message + "\n")
+        print(message, flush=True)
+
+    print(f"Reload progress log: {RELOAD_LOG}", flush=True)
     password = getpass.getpass("Server RCON password: ")
     if not password:
         raise ValueError("RCON password cannot be empty")
@@ -121,10 +131,12 @@ def reload_plugins(host, port, names):
                     return body.strip()
 
         for name in names:
+            report(f"Reloading {name}.smx...")
             result = command(f"sm plugins reload {name}.smx")
             if "is not loaded" in result:
+                report(f"Loading {name}.smx...")
                 result = command(f"sm plugins load {name}.smx")
-            print(result or f"No response for {name}.smx")
+            report(result or f"No response for {name}.smx")
             if not any(text in result for text in ("successfully", "will be reloaded on the next frame")):
                 raise RuntimeError(f"Could not reload {name}.smx; check the server console")
 

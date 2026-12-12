@@ -6,9 +6,9 @@ This project runs balance changes as SourceMod plugins on a TF2 dedicated server
 
 ### Running the plugins
 
-- A TF2 dedicated server with Metamod:Source and SourceMod installed, including SourceMod's SDKTools, SDKHooks, and TF2 extensions.
+- A TF2 dedicated server with Metamod:Source and SourceMod installed, including SourceMod's SDKTools, SDKHooks, DHooks, and TF2 extensions.
 - The compiled balance plugins (`.smx`) in `tf/addons/sourcemod/plugins/`. This repository tracks the `.sp` sources and shared `.spinc` includes, not the compiled plugins. Compile them as described below or obtain compiled copies from your own build.
-- The included `balance-ammo.games.txt` installed as `tf/addons/sourcemod/gamedata/balance-ammo.txt`; the build script installs it automatically. Its Windows x64 signature targets TF2 server build 27300933 and may need updating after a game update.
+- The included `balance-ammo.games.txt` installed in `tf/addons/sourcemod/gamedata/` as `balance-ammo.txt`; the build script installs it automatically. Its Windows x64 signature targets TF2 server build 27300933 and may need updating after a game update.
 - The map you choose to run. The scripts default to [tr_walkway](https://gamebanana.com/mods/74812), which is a separate download; extract `tr_walkway_rc2.bsp` to `tf2-server/tf/maps/` and follow the archive's instructions for any additional files.
 
 Once the `.smx` files are installed, the plugins do not require Python, Git, Visual Studio, or the SourceMod source checkout to run. SteamCMD is useful for installing and updating the server, but is not needed while it is running.
@@ -77,6 +77,8 @@ bash reload-balance.sh 192.168.1.29 --port 27015
 
 You can also set `TF2_RCON_HOST` and `TF2_RCON_PORT`; command-line values take precedence. Run `python reload-balance.py --help` for options, or invoke the Python script directly with the same arguments.
 
+Reload progress is saved in `tf2-server/tf/addons/sourcemod/logs/reload-balance.log`.
+
 For compilation without contacting the server, run `bash reload-balance.sh --build-only`. It still writes `.smx` files to the server's SourceMod plugins directory; it does not reload running plugins. Compilation alone does not verify game behavior. Check the server console and `tf2-server/tf/addons/sourcemod/logs/` for errors, then test in game.
 
 ## Current balance changes
@@ -106,9 +108,13 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `pocket_pistol_balance.sp` | Removes Pretty Boy's Pocket Pistol's fire rate bonus. |
 | `buffalo_steak_balance.sp` | Removes the Buffalo Steak Sandvich's damage vulnerability. |
 | `homewrecker_balance.sp` | Homewrecker and Maul reduce primary reserve ammo by 30%, cannot remove sappers, and grant 60% sentry damage and 30% damage/airblast knockback resistance while active, including resistance to sentry rockets. |
-| `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
-| `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
+| `short_circuit_balance.sp` | Limits maximum metal to 65 while equipped. |
+| `pomson_balance.sp` | Removes the Pomson 6000's ÜberCharge and cloak drain, reduces its firing rate by 20%, and eliminates reloading. |
+| `wrangler_balance.sp` | Drains 10 health per second while the Wrangler or a reskin is active, down to a minimum of 1 health. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |
+| `caber_balance.sp` | Ullapool Caber direct hits deal the Demoman's current health as base damage, with a minimum of 100. Its explosion retains normal splash and self-damage, without adding damage to the direct target. Non-Caber kills restore its explosion. |
+| `base_jumper_balance.sp` | The B.A.S.E. Jumper grants 10% movement speed. |
+| `dalokohs_balance.sp` | The Dalokohs Bar and Fishcake have 50% shorter eating time. |
 | `eyelander_balance.sp` | The Eyelander and its reskins reduce movement speed by 7% while active; head bonuses remain. |
 | `vaccinator_balance.sp` | Removes the Vaccinator's ÜberCharge rate bonus; its overheal charge-rate penalty remains. |
 | `melee_deploy_balance.sp` | Removes melee deploy-time penalties and compensates the sword draw and holster delay while preserving sword reach. |
@@ -117,6 +123,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `spy_knife_balance.sp` | −5% speed while a knife is active, except while disguised or cloaked. |
 | `eternal_reward_balance.sp` | Your Eternal Reward and the Wanga Prick no longer increase cloak drain; normal disguises still require and consume a full cloak meter. |
 | `spy_sapper_balance.sp` | Removes the slowdown from disguising as a slower class while holding a sapper; other speed modifiers still apply. |
+| `red_tape_balance.sp` | Red-Tape Recorder and its promotional variant disable buildings without damage or downgrades, take an extra wrench swing to remove, and lose health over 20 seconds. |
 | `ambassador_balance.sp` | Removes critical damage falloff from the Ambassador and its Festive variant. |
 | `diamondback_balance.sp` | Disables stored crits, limits reserve ammo to 6, and heals 10 on eligible hits and 50 on eligible kills, capped at maximum health. |
 | `enforcer_balance.sp` | Replaces resistance piercing with mark for death, scales the clip to 2 rounds, and limits reserve ammo to 3. |
