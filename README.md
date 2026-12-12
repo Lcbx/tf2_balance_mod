@@ -98,6 +98,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `jarate_balance.sp` | Jarate and its reskins reduce movement speed by 10% while equipped. |
 | `scorch_shot_balance.sp` | Reduces the Scorch Shot's explosion radius by 30% and removes direct-hit knockback. |
 | `crossbow_balance.sp` | Crusader's Crossbow and its Festive variant have 35% longer deploy time. |
+| `baby_face_balance.sp` | Baby Face's Blaster disables double jumping and has no base speed penalty, while retaining its original maximum boost speed. |
 | `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
 | `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |
@@ -109,6 +110,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `spy_knife_balance.sp` | −5% speed while a knife is active, except while disguised or cloaked. |
 | `eternal_reward_balance.sp` | Your Eternal Reward and the Wanga Prick no longer increase cloak drain; normal disguises still require and consume a full cloak meter. |
 | `spy_sapper_balance.sp` | Removes the slowdown from disguising as a slower class while holding a sapper; other speed modifiers still apply. |
+| `ambassador_balance.sp` | Removes critical damage falloff from the Ambassador and its Festive variant. |
 | `diamondback_balance.sp` | Disables stored crits, limits reserve ammo to 6, and heals 10 on eligible hits and 50 on eligible kills, capped at maximum health. |
 | `enforcer_balance.sp` | Replaces resistance piercing with mark for death, scales the clip to 2 rounds, and limits reserve ammo to 3. |
 | `dead_ringer_balance.sp` | Applies a 2.0 deploy-time multiplier and delays feign readiness using a 0.4-second base deployment time. |
