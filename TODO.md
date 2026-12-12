@@ -2,12 +2,9 @@
 
 ## In-game verification
 
-- Verify stock melee ammo capacity and refill, weapon replacement and plugin reload across classes, including Spy exclusion, stock reskins, Sniper rifle and Huntsman caps. Verify the Pyro axe jump height while equipped and after changing loadout.
 
 ## balance ideas yet to implement
 
-Remove Your eternal reward cloak cost
-Nerf eyelander's move speed while deployed
 Nerf vaccinator healing rate
 Jarate nerf move speed on wearer
 Scorsh shot reduce explosion size

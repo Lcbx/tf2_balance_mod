@@ -88,7 +88,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | Plugin | Intended behavior from current source |
 | --- | --- |
 | `balance_help.sp` | Provides the `sm_balance` class summary. |
-| `stock_melee_balance.sp` | Stock melees and supported stat-equivalent reskins grant +50% primary reserve ammo while equipped, except Spy. Pyro's stock axe also gives +15% jump height while equipped. The bonus raises the ammo cap; refill to use the extra capacity. |
+| `stock_melee_balance.sp` | Stock melees and supported stat-equivalent reskins, including shared melees and decorated Wrenches, grant +50% primary reserve ammo while equipped, except Spy. Pyro's eligible melees also give +15% jump height while equipped. The bonus raises the ammo cap; refill to use the extra capacity. |
 | `weapon_drops_balance.sp` | Removes dropped weapons, preventing players from picking them up. The melee deploy plugin relies on this for inventory tracking. |
 | `class_health_balance.sp` | Scout, Engineer, Sniper, Spy, and Pyro gain 15 base health: 140 for the first four, 190 for Pyro. |
 | `heavy_speed_balance.sp` | Heavy's base movement speed increases from 230 to 240 units per second; modifiers continue to apply. |
@@ -98,10 +98,12 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
 | `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |
+| `eyelander_balance.sp` | The Eyelander and its reskins reduce movement speed by 7% while active; head bonuses remain. |
 | `melee_deploy_balance.sp` | Removes melee deploy-time penalties and compensates the sword draw and holster delay while preserving sword reach. |
 | `volcano_fragment_balance.sp` | Missing health increases direct melee damage linearly toward +50%; while held, speed rises by 15%, 25%, 30%, and 40% at or below 80%, 60%, 40%, and 20% health. |
 | `lochnload_balance.sp` | Removes the building-damage bonus and clip penalty, gives −35% blast radius and −20% reload speed. |
 | `spy_knife_balance.sp` | −5% speed while a knife is active, except while disguised or cloaked. |
+| `eternal_reward_balance.sp` | Your Eternal Reward and the Wanga Prick no longer increase cloak drain; normal disguises still require and consume a full cloak meter. |
 | `spy_sapper_balance.sp` | Removes the slowdown from disguising as a slower class while holding a sapper; other speed modifiers still apply. |
 | `diamondback_balance.sp` | Disables stored crits, limits reserve ammo to 6, and heals 10 on eligible hits and 50 on eligible kills, capped at maximum health. |
 | `enforcer_balance.sp` | Replaces resistance piercing with mark for death, scales the clip to 2 rounds, and limits reserve ammo to 3. |

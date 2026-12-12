@@ -44,14 +44,33 @@ stock bool BalanceIsStockMelee(int client, int weapon)
     if (client <= 0 || !IsClientInGame(client) || weapon <= MaxClients || !IsValidEntity(weapon))
         return false;
     int item = GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex");
-    switch (TF2_GetPlayerClass(client))
+    TFClassType class = TF2_GetPlayerClass(client);
+    if (class == TFClass_Spy || class == TFClass_Unknown)
+        return false;
+
+    // Shared stock-equivalent melees: pan, Saxxy, signs, staff, skull,
+    // Memory Maker, ham, golden pan, Necro Smasher and Prinny Machete.
+    switch (item)
     {
-        case TFClass_Scout: return item == 0 || item == 190 || item == 660;
+        case 264, 423, 474, 880, 939, 954, 1013, 1071, 1123, 1127, 30758: return true;
+    }
+
+    switch (class)
+    {
+        case TFClass_Scout: return item == 0 || item == 190 || item == 660 || item == 30667;
         case TFClass_Soldier: return item == 6 || item == 196;
-        case TFClass_Pyro: return item == 2 || item == 192;
+        case TFClass_Pyro: return item == 2 || item == 192 || item == 739;
         case TFClass_DemoMan: return item == 1 || item == 191 || item == 609;
         case TFClass_Heavy: return item == 5 || item == 195 || item == 587;
-        case TFClass_Engineer: return item == 7 || item == 197 || item == 662;
+        case TFClass_Engineer:
+        {
+            switch (item)
+            {
+                // Stock, Golden, Festive, Botkiller and decorated Wrenches.
+                case 7, 169, 197, 662, 795, 804, 884, 893, 902, 911, 960, 969,
+                    15073, 15074, 15075, 15114, 15139, 15140, 15156: return true;
+            }
+        }
         case TFClass_Medic: return item == 8 || item == 198 || item == 1143;
         case TFClass_Sniper: return item == 3 || item == 193;
     }
