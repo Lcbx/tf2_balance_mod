@@ -5,11 +5,6 @@
 
 ## balance ideas yet to implement
 
-buffalo steak remove vulnerability
-Cleaners carbine remove minicrit effect, slower fire rate but crits when it should minicrit a la bushwaka
-Shortstop faster reload and remove pushforce malus
-Darwin danger shield just removes flinch
-Cozy camper make flinch again
 Red tape recorder does no dmg but lasts 20s
 Non-caber Kills restore caber
 Base jumper add move speed on wearer

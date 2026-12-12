@@ -93,12 +93,18 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `class_health_balance.sp` | Scout, Engineer, Sniper, Spy, and Pyro gain 15 base health: 140 for the first four, 190 for Pyro. |
 | `heavy_speed_balance.sp` | Heavy's base movement speed increases from 230 to 240 units per second; modifiers continue to apply. |
 | `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows before the stock-melee bonus, and full crits become mini-crits except during Kritzkrieg. |
+| `cleaners_carbine_balance.sp` | Removes the Cleaner's Carbine's CRIKEY boost and converts its mini-crits to full crits. |
 | `sniper_rifle_balance.sp` | Rifles have 25% less damage, 14 instead of 25 standard reserve ammo before the stock-melee bonus, 25% faster firing and 25% faster base charge, plus tracers. The Classic uses its own trail; Bazaar Bargain's head-based modifier and TF2's charge-rate cap affect the final rate. |
 | `razorback_balance.sp` | −40 maximum health; a Sniper with no other health modifiers has 100. |
+| `darwin_shield_balance.sp` | Darwin's Danger Shield prevents flinching while aiming instead of providing fire resistance and afterburn immunity. |
+| `cozy_camper_balance.sp` | The Cozy Camper no longer prevents flinching while aiming. |
 | `jarate_balance.sp` | Jarate and its reskins reduce movement speed by 10% while equipped. |
 | `scorch_shot_balance.sp` | Reduces the Scorch Shot's explosion radius by 30% and removes direct-hit knockback. |
 | `crossbow_balance.sp` | Crusader's Crossbow and its Festive variant have 35% longer deploy time. |
 | `baby_face_balance.sp` | Baby Face's Blaster disables double jumping and has no base speed penalty, while retaining its original maximum boost speed. |
+| `shortstop_balance.sp` | The Shortstop reloads 30% faster and no longer increases damage or airblast knockback taken while active. |
+| `pocket_pistol_balance.sp` | Removes Pretty Boy's Pocket Pistol's fire rate bonus. |
+| `buffalo_steak_balance.sp` | Removes the Buffalo Steak Sandvich's damage vulnerability. |
 | `homewrecker_balance.sp` | Homewrecker and Maul reduce primary reserve ammo by 30%, cannot remove sappers, and grant 60% sentry damage and 30% damage/airblast knockback resistance while active, including resistance to sentry rockets. |
 | `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
 | `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |

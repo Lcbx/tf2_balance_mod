@@ -140,7 +140,7 @@ int CollectLoadout(int client, int items[MAX_LOADOUT_ITEMS], int definitions[MAX
             || !HasEntProp(entity, Prop_Send, "m_iItemDefinitionIndex"))
             continue;
         int definition = GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex");
-        if (definition == 57 || definition == 405 || definition == 608)
+        if (definition == 57 || definition == 231 || definition == 405 || definition == 608 || definition == 642)
             AddLoadoutItem(entity, items, definitions, count);
     }
     return count;
