@@ -6,48 +6,52 @@
 #include "balance_common.spinc"
 
 #define SHIV_INDEX 171
-#define SPEED_ATTRIBUTE "speed_boost_on_hit"
-#define SPEED_DURATION 3.0
+#define PUSH_UPWARD 0.1
+#define SCORCH_SLOW_DURATION 0.5
 
 public Plugin myinfo =
 {
     name = "Tribalman's Shiv Balance",
     author = "TF2 balance mod",
-    description = "Give the Tribalman's Shiv a speed boost on hit",
+    description = "Give the Tribalman's Shiv knockback on hit",
     version = "1.0"
 };
 
-ArrayList g_Shivs;
+Handle g_Pushback = null;
 
 public void OnPluginStart()
 {
-    g_Shivs = new ArrayList();
-    HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
+    GameData config = new GameData("balance-ammo");
+    if (config == null)
+        SetFailState("Missing balance-ammo gamedata; run the balance build script");
+    StartPrepSDKCall(SDKCall_Player);
+    if (!PrepSDKCall_SetFromConf(config, SDKConf_Signature, "CTFPlayer::ApplyGenericPushbackImpulse"))
+        SetFailState("Could not find TF2's pushback function; balance-ammo gamedata may need updating");
+    PrepSDKCall_AddParameter(SDKType_Vector, SDKPass_ByRef);
+    PrepSDKCall_AddParameter(SDKType_CBasePlayer, SDKPass_Pointer);
+    g_Pushback = EndPrepSDKCall();
+    delete config;
+    if (g_Pushback == null)
+        SetFailState("Could not prepare TF2's pushback function");
+
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
-            RequestFrame(ApplyToClient, GetClientUserId(client));
+            OnClientPutInServer(client);
 }
 
 public void OnMapStart()
 {
     BalanceAttributesOnMapStart();
-    g_Shivs.Clear();
 }
 
 public void OnPluginEnd()
 {
-    for (int i = 0; i < g_Shivs.Length; i++)
-    {
-        int weapon = EntRefToEntIndex(g_Shivs.Get(i));
-        if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
-            BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed");
-    }
     BalanceAttributesShutdown();
 }
 
-public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
+public void OnClientPutInServer(int client)
 {
-    RequestFrame(ApplyToClient, event.GetInt("userid"));
+    SDKHook(client, SDKHook_OnTakeDamagePost, OnTakeDamagePost);
 }
 
 bool IsShiv(int weapon)
@@ -55,28 +59,38 @@ bool IsShiv(int weapon)
     char classname[64];
     return BalanceWeaponClassname(weapon, classname, sizeof(classname))
         && StrEqual(classname, "tf_weapon_club")
+        && HasEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex")
         && GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex") == SHIV_INDEX;
 }
 
-public void ApplyToClient(any userid)
+public void OnTakeDamagePost(int victim, int attacker, int inflictor, float damage,
+    int damageType, int weapon, const float damageForce[3], const float damagePosition[3])
 {
-    int client = GetClientOfUserId(userid);
-    if (!BalanceIsClass(client, TFClass_Sniper) || !IsPlayerAlive(client))
-        return;
-    int weapon = GetPlayerWeaponSlot(client, 2);
-    if (!IsShiv(weapon))
+    if (victim <= 0 || victim > MaxClients || !IsClientInGame(victim) || !IsPlayerAlive(victim)
+        || attacker <= 0 || attacker > MaxClients || !IsClientInGame(attacker)
+        || !IsPlayerAlive(attacker) || victim == attacker || GetClientTeam(victim) == GetClientTeam(attacker)
+        || inflictor != attacker || damage <= 0.0 || (damageType & DMG_CLUB) == 0
+        || !BalanceIsClass(attacker, TFClass_Sniper) || !IsShiv(weapon)
+        || TF2_IsPlayerInCondition(victim, TFCond_RuneKnockout))
         return;
 
-    int reference = EntIndexToEntRef(weapon);
-    if (g_Shivs.FindValue(reference) == -1)
-        g_Shivs.Push(reference);
-    else if (!BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed"))
+    // Match the Southern Hospitality's Scorch Shot pushback and immunity check.
+    char code[256];
+    Format(code, sizeof(code),
+        "local p=EntIndexToHScript(%d);if(p!=null && !p.IsImmuneToPushback())self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");",
+        victim);
+    if (!BalanceAttributesRun(code))
         return;
-    BalanceSetAttribute(weapon, SPEED_ATTRIBUTE, "speed", SPEED_DURATION);
+
+    float impulse[3];
+    impulse[2] = PUSH_UPWARD;
+    if (!TF2_IsPlayerInCondition(victim, TFCond_KnockedIntoAir))
+        TF2_StunPlayer(victim, SCORCH_SLOW_DURATION, 1.0, TF_STUNFLAG_SLOWDOWN, attacker);
+    SDKCall(g_Pushback, victim, impulse, attacker);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Sniper) && IsShiv(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Tribalman's Shiv: gain a speed boost for %.0f seconds on hitting an enemy player.", SPEED_DURATION);
+        PrintToChat(client, "\x04[Balance]\x01 Tribalman's Shiv: melee hits knock enemies away and briefly slow them.");
 }

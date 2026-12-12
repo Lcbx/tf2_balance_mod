@@ -92,6 +92,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 
 ### Soldier
 
+* **Righteous Bison** (`bison_balance.sp`): **+20% projectile speed**
 * **B.A.S.E. Jumper** (`base_jumper_balance.sp`): Grants **+10% movement speed**
 
 ### Pyro
@@ -119,14 +120,16 @@ Note: Values reflect current source code and may drift from in-game text. Change
 
 ### Engineer
 
-* **Pomson 6000** (`pomson_balance.sp`): Removes ÜberCharge/cloak drain and reloading; **−10% firing speed**
+* **Pomson 6000** (`pomson_balance.sp`): Removes ÜberCharge/cloak drain, reloading, and random crits; **−10% firing speed**
 * **Wrangler & Reskins** (`wrangler_balance.sp`): Drains **8 HP/sec** while active (stops at 1 HP)
 * **Short Circuit** (`short_circuit_balance.sp`): Caps maximum metal at **65** while equipped
+* **Southern Hospitality** (`southern_hospitality_balance.sp`): Replaces fire vulnerability with **−10 max health**; melee hits knock enemies away and slightly upward, briefly slowing victims who are not already airborne from knockback (bleed remains)
 
 ### Medic
 
 * **Crusader's Crossbow** (`crossbow_balance.sp`): **+35% slower deploy time**
 * **Syringe Guns** (`syringe_gun_balance.sp`): Automatically reloads from reserve after being holstered for **1.3 seconds**
+* **Vita-Saw** (`vita_saw_balance.sp`): Spawn with **40% ÜberCharge** instead of preserving charge with organs. Replacing the Vita-Saw with another melee weapon empties the Medigun's charge.
 * **Vaccinator** (`vaccinator_balance.sp`): Removes the ÜberCharge build rate bonus (overheal penalty remains)
 
 ### Sniper
@@ -138,7 +141,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 * **Razorback** (`razorback_balance.sp`): **−40 max health** (85 HP base)
 * **Darwin's Danger Shield** (`darwin_shield_balance.sp`): Replaces fire resistance and afterburn immunity with **no flinching** while aiming at full charge
 * **Cozy Camper** (`cozy_camper_balance.sp`): Removes the no-flinch effect at full charge
-* **Tribalman's Shiv** (`tribalmans_shiv_balance.sp`): Grants a **3-second speed boost** on hitting an enemy
+* **Tribalman's Shiv** (`tribalmans_shiv_balance.sp`): Melee hits knock enemies away and slightly upward, briefly slowing victims who are not already airborne from knockback (bleed and damage penalty remain)
 
 ### Spy
 

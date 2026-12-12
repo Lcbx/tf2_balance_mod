@@ -12,6 +12,14 @@
                 "windows64" "\x48\x89\x5C\x24\x08\x48\x89\x74\x24\x10\x57\x48\x83\xEC\x30\x48\x63\xFA\x48\x8B\xF1\x41\x83\xF8\xFF"
                 "linux64" "@_ZN9CTFPlayer10GetMaxAmmoEii"
             }
+            // Same engine pushback used by the Scorch Shot. Windows x64
+            // signature identified in the local server by its airblast hook.
+            "CTFPlayer::ApplyGenericPushbackImpulse"
+            {
+                "library" "server"
+                "windows64" "\x48\x89\x5C\x24\x08\x48\x89\x6C\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xEC\x50\x48\x8B\xF9\x49\x8B\xD8\x48\x81\xC1\xE8\x1D\x00\x00\x48\x8B\xEA"
+                "linux64" "@_ZN9CTFPlayer27ApplyGenericPushbackImpulseERK6VectorPS_"
+            }
         }
     }
 }

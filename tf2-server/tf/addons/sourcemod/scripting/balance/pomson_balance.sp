@@ -10,12 +10,13 @@
 #define MEDIGUN_ATTRIBUTE "subtract victim medigun charge on hit"
 #define CLOAK_ATTRIBUTE "subtract victim cloak on hit"
 #define FIRE_ATTRIBUTE "fire rate penalty"
+#define CRIT_ATTRIBUTE "crit mod disabled"
 
 public Plugin myinfo =
 {
     name = "Pomson Balance",
     author = "TF2 balance mod",
-    description = "Remove charge drain and reloading, and reduce firing speed",
+    description = "Remove charge drain, reloading and random crits, and reduce firing speed",
     version = "1.0"
 };
 
@@ -41,7 +42,8 @@ bool RestorePomson(int weapon)
     bool medic = BalanceRestoreDisabledAttribute(weapon, MEDIGUN_ATTRIBUTE, "medic");
     bool cloak = BalanceRestoreDisabledAttribute(weapon, CLOAK_ATTRIBUTE, "cloak");
     bool fire = BalanceRestoreAttribute(weapon, FIRE_ATTRIBUTE, "fire");
-    return medic && cloak && fire;
+    bool crit = BalanceRestoreAttribute(weapon, CRIT_ATTRIBUTE, "crit");
+    return medic && cloak && fire && crit;
 }
 
 public void OnPluginEnd()
@@ -87,6 +89,7 @@ public void ApplyToClient(any userid)
     BalanceDisableAttribute(weapon, MEDIGUN_ATTRIBUTE, "medic");
     BalanceDisableAttribute(weapon, CLOAK_ATTRIBUTE, "cloak");
     BalanceApplyAttributeMultiplier(weapon, FIRE_ATTRIBUTE, "fire", 1.0 / FIRE_RATE_SCALE);
+    BalanceSetAttribute(weapon, CRIT_ATTRIBUTE, "crit", 0.0);
 }
 
 public void OnGameFrame()
@@ -111,6 +114,6 @@ public void BalanceOnLoadoutItem(int client, int weapon)
     {
         char fire[24];
         BalanceFormatPercentChange(fire, sizeof(fire), FIRE_RATE_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Pomson 6000: no UberCharge or cloak drain; %s firing speed; no reload.", fire);
+        PrintToChat(client, "\x04[Balance]\x01 Pomson 6000: no UberCharge or cloak drain; %s firing speed; no reload or random crits.", fire);
     }
 }
