@@ -80,5 +80,5 @@ public void BalanceOnLoadoutItem(int client, int wearable)
     if (BalanceIsClass(client, TFClass_Sniper) && IsValidEntity(wearable)
         && HasEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex")
         && GetEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex") == CAMPER_INDEX)
-        PrintToChat(client, "\x04[Balance]\x01 Cozy Camper: no longer prevents flinching while aiming.");
+        PrintToChat(client, "\x04[Balance]\x01 Cozy Camper: no longer prevents flinching while aiming with a fully charged sniper rifle.");
 }

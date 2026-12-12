@@ -83,6 +83,12 @@ void PrintClassBalance(int client)
         bonus, 175 + bonus);
 }
 
+public void BalanceOnLoadoutClass(int client)
+{
+    if (HasHealthBonusClass(client))
+        PrintClassBalance(client);
+}
+
 bool HasHealthBonusClass(int client)
 {
     return TF2_GetPlayerClass(client) == TFClass_Pyro;

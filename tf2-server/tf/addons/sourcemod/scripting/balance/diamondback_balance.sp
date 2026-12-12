@@ -97,7 +97,7 @@ public void ApplyToClient(any userid)
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsDiamondback(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Diamondback: +%d health on hit, +%d on kill; no stored crits; %d reserve ammo.", HEAL_PER_HIT, HEAL_PER_KILL, RESERVE_AMMO_LIMIT);
+        PrintToChat(client, "\x04[Balance]\x01 Diamondback: +%d health on eligible hits, +%d on kills (up to max health); no stored crits; %d base reserve ammo.", HEAL_PER_HIT, HEAL_PER_KILL, RESERVE_AMMO_LIMIT);
 }
 
 public void OnPlayerDeath(Event event, const char[] name, bool dontBroadcast)

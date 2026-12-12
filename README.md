@@ -92,30 +92,30 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `balance_help.sp` | Reports changes for the current loadout and provides the `sm_balance` command. |
 | `stock_melee_balance.sp` | Stock melees and supported stat-equivalent reskins, including shared melees and decorated Wrenches, grant +50% primary reserve ammo while equipped, except Spy. Pyro's eligible melees also give +15% jump height while equipped. The bonus raises the ammo cap; refill to use the extra capacity. |
 | `weapon_drops_balance.sp` | Removes dropped weapons, preventing players from picking them up. The melee deploy plugin relies on this for inventory tracking. |
-| `class_health_balance.sp` | Scout, Engineer, Sniper, Spy, and Pyro gain 15 base health: 140 for the first four, 190 for Pyro. |
+| `class_health_balance.sp` | Pyro gains 25 base health, for 200 before equipment modifiers. Other classes keep their normal base health. |
 | `heavy_speed_balance.sp` | Heavy's base movement speed increases from 230 to 240 units per second; modifiers continue to apply. |
 | `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows before the stock-melee bonus, and full crits become mini-crits except during Kritzkrieg. |
 | `cleaners_carbine_balance.sp` | Removes the Cleaner's Carbine's CRIKEY boost and converts its mini-crits to full crits. |
 | `sniper_rifle_balance.sp` | Rifles have 25% less damage, 14 instead of 25 standard reserve ammo before the stock-melee bonus, 25% faster firing and 25% faster base charge, plus tracers. The Classic uses its own trail; Bazaar Bargain's head-based modifier and TF2's charge-rate cap affect the final rate. |
-| `razorback_balance.sp` | −40 maximum health; a Sniper with no other health modifiers has 100. |
-| `darwin_shield_balance.sp` | Darwin's Danger Shield prevents flinching while aiming instead of providing fire resistance and afterburn immunity. |
-| `cozy_camper_balance.sp` | The Cozy Camper no longer prevents flinching while aiming. |
-| `jarate_balance.sp` | Jarate and its reskins reduce movement speed by 10% while equipped. |
+| `razorback_balance.sp` | −40 maximum health; a Sniper with no other health modifiers has 85. |
+| `darwin_shield_balance.sp` | Darwin's Danger Shield uses the Cozy Camper's no-flinch attribute when aiming with a fully charged sniper rifle, instead of providing fire resistance and afterburn immunity. |
+| `cozy_camper_balance.sp` | The Cozy Camper no longer prevents flinching when aiming with a fully charged sniper rifle. |
+| `jarate_balance.sp` | Jarate and its reskins reduce movement speed by 5% while equipped. |
 | `scorch_shot_balance.sp` | Reduces the Scorch Shot's explosion radius by 30% and removes direct-hit knockback. |
 | `crossbow_balance.sp` | Crusader's Crossbow and its Festive variant have 35% longer deploy time. |
 | `baby_face_balance.sp` | Baby Face's Blaster disables double jumping and has no base speed penalty, while retaining its original maximum boost speed. |
 | `shortstop_balance.sp` | The Shortstop reloads 30% faster and no longer increases damage or airblast knockback taken while active. |
 | `pocket_pistol_balance.sp` | Removes Pretty Boy's Pocket Pistol's fire rate bonus. |
 | `buffalo_steak_balance.sp` | Removes the Buffalo Steak Sandvich's damage vulnerability. |
-| `homewrecker_balance.sp` | Homewrecker and Maul reduce primary reserve ammo by 30%, cannot remove sappers, and grant 60% sentry damage and 30% damage/airblast knockback resistance while active, including resistance to sentry rockets. |
+| `homewrecker_balance.sp` | Homewrecker and Maul reduce primary reserve ammo by 30%, cannot remove sappers, and reduce sentry damage by 50% and knockback by 40% while active, including resistance to sentry rockets. |
 | `short_circuit_balance.sp` | Limits maximum metal to 65 while equipped. |
-| `pomson_balance.sp` | Removes the Pomson 6000's ÜberCharge and cloak drain, reduces its firing rate by 20%, and eliminates reloading. |
+| `pomson_balance.sp` | Removes the Pomson 6000's ÜberCharge and cloak drain, reduces its firing rate by 10%, and eliminates reloading. |
 | `wrangler_balance.sp` | Drains 10 health per second while the Wrangler or a reskin is active, down to a minimum of 1 health. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |
 | `caber_balance.sp` | Ullapool Caber direct hits deal the Demoman's current health as base damage, with a minimum of 100. Its explosion retains normal splash and self-damage, without adding damage to the direct target. Non-Caber kills restore its explosion. |
 | `base_jumper_balance.sp` | The B.A.S.E. Jumper grants 10% movement speed. |
 | `dalokohs_balance.sp` | The Dalokohs Bar and Fishcake have 50% shorter eating time. |
-| `eyelander_balance.sp` | The Eyelander and its reskins reduce movement speed by 7% while active; head bonuses remain. |
+| `eyelander_balance.sp` | The Eyelander and its reskins reduce movement speed by 5% while active; head bonuses remain. |
 | `vaccinator_balance.sp` | Removes the Vaccinator's ÜberCharge rate bonus; its overheal charge-rate penalty remains. |
 | `melee_deploy_balance.sp` | Removes melee deploy-time penalties and compensates the sword draw and holster delay while preserving sword reach. |
 | `volcano_fragment_balance.sp` | Missing health increases direct melee damage linearly toward +50%; while held, speed rises by 15%, 25%, 30%, and 40% at or below 80%, 60%, 40%, and 20% health. |
@@ -129,6 +129,8 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `enforcer_balance.sp` | Replaces resistance piercing with mark for death, scales the clip to 2 rounds, and limits reserve ammo to 3. |
 | `dead_ringer_balance.sp` | Applies a 2.0 deploy-time multiplier and delays feign readiness using a 0.4-second base deployment time. |
 | `invis_watch_balance.sp` | Applies a 1.2 movement-speed multiplier while cloaked with the regular watch or supported stock reskins. |
+| `running_gloves_balance.sp` | The Gloves of Running Urgently, its supported variants, and the Eviction Notice replace maximum health drain with being marked for death while active and briefly after switching. |
+| `tribalmans_shiv_balance.sp` | Hitting an enemy player grants a three-second speed boost. |
 
 ## Addendum: primary ammo balancing
 
@@ -154,6 +156,7 @@ The SDK call is initialized by `BalanceInitAmmoLimit` in `balance_common.spinc`.
 `balance_common.spinc` includes the attribute helper and provides:
 
 - Implement `public void BalanceOnLoadoutItem(int client, int item)` to report changes for a matching equipped item. `balance_help.sp` calls this global forward after a class or loadout change and for `!balance`.
+- Implement `public void BalanceOnLoadoutClass(int client)` to report a class-wide change through the same loadout report.
 - `BalanceIsClass` and `BalanceWeaponClassname` for client/class and entity checks.
 - `BalanceApplyWeaponAmmoMultiplier` and `BalanceClampWeaponAmmo` for weapon primary-ammo limits. `BalanceClampPrimaryAmmo` uses TF2's effective maximum through the SDK call initialized by `BalanceInitAmmoLimit`; it requires the installed `balance-ammo` gamedata. The multiplier helper uses the attribute key `ammo`; restore it before reapplying and on unload. The clamp uses the weapon's primary ammo type, so shared resources such as metal need appropriate handling.
 - `BalanceEventEnemyAttacker`, `BalanceDamageAttacker`, and `BalanceKillAttacker` to filter event attackers; the kill helper also excludes Dead Ringer fake deaths. `BalanceHealClient` heals up to maximum health without reducing existing overheal.

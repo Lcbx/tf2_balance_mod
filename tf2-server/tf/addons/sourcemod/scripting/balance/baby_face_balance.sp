@@ -156,5 +156,5 @@ public void OnGameFrame()
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Scout) && IsBabyFace(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Baby Face's Blaster: no double jump or base speed penalty.");
+        PrintToChat(client, "\x04[Balance]\x01 Baby Face's Blaster: double jump disabled; no base speed penalty; original maximum boost speed.");
 }

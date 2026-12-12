@@ -76,12 +76,21 @@ public void ApplyAfterSpawn(any userid)
         return;
 
     if (playerClass == TFClass_Heavy && playerClass != g_LastClass[client])
-    {
-        char speed[24];
-        BalanceFormatPercentChange(speed, sizeof(speed), HEAVY_SPEED_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Heavy: %s movement speed (%d base speed).", speed, RoundToNearest(HEAVY_TARGET_SPEED));
-    }
+        PrintHeavyBalance(client);
     g_LastClass[client] = playerClass;
+}
+
+public void BalanceOnLoadoutClass(int client)
+{
+    if (BalanceIsClass(client, TFClass_Heavy))
+        PrintHeavyBalance(client);
+}
+
+void PrintHeavyBalance(int client)
+{
+    char speed[24];
+    BalanceFormatPercentChange(speed, sizeof(speed), HEAVY_SPEED_SCALE);
+    PrintToChat(client, "\x04[Balance]\x01 Heavy: %s movement speed (%d base speed).", speed, RoundToNearest(HEAVY_TARGET_SPEED));
 }
 
 bool UpdateHeavySpeed(int client)

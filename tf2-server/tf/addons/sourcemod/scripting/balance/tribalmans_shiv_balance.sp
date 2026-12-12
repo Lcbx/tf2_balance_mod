@@ -78,5 +78,5 @@ public void ApplyToClient(any userid)
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Sniper) && IsShiv(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Tribalman's Shiv: gain a speed boost for 3 seconds on hit.");
+        PrintToChat(client, "\x04[Balance]\x01 Tribalman's Shiv: gain a speed boost for %.0f seconds on hitting an enemy player.", SPEED_DURATION);
 }

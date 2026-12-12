@@ -150,5 +150,5 @@ public void OnGameFrame()
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsSapper(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Sapper: move at Spy speed while disguised.");
+        PrintToChat(client, "\x04[Balance]\x01 Sapper: removes disguise speed penalty while active and uncloaked; other speed modifiers still apply.");
 }

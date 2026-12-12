@@ -93,5 +93,5 @@ public void BalanceOnLoadoutItem(int client, int wearable)
         return;
     int definition = GetEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex");
     if (definition == DARWIN_INDEX)
-        PrintToChat(client, "\x04[Balance]\x01 Darwin's Danger Shield: no flinch while aiming; no fire resistance or afterburn immunity.");
+        PrintToChat(client, "\x04[Balance]\x01 Darwin's Danger Shield: no flinch while aiming with a fully charged sniper rifle; no fire resistance or afterburn immunity.");
 }

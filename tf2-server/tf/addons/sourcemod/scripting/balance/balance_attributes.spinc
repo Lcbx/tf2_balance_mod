@@ -10,12 +10,12 @@
 int g_BalanceAttributeScriptRef = INVALID_ENT_REFERENCE;
 
 // Call on map start, and call Shutdown after restoring tracked entities on unload.
-void BalanceAttributesOnMapStart()
+stock void BalanceAttributesOnMapStart()
 {
     g_BalanceAttributeScriptRef = INVALID_ENT_REFERENCE;
 }
 
-void BalanceAttributesShutdown()
+stock void BalanceAttributesShutdown()
 {
     int script = EntRefToEntIndex(g_BalanceAttributeScriptRef);
     if (script != INVALID_ENT_REFERENCE && IsValidEntity(script))
@@ -39,15 +39,22 @@ bool BalanceAttributesSafeText(const char[] text)
 
 bool BalanceAttributesKey(const char[] key, char[] result, int maxlength)
 {
-    char plugin[PLATFORM_MAX_PATH];
-    GetPluginFilename(INVALID_HANDLE, plugin, sizeof(plugin));
-    // SourceMod can return a Windows path for plugins in subdirectories.
-    for (int i = 0; plugin[i] != '\0'; i++)
+    static char plugin[PLATFORM_MAX_PATH];
+    static bool initialized;
+    static bool validPlugin;
+    if (!initialized)
     {
-        if (plugin[i] == 92)
-            plugin[i] = '/';
+        GetPluginFilename(INVALID_HANDLE, plugin, sizeof(plugin));
+        // SourceMod can return a Windows path for plugins in subdirectories.
+        for (int i = 0; plugin[i] != '\0'; i++)
+        {
+            if (plugin[i] == 92)
+                plugin[i] = '/';
+        }
+        validPlugin = BalanceAttributesSafeText(plugin);
+        initialized = true;
     }
-    if (!BalanceAttributesSafeText(key) || !BalanceAttributesSafeText(plugin))
+    if (!BalanceAttributesSafeText(key) || !validPlugin)
     {
         LogError("Invalid attribute tracking key or plugin filename");
         return false;

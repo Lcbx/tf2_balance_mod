@@ -103,5 +103,5 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (client > 0 && client <= MaxClients && IsClientInGame(client)
         && TF2_GetPlayerClass(client) == TFClass_DemoMan && IsCaber(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Ullapool Caber: direct hits deal damage equal to your current health (minimum %d); non-Caber kills restore the explosion.", MIN_CABER_DAMAGE);
+        PrintToChat(client, "\x04[Balance]\x01 Ullapool Caber: direct hit base damage equals your current health (minimum %d); non-Caber kills restore the explosion.", MIN_CABER_DAMAGE);
 }

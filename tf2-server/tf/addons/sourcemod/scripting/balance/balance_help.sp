@@ -16,6 +16,7 @@ public Plugin myinfo =
 };
 
 GlobalForward g_ItemForward;
+GlobalForward g_ClassForward;
 int g_UserId[MAXPLAYERS + 1];
 int g_QueuedUserId[MAXPLAYERS + 1];
 TFClassType g_Class[MAXPLAYERS + 1];
@@ -25,6 +26,7 @@ int g_ItemDefinitions[MAXPLAYERS + 1][MAX_LOADOUT_ITEMS];
 public void OnPluginStart()
 {
     g_ItemForward = new GlobalForward("BalanceOnLoadoutItem", ET_Ignore, Param_Cell, Param_Cell);
+    g_ClassForward = new GlobalForward("BalanceOnLoadoutClass", ET_Ignore, Param_Cell);
     RegConsoleCmd("sm_balance", Command_Balance);
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
@@ -149,12 +151,9 @@ int CollectLoadout(int client, int items[MAX_LOADOUT_ITEMS], int definitions[MAX
 void PrintLoadout(int client, int items[MAX_LOADOUT_ITEMS], int count)
 {
     PrintToChat(client, "\x04[Balance]\x01 Your current loadout:");
-    TFClassType playerClass = TF2_GetPlayerClass(client);
-    if (playerClass == TFClass_Scout || playerClass == TFClass_Engineer
-        || playerClass == TFClass_Sniper || playerClass == TFClass_Spy || playerClass == TFClass_Pyro)
-        PrintToChat(client, "\x04[Balance]\x01 Class: +15 base health.");
-    else if (playerClass == TFClass_Heavy)
-        PrintToChat(client, "\x04[Balance]\x01 Heavy: 240 base movement speed.");
+    Call_StartForward(g_ClassForward);
+    Call_PushCell(client);
+    Call_Finish();
 
     for (int i = 0; i < count; i++)
     {

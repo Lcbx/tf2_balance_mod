@@ -95,6 +95,6 @@ public void BalanceOnLoadoutItem(int client, int weapon)
     {
         char reload[24];
         BalanceFormatPercentChange(reload, sizeof(reload), RELOAD_SPEED_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Shortstop: %s reload speed; no damage or airblast knockback vulnerability.", reload);
+        PrintToChat(client, "\x04[Balance]\x01 Shortstop: %s reload speed; no extra damage or airblast knockback while active.", reload);
     }
 }

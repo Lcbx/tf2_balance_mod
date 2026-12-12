@@ -58,6 +58,17 @@ public void OnPluginEnd()
 
 public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
 {
+    // Keep per-frame lookups bounded as weapons are replaced over a map.
+    for (int i = g_Knives.Length - 1; i >= 0; i--)
+    {
+        int weapon = EntRefToEntIndex(g_Knives.Get(i));
+        if (weapon == INVALID_ENT_REFERENCE || !IsValidEntity(weapon))
+        {
+            g_Knives.Erase(i);
+            g_PenaltyApplied.Erase(i);
+            g_RetryAfter.Erase(i);
+        }
+    }
     RequestFrame(ApplyToClient, event.GetInt("userid"));
 }
 
@@ -145,5 +156,5 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 
     char speed[24];
     BalanceFormatPercentChange(speed, sizeof(speed), KNIFE_SPEED_SCALE);
-    PrintToChat(client, "\x04[Balance]\x01 Spy knife: %s movement speed unless disguised or cloaked.", speed);
+    PrintToChat(client, "\x04[Balance]\x01 Spy knife: %s movement speed while active, unless disguised or cloaked.", speed);
 }

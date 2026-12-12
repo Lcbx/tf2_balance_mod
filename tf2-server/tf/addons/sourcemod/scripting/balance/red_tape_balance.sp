@@ -243,5 +243,5 @@ public Action DecaySapper(Handle timer, DataPack data)
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsRecorder(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Red-Tape Recorder: does no damage, takes an extra swing to remove, lasts %.0f seconds.", SAPPER_DURATION);
+        PrintToChat(client, "\x04[Balance]\x01 Red-Tape Recorder: does no damage, takes an extra swing to remove, lasts up to %.0f seconds.", SAPPER_DURATION);
 }
