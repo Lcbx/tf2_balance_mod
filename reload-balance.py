@@ -10,6 +10,7 @@ import socket
 import struct
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
 SOURCEMOD = ROOT / "tf2-server" / "tf" / "addons" / "sourcemod"
@@ -50,30 +51,65 @@ def compile_plugins():
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", source.stem):
             raise ValueError(f"Unsupported plugin filename: {source.name}")
     plugins = SOURCEMOD / "plugins"
-    plugins.mkdir(parents=True, exist_ok=True)
     gamedata = SOURCEMOD / "gamedata"
-    gamedata.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SOURCEMOD / "scripting" / "balance" / "balance-ammo.games.txt",
-                    gamedata / "balance-ammo.txt")
-    def compile_source(source):
-        return subprocess.run(
-            [str(compiler), str(source), "-i", str(SOURCEMOD / "scripting" / "include"),
-             "-o", str(plugins / (source.stem + ".smx"))],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        )
+    with tempfile.TemporaryDirectory(prefix="balance-build-", dir=SOURCEMOD) as directory:
+        stage = Path(directory)
 
-    workers = min(len(sources), os.cpu_count() or 1)
-    print(f"Compiling {len(sources)} plugins with up to {workers} workers...", flush=True)
-    failed = []
-    with ThreadPoolExecutor(max_workers=workers) as executor:
-        for source, result in zip(sources, executor.map(compile_source, sources)):
-            print(f"Compiling {source.name}...", flush=True)
-            print(result.stdout.decode(errors="replace"), end="", flush=True)
-            if result.returncode:
-                failed.append(source.name)
-    if failed:
-        raise RuntimeError(f"Compilation failed for: {', '.join(failed)}")
+        def compile_source(source):
+            return subprocess.run(
+                [str(compiler), str(source), "-i", str(SOURCEMOD / "scripting" / "include"),
+                 "-o", str(stage / (source.stem + ".smx"))],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            )
+
+        workers = min(len(sources), os.cpu_count() or 1)
+        print(f"Compiling {len(sources)} plugins with up to {workers} workers...", flush=True)
+        failed = []
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            for source, result in zip(sources, executor.map(compile_source, sources)):
+                print(f"Compiling {source.name}...", flush=True)
+                print(result.stdout.decode(errors="replace"), end="", flush=True)
+                if result.returncode:
+                    failed.append(source.name)
+        if failed:
+            raise RuntimeError(f"Compilation failed for: {', '.join(failed)}")
+
+        staged_gamedata = stage / "balance-ammo.txt"
+        shutil.copyfile(SOURCEMOD / "scripting" / "balance" / "balance-ammo.games.txt", staged_gamedata)
+        plugins.mkdir(parents=True, exist_ok=True)
+        gamedata.mkdir(parents=True, exist_ok=True)
+        files = [(stage / (source.stem + ".smx"), plugins / (source.stem + ".smx"))
+                 for source in sources]
+        files.append((staged_gamedata, gamedata / "balance-ammo.txt"))
+        install_files(files, stage)
     return [source.stem for source in sources]
+
+
+def install_files(files, stage):
+    """Install a successful build, restoring previous files if installation fails."""
+    backups = stage / "backups"
+    backups.mkdir()
+    installed = []
+    try:
+        for index, (source, destination) in enumerate(files):
+            backup = backups / str(index) if destination.exists() else None
+            if backup is not None:
+                shutil.copy2(destination, backup)
+            os.replace(source, destination)
+            installed.append((destination, backup))
+    except OSError as error:
+        failures = []
+        for destination, backup in reversed(installed):
+            try:
+                if backup is None:
+                    destination.unlink()
+                else:
+                    os.replace(backup, destination)
+            except OSError as restore_error:
+                failures.append(f"{destination}: {restore_error}")
+        if failures:
+            raise RuntimeError(f"Installation failed: {error}; rollback failed: {'; '.join(failures)}") from error
+        raise
 
 
 def read_exact(sock, size):
@@ -100,6 +136,34 @@ def send(sock, request_id, packet_type, body):
     sock.sendall(struct.pack("<i", len(packet)) + packet)
 
 
+class RconCommands:
+    def __init__(self, sock):
+        self.sock = sock
+        self.next_id = 2
+
+    def command(self, text):
+        request_id = self.next_id
+        marker_id = request_id + 1
+        self.next_id += 2
+        send(self.sock, request_id, 2, text)
+        # Source RCON responds to this empty packet after all command output.
+        send(self.sock, marker_id, 0, "")
+        parts = []
+        while True:
+            response_id, packet_type, body = receive(self.sock)
+            if response_id == marker_id:
+                if packet_type != 0:
+                    raise ValueError(f"Unexpected RCON marker type {packet_type}")
+                # SRCDS first flushes an empty packet, then sends the marker.
+                if body:
+                    break
+                continue
+            if response_id != request_id or packet_type != 0:
+                raise ValueError(f"Unexpected RCON response (id {response_id}, type {packet_type})")
+            parts.append(body)
+        return "".join(parts).strip()
+
+
 def reload_plugins(host, port, names):
     RELOAD_LOG.parent.mkdir(parents=True, exist_ok=True)
     RELOAD_LOG.write_text(f"Connecting to {host}:{port}\n", encoding="utf-8")
@@ -123,12 +187,7 @@ def reload_plugins(host, port, names):
                     raise ValueError("RCON authentication failed")
                 break
 
-        def command(text):
-            send(sock, 2, 2, text)
-            while True:
-                request_id, _, body = receive(sock)
-                if request_id == 2:
-                    return body.strip()
+        command = RconCommands(sock).command
 
         for name in names:
             report(f"Reloading {name}.smx...")
@@ -137,8 +196,14 @@ def reload_plugins(host, port, names):
                 report(f"Loading {name}.smx...")
                 result = command(f"sm plugins load {name}.smx")
             report(result or f"No response for {name}.smx")
-            if not any(text in result for text in ("successfully", "will be reloaded on the next frame")):
+            if "will be reloaded on the next frame" in result:
+                raise RuntimeError(f"Reload of {name}.smx was deferred; check its status on the server")
+            if "failed" in result.lower() or "error" in result.lower() or "successfully" not in result:
                 raise RuntimeError(f"Could not reload {name}.smx; check the server console")
+            status = command(f"sm plugins info {name}.smx")
+            if not re.search(r"(?im)^\s*Status:\s*running\s*$", status):
+                report(status or f"No status response for {name}.smx")
+                raise RuntimeError(f"{name}.smx is not confirmed running; check the server console")
 
 
 def main():

@@ -69,7 +69,7 @@ Edit a `.sp` file in `scripting/balance/`, then run in a separate Git Bash windo
 bash reload-balance.sh
 ```
 
-This compiles balance sources in parallel and prompts for the server's RCON password after all builds succeed. It reloads each plugin, or loads it if it was not already loaded. The default RCON address is `192.168.1.189:27015`. Pass the server IP or hostname and, if needed, a port:
+This compiles balance sources in parallel into a staging directory and installs them only after all builds succeed. It prompts for the server's RCON password, then reloads each plugin, or loads it if it was not already loaded, and checks that it reports a running status. A reload deferred to the next frame is reported as unconfirmed; check its status in the server console. The default RCON address is `192.168.1.189:27015`. Pass the server IP or hostname and, if needed, a port:
 
 ```bash
 bash reload-balance.sh 192.168.1.29 --port 27015
