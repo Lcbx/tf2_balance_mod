@@ -8,14 +8,15 @@ This project runs balance changes as SourceMod plugins on a TF2 dedicated server
 
 - A TF2 dedicated server with Metamod:Source and SourceMod installed, including SourceMod's SDKTools, SDKHooks, and TF2 extensions.
 - The compiled balance plugins (`.smx`) in `tf/addons/sourcemod/plugins/`. This repository tracks the `.sp` sources and shared `.spinc` includes, not the compiled plugins. Compile them as described below or obtain compiled copies from your own build.
+- The included `balance-ammo.games.txt` installed as `tf/addons/sourcemod/gamedata/balance-ammo.txt`; the build script installs it automatically. Its Windows x64 signature targets TF2 server build 27300933 and may need updating after a game update.
 - The map you choose to run. The scripts default to [tr_walkway](https://gamebanana.com/mods/74812), which is a separate download; extract `tr_walkway_rc2.bsp` to `tf2-server/tf/maps/` and follow the archive's instructions for any additional files.
 
 Once the `.smx` files are installed, the plugins do not require Python, Git, Visual Studio, or the SourceMod source checkout to run. SteamCMD is useful for installing and updating the server, but is not needed while it is running.
 
 ### Building and development
 
-- To compile the balance plugins, use SourceMod's `spcomp64.exe` and its scripting includes, together with the tracked `.sp` and `.spinc` files. `reload-balance.sh --build-only` does this using Git Bash. `build-and-start.sh` also compiles the plugins every time it starts the server, so it requires the compiler and Git Bash even when compiled plugins already exist.
-- To reload plugins with `reload-balance.sh`, also install Python; the RCON helper uses only the Python standard library.
+- To compile the balance plugins, use SourceMod's `spcomp64.exe` and its scripting includes, together with the tracked `.sp` and `.spinc` files. `python reload-balance.py --build-only` does this; the `reload-balance.sh` wrapper also works from Git Bash. `build-and-start.sh` also compiles the plugins every time it starts the server, so it requires the compiler and Git Bash even when compiled plugins already exist.
+- The build and reload script requires Python and uses only its standard library.
 - To use the automated first-time setup below and build SourceMod itself, install Git for Windows (including Git Bash, curl, and tar), Python with pip, Visual Studio 2022 with the C++ desktop workload, and a Windows SDK. The setup downloads SteamCMD and the TF2 server, and fetches the SourceMod, Metamod:Source, HL2SDK, and AMBuild source dependencies. These source checkouts and build tools are not needed to run already compiled plugins.
 
 ## First-time setup (Windows, from source)
@@ -68,11 +69,13 @@ Edit a `.sp` file in `scripting/balance/`, then run in a separate Git Bash windo
 bash reload-balance.sh
 ```
 
-This compiles every balance source and prompts for the server's RCON password. It reloads each plugin, or loads it if it was not already loaded. The default RCON address is `192.168.1.29:27015`; override it to match the server if necessary:
+This compiles balance sources in parallel and prompts for the server's RCON password after all builds succeed. It reloads each plugin, or loads it if it was not already loaded. The default RCON address is `192.168.1.189:27015`. Pass the server IP or hostname and, if needed, a port:
 
 ```bash
-TF2_RCON_HOST=192.168.1.29 TF2_RCON_PORT=27015 bash reload-balance.sh
+bash reload-balance.sh 192.168.1.29 --port 27015
 ```
+
+You can also set `TF2_RCON_HOST` and `TF2_RCON_PORT`; command-line values take precedence. Run `python reload-balance.py --help` for options, or invoke the Python script directly with the same arguments.
 
 For compilation without contacting the server, run `bash reload-balance.sh --build-only`. It still writes `.smx` files to the server's SourceMod plugins directory; it does not reload running plugins. Compilation alone does not verify game behavior. Check the server console and `tf2-server/tf/addons/sourcemod/logs/` for errors, then test in game.
 
@@ -85,11 +88,12 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | Plugin | Intended behavior from current source |
 | --- | --- |
 | `balance_help.sp` | Provides the `sm_balance` class summary. |
+| `stock_melee_balance.sp` | Stock melees and supported stat-equivalent reskins grant +50% primary reserve ammo while equipped, except Spy. Pyro's stock axe also gives +15% jump height while equipped. The bonus raises the ammo cap; refill to use the extra capacity. |
 | `weapon_drops_balance.sp` | Removes dropped weapons, preventing players from picking them up. The melee deploy plugin relies on this for inventory tracking. |
 | `class_health_balance.sp` | Scout, Engineer, Sniper, Spy, and Pyro gain 15 base health: 140 for the first four, 190 for Pyro. |
 | `heavy_speed_balance.sp` | Heavy's base movement speed increases from 230 to 240 units per second; modifiers continue to apply. |
-| `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows, and full crits become mini-crits except during Kritzkrieg. |
-| `sniper_rifle_balance.sp` | Rifles have 25% less damage, 14 instead of 25 standard reserve ammo, 25% faster firing and 25% faster base charge, plus tracers. The Classic uses its own trail; Bazaar Bargain's head-based modifier and TF2's charge-rate cap affect the final rate. |
+| `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows before the stock-melee bonus, and full crits become mini-crits except during Kritzkrieg. |
+| `sniper_rifle_balance.sp` | Rifles have 25% less damage, 14 instead of 25 standard reserve ammo before the stock-melee bonus, 25% faster firing and 25% faster base charge, plus tracers. The Classic uses its own trail; Bazaar Bargain's head-based modifier and TF2's charge-rate cap affect the final rate. |
 | `razorback_balance.sp` | −40 maximum health; a Sniper with no other health modifiers has 100. |
 | `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
 | `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
@@ -103,6 +107,16 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `enforcer_balance.sp` | Replaces resistance piercing with mark for death, scales the clip to 2 rounds, and limits reserve ammo to 3. |
 | `dead_ringer_balance.sp` | Applies a 2.0 deploy-time multiplier and delays feign readiness using a 0.4-second base deployment time. |
 | `invis_watch_balance.sp` | Applies a 1.2 movement-speed multiplier while cloaked with the regular watch or supported stock reskins. |
+
+## Addendum: primary ammo balancing
+
+Primary ammo changes use TF2 item attributes to change the reserve capacity calculated by the game. `stock_melee_balance.sp` multiplies the `maxammo primary increased` attribute on eligible stock melees by `PRIMARY_AMMO_SCALE` (currently 1.50). The melee must be in the loadout, but does not have to be the active weapon. Spy is excluded. The higher limit does not give the player ammo immediately; pickups or resupply can fill the added capacity.
+
+`sniper_rifle_balance.sp` and `huntsman_balance.sp` apply their own `maxammo primary reduced` multipliers to the primary weapon. TF2 combines the applicable attributes and other game modifiers when it calculates the effective maximum. The plugins do not need to know the stock-melee multiplier to clamp ammo; TF2's calculation also determines rounding and interactions with other modifiers.
+
+Changing a maximum attribute does not necessarily remove ammo already held above the new limit. After inventory changes, the stock-melee, rifle and Huntsman plugins schedule a clamp for a later frame, after their attributes have been applied. The stock-melee plugin also clamps affected living players when it unloads. The clamp reads the primary weapon's ammo type, calls TF2's `CTFPlayer::GetMaxAmmo` for the current player and ammo type, and reduces the reserve only if it exceeds that result. Ammo types can be shared resources, so check the weapon's ammo type when adding new uses.
+
+The SDK call is initialized by `BalanceInitAmmoLimit` in `balance_common.spinc`. It loads `balance-ammo.txt` from SourceMod's gamedata directory; the build script copies it there from `scripting/balance/balance-ammo.games.txt`. The Windows x64 signature was identified for server build 27300933 and may need updating after TF2 updates. A missing or unmatched signature causes the affected plugins to fail at startup; check the SourceMod logs. Compilation does not verify the SDK call or the in-game ammo behavior, so test equip, refill, replacement and plugin reload after changes.
 
 ## Implementation standards
 
@@ -119,7 +133,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 
 - `BalanceHookConnectedClients` and `BalanceOnWeaponSwitch` for switch notifications; plugins using this hook supply the callback and should avoid defining a competing `OnClientPutInServer`.
 - `BalanceIsClass` and `BalanceWeaponClassname` for client/class and entity checks.
-- `BalanceApplyWeaponAmmoMultiplier` and `BalanceClampWeaponAmmo` for weapon primary-ammo limits. The multiplier helper uses the attribute key `ammo`; restore it before reapplying and on unload. The clamp uses the weapon's primary ammo type, so shared resources such as metal need appropriate handling.
+- `BalanceApplyWeaponAmmoMultiplier` and `BalanceClampWeaponAmmo` for weapon primary-ammo limits. `BalanceClampPrimaryAmmo` uses TF2's effective maximum through the SDK call initialized by `BalanceInitAmmoLimit`; it requires the installed `balance-ammo` gamedata. The multiplier helper uses the attribute key `ammo`; restore it before reapplying and on unload. The clamp uses the weapon's primary ammo type, so shared resources such as metal need appropriate handling.
 - `BalanceEventEnemyAttacker`, `BalanceDamageAttacker`, and `BalanceKillAttacker` to filter event attackers; the kill helper also excludes Dead Ringer fake deaths. `BalanceHealClient` heals up to maximum health without reducing existing overheal.
 - `BalanceFormatPercentChange` to format a multiplier as a rounded signed percentage.
 
@@ -137,7 +151,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `setup-tf2.sh` | Installs or reuses SteamCMD, the TF2 server and Metamod; clones SourceMod if missing and invokes its build when needed. |
 | `compile-sourcemod-tf2.sh` | Fetches build dependencies, configures and compiles x64 SourceMod, and installs the package into the server. It refuses to overwrite an existing registration or build directory. |
 | `build-and-start.sh` | Compiles balance plugins, prompts for the shared join/RCON password, and starts the server with an optional map and additional server arguments. |
-| `reload-balance.sh` | Compiles all balance plugins; unless `--build-only` is passed, calls the RCON helper to reload or load them. |
-| `reload-balance.py` | Implements the RCON connection used by the reload script, including password prompt and host/port environment variables. |
+| `reload-balance.sh` | Runs the Python build and reload script, forwarding its arguments. |
+| `reload-balance.py` | Compiles all balance plugins and, unless `--build-only` is passed, reloads or loads them over RCON. |
 
 Reference: [Building SourceMod](https://wiki.alliedmods.net/Building_SourceMod).

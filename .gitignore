@@ -8,6 +8,10 @@
 /sourcemod/
 /steamcmd/
 
+# Python bytecode caches
+__pycache__/
+*.py[cod]
+
 # Keep balance sources alongside SourceMod's scripting files.
 /tf2-server/*
 !/tf2-server/tf/

@@ -24,18 +24,57 @@ public void OnClientPutInServer(int client)
     SDKHook(client, SDKHook_WeaponSwitchPost, BalanceOnWeaponSwitch);
 }
 
-bool BalanceIsClass(int client, TFClassType playerClass)
+stock bool BalanceIsClass(int client, TFClassType playerClass)
 {
     return client > 0 && client <= MaxClients && IsClientInGame(client)
         && TF2_GetPlayerClass(client) == playerClass;
 }
 
-bool BalanceWeaponClassname(int weapon, char[] classname, int maxlength)
+stock bool BalanceWeaponClassname(int weapon, char[] classname, int maxlength)
 {
     if (weapon <= MaxClients || !IsValidEntity(weapon))
         return false;
     GetEntityClassname(weapon, classname, maxlength);
     return true;
+}
+
+// Stock and stat-equivalent reskins, excluding Spy's knife.
+stock bool BalanceIsStockMelee(int client, int weapon)
+{
+    if (client <= 0 || !IsClientInGame(client) || weapon <= MaxClients || !IsValidEntity(weapon))
+        return false;
+    int item = GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex");
+    switch (TF2_GetPlayerClass(client))
+    {
+        case TFClass_Scout: return item == 0 || item == 190 || item == 660;
+        case TFClass_Soldier: return item == 6 || item == 196;
+        case TFClass_Pyro: return item == 2 || item == 192;
+        case TFClass_DemoMan: return item == 1 || item == 191 || item == 609;
+        case TFClass_Heavy: return item == 5 || item == 195 || item == 587;
+        case TFClass_Engineer: return item == 7 || item == 197 || item == 662;
+        case TFClass_Medic: return item == 8 || item == 198 || item == 1143;
+        case TFClass_Sniper: return item == 3 || item == 193;
+    }
+    return false;
+}
+
+Handle g_BalanceGetMaxAmmo = null;
+
+stock void BalanceInitAmmoLimit()
+{
+    GameData config = new GameData("balance-ammo");
+    if (config == null)
+        SetFailState("Missing balance-ammo gamedata; run the balance build script");
+    StartPrepSDKCall(SDKCall_Player);
+    if (!PrepSDKCall_SetFromConf(config, SDKConf_Signature, "CTFPlayer::GetMaxAmmo"))
+        SetFailState("Could not find CTFPlayer::GetMaxAmmo; balance-ammo gamedata may need updating");
+    PrepSDKCall_AddParameter(SDKType_PlainOldData, SDKPass_Plain);
+    PrepSDKCall_AddParameter(SDKType_PlainOldData, SDKPass_Plain);
+    PrepSDKCall_SetReturnInfo(SDKType_PlainOldData, SDKPass_Plain);
+    g_BalanceGetMaxAmmo = EndPrepSDKCall();
+    delete config;
+    if (g_BalanceGetMaxAmmo == null)
+        SetFailState("Could not prepare CTFPlayer::GetMaxAmmo");
 }
 
 // Runtime attributes do not remove excess ammo that a player already has.
@@ -49,6 +88,22 @@ stock void BalanceClampWeaponAmmo(int client, int weapon, int limit)
     if (ammoType >= 0 && ammoType < GetEntPropArraySize(client, Prop_Send, "m_iAmmo")
         && GetEntProp(client, Prop_Send, "m_iAmmo", _, ammoType) > limit)
         SetEntProp(client, Prop_Send, "m_iAmmo", limit, _, ammoType);
+}
+
+// Query TF2 after all inventory attributes have settled, including other plugins' changes.
+stock void BalanceClampPrimaryAmmo(int client)
+{
+    if (!g_BalanceGetMaxAmmo || client <= 0 || client > MaxClients
+        || !IsClientInGame(client) || !IsPlayerAlive(client))
+        return;
+    int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
+    if (weapon <= MaxClients || !IsValidEntity(weapon))
+        return;
+    int ammoType = GetEntProp(weapon, Prop_Send, "m_iPrimaryAmmoType");
+    if (ammoType < 0 || ammoType >= GetEntPropArraySize(client, Prop_Send, "m_iAmmo"))
+        return;
+    int limit = SDKCall(g_BalanceGetMaxAmmo, client, ammoType, -1);
+    BalanceClampWeaponAmmo(client, weapon, limit);
 }
 
 // Set limit to clamp existing ammo; -1 leaves it unchanged. Restore the

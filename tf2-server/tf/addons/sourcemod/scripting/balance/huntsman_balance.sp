@@ -9,7 +9,6 @@
 
 #define ARROW_SPEED_SCALE 1.15
 #define AMMO_SCALE (9.0 / 12.0)
-#define AMMO_LIMIT 9
 
 public Plugin myinfo =
 {
@@ -23,6 +22,7 @@ ArrayList g_Bows;
 
 public void OnPluginStart()
 {
+    BalanceInitAmmoLimit();
     g_Bows = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     BalanceHookConnectedClients();
@@ -81,7 +81,8 @@ public void ApplyToClient(any userid)
 
     if (!TF2_IsPlayerInCondition(client, TFCond_Kritzkrieged))
         BalanceSetAttribute(weapon, "crits_become_minicrits", "crits", 1.0);
-    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE, AMMO_LIMIT);
+    BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo primary reduced", AMMO_SCALE);
+    RequestFrame(ClampPrimaryAmmo, userid);
 }
 
 bool IsHuntsman(int weapon)
@@ -155,4 +156,16 @@ public void BoostArrow(any reference)
     GetEntPropVector(arrow, Prop_Data, "m_vecAbsVelocity", velocity);
     ScaleVector(velocity, ARROW_SPEED_SCALE);
     TeleportEntity(arrow, NULL_VECTOR, NULL_VECTOR, velocity);
+}
+
+// Let the stock-melee plugin apply its wearer bonus before calculating the cap.
+public void ClampPrimaryAmmo(any userid)
+{
+    int client = GetClientOfUserId(userid);
+    if (!BalanceIsClass(client, TFClass_Sniper) || !IsPlayerAlive(client))
+        return;
+    int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
+    if (!IsHuntsman(weapon))
+        return;
+    BalanceClampPrimaryAmmo(client);
 }

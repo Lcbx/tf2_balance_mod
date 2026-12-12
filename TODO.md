@@ -1,9 +1,11 @@
 # TF2 balance TODO
 
+## In-game verification
+
+- Verify stock melee ammo capacity and refill, weapon replacement and plugin reload across classes, including Spy exclusion, stock reskins, Sniper rifle and Huntsman caps. Verify the Pyro axe jump height while equipped and after changing loadout.
+
 ## balance ideas yet to implement
 
-stock melees for everyone (except spy) grant 30% extra reserve primary ammo
-stock pyro melee gives +15% jump height
 Remove Your eternal reward cloak cost
 Nerf eyelander's move speed while deployed
 Nerf vaccinator healing rate

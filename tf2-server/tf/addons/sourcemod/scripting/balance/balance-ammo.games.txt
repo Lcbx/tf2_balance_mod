@@ -1,0 +1,17 @@
+"Games"
+{
+    "tf"
+    {
+        "Signatures"
+        {
+            // Windows x64, TF2 build 27300933. Identified by the
+            // mult_maxammo_primary attribute reference in GetMaxAmmo.
+            "CTFPlayer::GetMaxAmmo"
+            {
+                "library" "server"
+                "windows64" "\x48\x89\x5C\x24\x08\x48\x89\x74\x24\x10\x57\x48\x83\xEC\x30\x48\x63\xFA\x48\x8B\xF1\x41\x83\xF8\xFF"
+                "linux64" "@_ZN9CTFPlayer10GetMaxAmmoEii"
+            }
+        }
+    }
+}
