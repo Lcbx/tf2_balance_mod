@@ -280,7 +280,6 @@ public void ApplyToClient(any userid)
     }
 
     int reference = boots == -1 ? INVALID_ENT_REFERENCE : EntIndexToEntRef(boots);
-    int previousBoots = g_LastBoots[client];
     RestoreClientItems(client, reference);
     if (boots != -1)
     {
@@ -298,10 +297,18 @@ public void ApplyToClient(any userid)
 
         UpdateDamageBonus(client, GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon"));
 
-        if (previousBoots != reference)
-            PrintToChat(client, "\x04[Balance]\x01 %s: +%d%% melee damage; no shield movement speed bonus.",
-                item == WEE_BOOTIES_INDEX ? "Ali Baba's Wee Booties" : "The Bootlegger", RoundToNearest((MELEE_DAMAGE_SCALE - 1.0) * 100.0));
         return;
     }
     UpdateDamageBonus(client, GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon"));
+}
+
+public void BalanceOnLoadoutItem(int client, int itemEntity)
+{
+    if (TF2_GetPlayerClass(client) != TFClass_DemoMan || !IsValidEntity(itemEntity)
+        || !HasEntProp(itemEntity, Prop_Send, "m_iItemDefinitionIndex"))
+        return;
+    int item = GetEntProp(itemEntity, Prop_Send, "m_iItemDefinitionIndex");
+    if (item == WEE_BOOTIES_INDEX || item == BOOTLEGGER_INDEX)
+        PrintToChat(client, "\x04[Balance]\x01 %s: +%d%% melee damage; no shield movement speed bonus.",
+            item == WEE_BOOTIES_INDEX ? "Ali Baba's Wee Booties" : "The Bootlegger", RoundToNearest((MELEE_DAMAGE_SCALE - 1.0) * 100.0));
 }

@@ -28,7 +28,6 @@ public void OnPluginStart()
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     HookEvent("player_hurt", OnPlayerHurt, EventHookMode_Post);
     HookEvent("player_death", OnPlayerDeath, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
             RequestFrame(ApplyToClient, GetClientUserId(client));
@@ -95,7 +94,7 @@ public void ApplyToClient(any userid)
     BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo secondary reduced", RESERVE_AMMO_SCALE, RESERVE_AMMO_LIMIT);
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsDiamondback(weapon))
         PrintToChat(client, "\x04[Balance]\x01 Diamondback: +%d health on hit, +%d on kill; no stored crits; %d reserve ammo.", HEAL_PER_HIT, HEAL_PER_KILL, RESERVE_AMMO_LIMIT);

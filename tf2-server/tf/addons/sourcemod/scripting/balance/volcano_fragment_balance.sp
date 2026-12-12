@@ -59,7 +59,6 @@ public void OnClientPutInServer(int client)
     g_SpeedTier[client] = -1;
     g_RetryAfter[client] = 0.0;
     SDKHook(client, SDKHook_OnTakeDamage, OnTakeDamage);
-    SDKHook(client, SDKHook_WeaponSwitchPost, OnWeaponSwitch);
 }
 
 public void OnEntityCreated(int entity, const char[] classname)
@@ -174,7 +173,7 @@ bool SetSpeedTier(int client, int tier)
     return false;
 }
 
-public void OnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (TF2_GetPlayerClass(client) == TFClass_Pyro && IsFragment(weapon))
         PrintToChat(client, "\x04[Balance]\x01 Volcano Fragment: missing health increases melee damage (up to +%d%%) and movement speed (up to +%d%% while held).",

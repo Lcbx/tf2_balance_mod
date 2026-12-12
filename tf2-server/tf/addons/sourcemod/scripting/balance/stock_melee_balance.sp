@@ -25,7 +25,6 @@ public void OnPluginStart()
     BalanceInitAmmoLimit();
     g_Melees = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
     {
         g_LastMelee[client] = INVALID_ENT_REFERENCE;
@@ -109,7 +108,7 @@ public void ClampPrimaryAmmo(any userid)
     BalanceClampPrimaryAmmo(GetClientOfUserId(userid));
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (!BalanceIsStockMelee(client, weapon) || weapon != GetPlayerWeaponSlot(client, TFWeaponSlot_Melee))
         return;

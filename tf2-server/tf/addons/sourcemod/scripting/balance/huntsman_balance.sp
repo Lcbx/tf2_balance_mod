@@ -25,7 +25,6 @@ public void OnPluginStart()
     BalanceInitAmmoLimit();
     g_Bows = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
     {
         if (IsClientInGame(client))
@@ -101,7 +100,7 @@ void PrintHuntsmanBalance(int client)
 
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Sniper) && IsHuntsman(weapon))
         PrintHuntsmanBalance(client);

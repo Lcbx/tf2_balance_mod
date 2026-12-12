@@ -24,7 +24,6 @@ public void OnPluginStart()
 {
     for (int client = 1; client <= MaxClients; client++)
         ResetTracking(client);
-    BalanceHookConnectedClients();
 }
 
 public void OnMapStart()
@@ -148,7 +147,7 @@ public void OnGameFrame()
     }
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsSapper(weapon))
         PrintToChat(client, "\x04[Balance]\x01 Sapper: move at Spy speed while disguised.");

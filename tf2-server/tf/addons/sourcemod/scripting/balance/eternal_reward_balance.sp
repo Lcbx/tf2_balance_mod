@@ -23,7 +23,6 @@ public void OnPluginStart()
 {
     g_Knives = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
             RequestFrame(ApplyToClient, GetClientUserId(client));
@@ -77,7 +76,7 @@ public void ApplyToClient(any userid)
     BalanceSetAttribute(weapon, CLOAK_DRAIN_ATTRIBUTE, "cloak_drain", 1.0);
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsEternalReward(weapon))
         PrintToChat(client, "\x04[Balance]\x01 Your Eternal Reward: no increased cloak drain rate.");

@@ -46,7 +46,6 @@ public void OnClientPutInServer(int client)
 {
     g_Melee[client] = INVALID_ENT_REFERENCE;
     SDKHook(client, SDKHook_WeaponSwitch, OnWeaponSwitch);
-    SDKHook(client, SDKHook_WeaponSwitchPost, OnWeaponSwitchPost);
 }
 
 public void OnClientDisconnect(int client)
@@ -160,12 +159,16 @@ public Action OnWeaponSwitch(int client, int weapon)
     return Plugin_Continue;
 }
 
-public void OnWeaponSwitchPost(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (!IsPlayerAlive(client) || weapon != GetPlayerWeaponSlot(client, TFWeaponSlot_Melee))
         return;
     int index = g_Weapons.FindValue(EntIndexToEntRef(weapon));
-    if (g_SwordCompensated[client] || (index != -1 && g_Weapons.Get(index, 1)))
+    char code[256];
+    Format(code, sizeof(code),
+        "local w=EntIndexToHScript(%d);if(w!=null && w.GetAttribute(\"is_a_sword\",0.0)!=0.0)self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");",
+        weapon);
+    if ((index != -1 && g_Weapons.Get(index, 1)) || BalanceAttributesRun(code))
         PrintToChat(client, "\x04[Balance]\x01 Melee weapon: deploy penalty removed.");
 }
 

@@ -26,7 +26,6 @@ public void OnPluginStart()
     g_PenaltyApplied = new ArrayList();
     g_RetryAfter = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
     {
         if (IsClientInGame(client))
@@ -139,7 +138,7 @@ public void ApplyToClient(any userid)
     }
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (!BalanceIsClass(client, TFClass_Spy) || !IsKnife(weapon))
         return;

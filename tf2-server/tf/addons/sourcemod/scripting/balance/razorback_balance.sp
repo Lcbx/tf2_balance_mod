@@ -103,10 +103,16 @@ public void ApplyToClient(any userid)
                 LogError("Could not clamp health after applying the Razorback penalty to client %d", client);
         }
 
-        if (g_LastRazorback[client] != reference)
-            PrintToChat(client, "\x04[Balance]\x01 Razorback: -%d maximum health.", HEALTH_PENALTY);
         g_LastRazorback[client] = reference;
         return;
     }
     g_LastRazorback[client] = INVALID_ENT_REFERENCE;
+}
+
+public void BalanceOnLoadoutItem(int client, int wearable)
+{
+    if (TF2_GetPlayerClass(client) == TFClass_Sniper && IsValidEntity(wearable)
+        && HasEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex")
+        && GetEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex") == RAZORBACK_INDEX)
+        PrintToChat(client, "\x04[Balance]\x01 Razorback: -%d maximum health.", HEALTH_PENALTY);
 }

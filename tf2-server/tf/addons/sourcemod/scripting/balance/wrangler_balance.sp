@@ -22,7 +22,6 @@ public void OnPluginStart()
 {
     g_Wranglers = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     CreateTimer(0.2, UpdateHealth, _, TIMER_REPEAT);
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
@@ -120,7 +119,7 @@ void RefreshHealth(int client, int weapon)
     }
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Engineer) && IsWrangler(weapon))
     {

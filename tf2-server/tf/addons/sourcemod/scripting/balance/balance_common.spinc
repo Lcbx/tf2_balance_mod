@@ -7,23 +7,6 @@
 #include <tf2_stocks>
 #include "balance_attributes.spinc"
 
-// Each plugin supplies this callback for its own weapon switch message.
-forward void BalanceOnWeaponSwitch(int client, int weapon);
-
-void BalanceHookConnectedClients()
-{
-    for (int client = 1; client <= MaxClients; client++)
-    {
-        if (IsClientInGame(client))
-            OnClientPutInServer(client);
-    }
-}
-
-public void OnClientPutInServer(int client)
-{
-    SDKHook(client, SDKHook_WeaponSwitchPost, BalanceOnWeaponSwitch);
-}
-
 stock bool BalanceIsClass(int client, TFClassType playerClass)
 {
     return client > 0 && client <= MaxClients && IsClientInGame(client)

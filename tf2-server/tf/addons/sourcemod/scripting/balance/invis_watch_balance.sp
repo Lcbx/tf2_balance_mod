@@ -76,7 +76,6 @@ public void RefreshWatch(any userid)
     if (!RemoveBonus(client))
         return;
 
-    int previous = g_Watch[client];
     g_Watch[client] = INVALID_ENT_REFERENCE;
     if (!IsPlayerAlive(client) || TF2_GetPlayerClass(client) != TFClass_Spy)
         return;
@@ -91,11 +90,19 @@ public void RefreshWatch(any userid)
         if (definition != 30 && definition != 297 && definition != 947 && definition != 212)
             return;
         g_Watch[client] = EntIndexToEntRef(watch);
-        if (g_Watch[client] != previous)
-            PrintToChat(client, "\x04[Balance]\x01 Invisibility Watch: +%d%% movement speed while cloaked.",
-                RoundToNearest((CLOAK_SPEED_SCALE - 1.0) * 100.0));
         return;
     }
+}
+
+public void BalanceOnLoadoutItem(int client, int watch)
+{
+    if (TF2_GetPlayerClass(client) != TFClass_Spy || !IsValidEntity(watch)
+        || !HasEntProp(watch, Prop_Send, "m_iItemDefinitionIndex"))
+        return;
+    int definition = GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex");
+    if (definition == 30 || definition == 297 || definition == 947 || definition == 212)
+        PrintToChat(client, "\x04[Balance]\x01 Invisibility Watch: +%d%% movement speed while cloaked.",
+            RoundToNearest((CLOAK_SPEED_SCALE - 1.0) * 100.0));
 }
 
 void AdjustSpeed(int client, float scale)

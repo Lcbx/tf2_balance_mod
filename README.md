@@ -81,13 +81,13 @@ For compilation without contacting the server, run `bash reload-balance.sh --bui
 
 ## Current balance changes
 
-Use `!balance` in chat (or `sm_balance` in the console) for a summary for your current class. Switch to a changed weapon for more details.
+Balance messages appear when your class or weapon loadout changes. Use `!balance` in chat (or `sm_balance` in the console) to show the current loadout's changes again. Weapon switches do not print messages.
 
 Values below describe the current source, not a guarantee of in-game behavior. Constants and chat messages can drift; check the relevant source when tuning a change. Several changes, including the Wrangler and the watches, still need in-game verification.
 
 | Plugin | Intended behavior from current source |
 | --- | --- |
-| `balance_help.sp` | Provides the `sm_balance` class summary. |
+| `balance_help.sp` | Reports changes for the current loadout and provides the `sm_balance` command. |
 | `stock_melee_balance.sp` | Stock melees and supported stat-equivalent reskins, including shared melees and decorated Wrenches, grant +50% primary reserve ammo while equipped, except Spy. Pyro's eligible melees also give +15% jump height while equipped. The bonus raises the ammo cap; refill to use the extra capacity. |
 | `weapon_drops_balance.sp` | Removes dropped weapons, preventing players from picking them up. The melee deploy plugin relies on this for inventory tracking. |
 | `class_health_balance.sp` | Scout, Engineer, Sniper, Spy, and Pyro gain 15 base health: 140 for the first four, 190 for Pyro. |
@@ -99,6 +99,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |
 | `eyelander_balance.sp` | The Eyelander and its reskins reduce movement speed by 7% while active; head bonuses remain. |
+| `vaccinator_balance.sp` | Removes the Vaccinator's ÜberCharge rate bonus; its overheal charge-rate penalty remains. |
 | `melee_deploy_balance.sp` | Removes melee deploy-time penalties and compensates the sword draw and holster delay while preserving sword reach. |
 | `volcano_fragment_balance.sp` | Missing health increases direct melee damage linearly toward +50%; while held, speed rises by 15%, 25%, 30%, and 40% at or below 80%, 60%, 40%, and 20% health. |
 | `lochnload_balance.sp` | Removes the building-damage bonus and clip penalty, gives −35% blast radius and −20% reload speed. |
@@ -133,7 +134,7 @@ The SDK call is initialized by `BalanceInitAmmoLimit` in `balance_common.spinc`.
 
 `balance_common.spinc` includes the attribute helper and provides:
 
-- `BalanceHookConnectedClients` and `BalanceOnWeaponSwitch` for switch notifications; plugins using this hook supply the callback and should avoid defining a competing `OnClientPutInServer`.
+- Implement `public void BalanceOnLoadoutItem(int client, int item)` to report changes for a matching equipped item. `balance_help.sp` calls this global forward after a class or loadout change and for `!balance`.
 - `BalanceIsClass` and `BalanceWeaponClassname` for client/class and entity checks.
 - `BalanceApplyWeaponAmmoMultiplier` and `BalanceClampWeaponAmmo` for weapon primary-ammo limits. `BalanceClampPrimaryAmmo` uses TF2's effective maximum through the SDK call initialized by `BalanceInitAmmoLimit`; it requires the installed `balance-ammo` gamedata. The multiplier helper uses the attribute key `ammo`; restore it before reapplying and on unload. The clamp uses the weapon's primary ammo type, so shared resources such as metal need appropriate handling.
 - `BalanceEventEnemyAttacker`, `BalanceDamageAttacker`, and `BalanceKillAttacker` to filter event attackers; the kill helper also excludes Dead Ringer fake deaths. `BalanceHealClient` heals up to maximum health without reducing existing overheal.

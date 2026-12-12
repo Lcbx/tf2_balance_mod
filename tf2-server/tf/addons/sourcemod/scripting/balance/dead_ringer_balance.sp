@@ -159,11 +159,17 @@ public void ApplyToClient(any userid)
         if (index == -1)
             g_Watches.Push(reference);
 
-        if (g_LastWatch[client] != reference)
-            PrintToChat(client, "\x04[Balance]\x01 Dead Ringer: +%d%% deploy time.",
-                RoundToNearest((DEPLOY_TIME_SCALE - 1.0) * 100.0));
         g_LastWatch[client] = reference;
         return;
     }
     g_LastWatch[client] = INVALID_ENT_REFERENCE;
+}
+
+public void BalanceOnLoadoutItem(int client, int watch)
+{
+    if (TF2_GetPlayerClass(client) == TFClass_Spy && IsValidEntity(watch)
+        && HasEntProp(watch, Prop_Send, "m_iItemDefinitionIndex")
+        && GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex") == DEAD_RINGER_INDEX)
+        PrintToChat(client, "\x04[Balance]\x01 Dead Ringer: +%d%% deploy time.",
+            RoundToNearest((DEPLOY_TIME_SCALE - 1.0) * 100.0));
 }

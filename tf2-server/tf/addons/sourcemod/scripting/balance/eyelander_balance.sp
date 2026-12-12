@@ -22,7 +22,6 @@ public void OnPluginStart()
 {
     g_Swords = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
             RequestFrame(ApplyToClient, GetClientUserId(client));
@@ -100,7 +99,7 @@ public void ApplyToClient(any userid)
     }
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_DemoMan) && IsEyelander(weapon))
         PrintToChat(client, "\x04[Balance]\x01 Eyelander: -%d%% movement speed while active.",

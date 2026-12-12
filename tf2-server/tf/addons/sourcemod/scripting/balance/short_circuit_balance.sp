@@ -24,7 +24,6 @@ public void OnPluginStart()
 {
     g_ShortCircuits = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
             RequestFrame(ApplyToClient, GetClientUserId(client));
@@ -81,7 +80,7 @@ public void ApplyToClient(any userid)
         SetEntProp(client, Prop_Send, "m_iAmmo", METAL_LIMIT, _, METAL_AMMO_INDEX);
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Engineer) && IsShortCircuit(weapon))
         PrintToChat(client, "\x04[Balance]\x01 Short Circuit: %d maximum metal.", METAL_LIMIT);

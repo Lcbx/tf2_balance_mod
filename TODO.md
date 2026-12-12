@@ -5,7 +5,6 @@
 
 ## balance ideas yet to implement
 
-Nerf vaccinator healing rate
 Jarate nerf move speed on wearer
 Scorsh shot reduce explosion size
 crusader xbow deploy speed nerf

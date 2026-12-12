@@ -25,7 +25,6 @@ public void OnPluginStart()
 {
     g_Enforcers = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
-    BalanceHookConnectedClients();
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
             RequestFrame(ApplyToClient, GetClientUserId(client));
@@ -107,7 +106,7 @@ void ClampEnforcerClip(int weapon)
         LogError("Could not clamp Enforcer clip on entity %d", weapon);
 }
 
-public void BalanceOnWeaponSwitch(int client, int weapon)
+public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsEnforcer(weapon))
     {
