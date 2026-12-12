@@ -14,7 +14,7 @@ public Plugin myinfo =
 {
     name = "Caber Balance",
     author = "TF2 balance mod",
-    description = "Caber melee damage scales with current health",
+    description = "Undetonated Caber direct hit damage scales with current health",
     version = "1.0"
 };
 
@@ -89,7 +89,9 @@ public Action OnTakeDamage(int victim, int &attacker, int &inflictor, float &dam
             return Plugin_Handled;
         return Plugin_Continue;
     }
-    if (victim == attacker)
+    // Smack applies the direct hit before setting m_iDetonated, so only an
+    // intact Caber should replace its melee damage and track the blast target.
+    if (victim == attacker || GetEntProp(weapon, Prop_Send, "m_iDetonated") != 0)
         return Plugin_Continue;
 
     g_DirectVictim[attacker] = EntIndexToEntRef(victim);
@@ -103,5 +105,5 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (client > 0 && client <= MaxClients && IsClientInGame(client)
         && TF2_GetPlayerClass(client) == TFClass_DemoMan && IsCaber(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Ullapool Caber: direct hit base damage equals your current health (minimum %d); non-Caber kills restore the explosion.", MIN_CABER_DAMAGE);
+        PrintToChat(client, "\x04[Balance]\x01 Ullapool Caber: explosive direct hit base damage equals your current health (minimum %d); non-Caber kills restore the explosion.", MIN_CABER_DAMAGE);
 }

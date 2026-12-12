@@ -98,6 +98,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 ### Pyro
 
 * **Base Health** (`class_health_balance.sp`): Increased by +25 (from 175 to **200 HP**)
+* **Phlogistinator** (`phlogistinator_balance.sp`): Restores airblast, costing **30% of current Mmmph** with **+200% airblast ammo cost**. Use the weapon taunt to activate Mmmph
 * **Stock Melees** (`stock_melee_balance.sp`): Grants **+15% jump height** while equipped (in addition to the +50% primary ammo cap)
 * **Scorch Shot** (`scorch_shot_balance.sp`): **−30% explosion radius** and removes direct-hit knockback
 * **Homewrecker & Maul** (`homewrecker_balance.sp`): **−30% primary reserve ammo**, cannot remove Sappers, and deals **−50% damage** and **−40% knockback** against Sentries while active
@@ -109,7 +110,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 * **Loch-n-Load** (`lochnload_balance.sp`): Removes the building damage bonus and clip size penalty; adds **−35% blast radius** and **−20% reload speed**
 * **B.A.S.E. Jumper** (`base_jumper_balance.sp`): Grants **+10% movement speed**
 * **Eyelander & Reskins** (`eyelander_balance.sp`): **−5% movement speed** while active (head bonuses unchanged)
-* **Ullapool Caber** (`caber_balance.sp`): Direct hits deal base damage equal to Demoman's current health (minimum **100**), with standard splash/self-damage and no bonus explosion damage to the direct target. Non-Caber kills recharge the explosion
+* **Ullapool Caber** (`caber_balance.sp`): Explosive direct hits deal base damage equal to Demoman's current health (minimum **100**), with standard splash/self-damage and no bonus explosion damage to the direct target. Non-Caber kills recharge the explosion
 
 ### Heavy
 
