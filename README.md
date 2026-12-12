@@ -95,6 +95,9 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `huntsman_balance.sp` | +15% arrow projectile speed, 9 maximum arrows before the stock-melee bonus, and full crits become mini-crits except during Kritzkrieg. |
 | `sniper_rifle_balance.sp` | Rifles have 25% less damage, 14 instead of 25 standard reserve ammo before the stock-melee bonus, 25% faster firing and 25% faster base charge, plus tracers. The Classic uses its own trail; Bazaar Bargain's head-based modifier and TF2's charge-rate cap affect the final rate. |
 | `razorback_balance.sp` | −40 maximum health; a Sniper with no other health modifiers has 100. |
+| `jarate_balance.sp` | Jarate and its reskins reduce movement speed by 10% while equipped. |
+| `scorch_shot_balance.sp` | Reduces the Scorch Shot's explosion radius by 30% and removes direct-hit knockback. |
+| `crossbow_balance.sp` | Crusader's Crossbow and its Festive variant have 35% longer deploy time. |
 | `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
 | `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |

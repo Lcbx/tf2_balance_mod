@@ -5,9 +5,6 @@
 
 ## balance ideas yet to implement
 
-Jarate nerf move speed on wearer
-Scorsh shot reduce explosion size
-crusader xbow deploy speed nerf
 Ambassador remove fire rate nerf
 Baby face blaster increase base move speed, decrease max movespeed
 Homewrecker -30% primary ammo, swap sapper removal with 30% bullet and push resistance while active

@@ -165,5 +165,5 @@ void PrintLoadout(int client, int items[MAX_LOADOUT_ITEMS], int count)
         Call_PushCell(items[i]);
         Call_Finish();
     }
-    PrintToChat(client, "\x04[Balance]\x01 Dropped weapons are removed. Type !balance to show these changes again.");
+    PrintToChat(client, "\x04[Balance]\x01 Type !balance to show these changes again.");
 }
