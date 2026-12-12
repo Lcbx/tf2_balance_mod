@@ -101,6 +101,9 @@ public void ApplyToClient(any userid)
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Sniper) && IsJarate(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Jarate: -%d%% movement speed while equipped.",
-            RoundToNearest((1.0 - JARATE_SPEED_SCALE) * 100.0));
+    {
+        char speed[24];
+        BalanceFormatPercentChange(speed, sizeof(speed), JARATE_SPEED_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Jarate: %s movement speed while equipped.", speed);
+    }
 }

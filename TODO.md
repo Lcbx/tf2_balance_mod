@@ -5,7 +5,6 @@
 
 ## balance ideas yet to implement
 
-Homewrecker -30% primary ammo, swap sapper removal with 30% bullet and push resistance while active
 buffalo steak remove vulnerability
 Cleaners carbine remove minicrit effect, slower fire rate but crits when it should minicrit a la bushwaka
 Shortstop faster reload and remove pushforce malus

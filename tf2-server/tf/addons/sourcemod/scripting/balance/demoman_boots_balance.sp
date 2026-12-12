@@ -4,7 +4,7 @@
 #include <sourcemod>
 #include <sdkhooks>
 #include <tf2_stocks>
-#include "balance_attributes.spinc"
+#include "balance_common.spinc"
 
 #define WEE_BOOTIES_INDEX 405
 #define BOOTLEGGER_INDEX 608
@@ -309,6 +309,10 @@ public void BalanceOnLoadoutItem(int client, int itemEntity)
         return;
     int item = GetEntProp(itemEntity, Prop_Send, "m_iItemDefinitionIndex");
     if (item == WEE_BOOTIES_INDEX || item == BOOTLEGGER_INDEX)
-        PrintToChat(client, "\x04[Balance]\x01 %s: +%d%% melee damage; no shield movement speed bonus.",
-            item == WEE_BOOTIES_INDEX ? "Ali Baba's Wee Booties" : "The Bootlegger", RoundToNearest((MELEE_DAMAGE_SCALE - 1.0) * 100.0));
+    {
+        char damage[24];
+        BalanceFormatPercentChange(damage, sizeof(damage), MELEE_DAMAGE_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 %s: %s melee damage; no shield movement speed bonus.",
+            item == WEE_BOOTIES_INDEX ? "Ali Baba's Wee Booties" : "The Bootlegger", damage);
+    }
 }

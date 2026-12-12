@@ -4,7 +4,7 @@
 #include <sourcemod>
 #include <sdkhooks>
 #include <tf2_stocks>
-#include "balance_attributes.spinc"
+#include "balance_common.spinc"
 
 #define DEAD_RINGER_INDEX 59
 #define DEPLOY_TIME_SCALE 2.0
@@ -170,6 +170,9 @@ public void BalanceOnLoadoutItem(int client, int watch)
     if (TF2_GetPlayerClass(client) == TFClass_Spy && IsValidEntity(watch)
         && HasEntProp(watch, Prop_Send, "m_iItemDefinitionIndex")
         && GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex") == DEAD_RINGER_INDEX)
-        PrintToChat(client, "\x04[Balance]\x01 Dead Ringer: +%d%% deploy time.",
-            RoundToNearest((DEPLOY_TIME_SCALE - 1.0) * 100.0));
+    {
+        char deploy[24];
+        BalanceFormatPercentChange(deploy, sizeof(deploy), DEPLOY_TIME_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Dead Ringer: %s deploy time.", deploy);
+    }
 }

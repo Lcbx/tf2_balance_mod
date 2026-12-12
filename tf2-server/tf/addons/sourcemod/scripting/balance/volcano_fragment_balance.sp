@@ -5,7 +5,7 @@
 #include <sdktools>
 #include <sdkhooks>
 #include <tf2_stocks>
-#include "balance_attributes.spinc"
+#include "balance_common.spinc"
 
 #define FRAGMENT_INDEX 348
 // At zero health, the damage multiplier approaches 1.0 plus this bonus. Unlike the
@@ -176,6 +176,10 @@ bool SetSpeedTier(int client, int tier)
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (TF2_GetPlayerClass(client) == TFClass_Pyro && IsFragment(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Volcano Fragment: missing health increases melee damage (up to +%d%%) and movement speed (up to +%d%% while held).",
-            RoundToNearest(MAX_MISSING_HEALTH_DAMAGE_BONUS * 100.0), RoundToNearest((SpeedMultiplier(4) - 1.0) * 100.0));
+    {
+        char damage[24], speed[24];
+        BalanceFormatPercentChange(damage, sizeof(damage), 1.0 + MAX_MISSING_HEALTH_DAMAGE_BONUS);
+        BalanceFormatPercentChange(speed, sizeof(speed), SpeedMultiplier(4));
+        PrintToChat(client, "\x04[Balance]\x01 Volcano Fragment: missing health increases melee damage (up to %s) and movement speed (up to %s while held).", damage, speed);
+    }
 }

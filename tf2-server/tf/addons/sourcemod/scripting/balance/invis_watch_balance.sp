@@ -3,7 +3,7 @@
 
 #include <sourcemod>
 #include <tf2_stocks>
-#include "balance_attributes.spinc"
+#include "balance_common.spinc"
 
 #define CLOAK_SPEED_SCALE 1.2
 #define SPEED_ATTRIBUTE "move speed bonus"
@@ -101,8 +101,11 @@ public void BalanceOnLoadoutItem(int client, int watch)
         return;
     int definition = GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex");
     if (definition == 30 || definition == 297 || definition == 947 || definition == 212)
-        PrintToChat(client, "\x04[Balance]\x01 Invisibility Watch: +%d%% movement speed while cloaked.",
-            RoundToNearest((CLOAK_SPEED_SCALE - 1.0) * 100.0));
+    {
+        char speed[24];
+        BalanceFormatPercentChange(speed, sizeof(speed), CLOAK_SPEED_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Invisibility Watch: %s movement speed while cloaked.", speed);
+    }
 }
 
 void AdjustSpeed(int client, float scale)

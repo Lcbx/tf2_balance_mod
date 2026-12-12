@@ -3,7 +3,7 @@
 
 #include <sourcemod>
 #include <tf2_stocks>
-#include "balance_attributes.spinc"
+#include "balance_common.spinc"
 
 // Heavy normally moves at 230 units/s; Soldier moves at 240 units/s.
 #define HEAVY_BASE_SPEED 230.0
@@ -77,8 +77,9 @@ public void ApplyAfterSpawn(any userid)
 
     if (playerClass == TFClass_Heavy && playerClass != g_LastClass[client])
     {
-        int percent = RoundToNearest((HEAVY_SPEED_SCALE - 1.0) * 100.0);
-        PrintToChat(client, "\x04[Balance]\x01 Heavy: +%d%% movement speed (%d base speed).", percent, RoundToNearest(HEAVY_TARGET_SPEED));
+        char speed[24];
+        BalanceFormatPercentChange(speed, sizeof(speed), HEAVY_SPEED_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Heavy: %s movement speed (%d base speed).", speed, RoundToNearest(HEAVY_TARGET_SPEED));
     }
     g_LastClass[client] = playerClass;
 }

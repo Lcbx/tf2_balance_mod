@@ -99,6 +99,7 @@ Values below describe the current source, not a guarantee of in-game behavior. C
 | `scorch_shot_balance.sp` | Reduces the Scorch Shot's explosion radius by 30% and removes direct-hit knockback. |
 | `crossbow_balance.sp` | Crusader's Crossbow and its Festive variant have 35% longer deploy time. |
 | `baby_face_balance.sp` | Baby Face's Blaster disables double jumping and has no base speed penalty, while retaining its original maximum boost speed. |
+| `homewrecker_balance.sp` | Homewrecker and Maul reduce primary reserve ammo by 30%, cannot remove sappers, and grant 60% sentry damage and 30% damage/airblast knockback resistance while active, including resistance to sentry rockets. |
 | `short_circuit_balance.sp` | Reduces the normal metal maximum from 200 to 65 while equipped; other maximum-metal modifiers may affect it. |
 | `wrangler_balance.sp` | Halves maximum health while equipped, normally 140 to 70, including Wrangler reskins. |
 | `demoman_boots_balance.sp` | Bootlegger and Ali Baba's Wee Booties lose their shield-dependent speed bonus and gain +10% melee damage; their health bonus remains. |

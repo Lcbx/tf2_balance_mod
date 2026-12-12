@@ -102,6 +102,9 @@ public void ApplyToClient(any userid)
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_DemoMan) && IsEyelander(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Eyelander: -%d%% movement speed while active.",
-            RoundToNearest((1.0 - EYELANDER_SPEED_SCALE) * 100.0));
+    {
+        char speed[24];
+        BalanceFormatPercentChange(speed, sizeof(speed), EYELANDER_SPEED_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Eyelander: %s movement speed while active.", speed);
+    }
 }
