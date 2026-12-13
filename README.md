@@ -175,6 +175,7 @@ Stop the server completely, then run from Git Bash at the project root:
 * **Loch-n-Load** (`lochnload_balance.sp`)
 * **B.A.S.E. Jumper** (`base_jumper_balance.sp`)
 * **Eyelander & Reskins** (`eyelander_balance.sp`)
+* **Claidheamh Mòr** (`claidheamh_mor_balance.sp`)
 * **Ullapool Caber** (`caber_balance.sp`)
 
 ### Heavy
@@ -198,12 +199,14 @@ Stop the server completely, then run from Git Bash at the project root:
 
 * **Crusader's Crossbow** (`crossbow_balance.sp`)
 * **Syringe Guns** (`syringe_gun_balance.sp`)
+* **Ubersaw** (`ubersaw_balance.sp`)
 * **Vita-Saw** (`vita_saw_balance.sp`)
 * **Vaccinator** (`vaccinator_balance.sp`)
 
 ### Sniper
 
 * **Sniper Rifles** (`sniper_rifle_balance.sp`)
+* **The Classic** (`classic_balance.sp`)
 * **Huntsman** (`huntsman_balance.sp`)
 * **Cleaner's Carbine** (`cleaners_carbine_balance.sp`)
 * **Jarate & Reskins** (`jarate_balance.sp`)
@@ -211,6 +214,7 @@ Stop the server completely, then run from Git Bash at the project root:
 * **Darwin's Danger Shield** (`darwin_shield_balance.sp`)
 * **Cozy Camper** (`cozy_camper_balance.sp`)
 * **Tribalman's Shiv** (`tribalmans_shiv_balance.sp`)
+* **Bushwacka** (`bushwacka_balance.sp`)
 
 ### Spy
 

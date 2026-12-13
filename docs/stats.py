@@ -153,6 +153,13 @@ CLASSES = [
             ('negative', 'No random critical hits', False, False),
             ('negative', '-25 max health on wearer', False, False),
         ]),
+        ('Claidheamh Mòr', 'Melee', 'Claidheamh_M%C3%B2r', '', [
+            ('negative', '15% damage vulnerability while active', True, True),
+            ('positive', 'This weapon has a large melee range and deploys and holsters slower', False, False),
+            ('positive', '0.5 sec increase in charge duration while active', False, False),
+            ('positive', 'Melee kills refill 25% of your charge meter', False, False),
+            ('negative', 'No random critical hits', False, False),
+        ]),
         ('Ullapool Caber', 'Melee', 'Ullapool_Caber', '', [
             ('positive', 'Explosive direct hits deal base damage equal to current health, minimum 100.', False, True),
             ('positive', 'Non-Caber kills recharge the explosion.', False, True),
@@ -224,7 +231,9 @@ CLASSES = [
             ('negative', 'Deals only 20% damage to buildings', False, False),
         ]),
         ('Wrangler & reskins', 'Secondary', 'Wrangler', '', [
+            ('positive', 'While active: 50% resistance to Sentry Gun damage.', False, True),
             ('negative', 'Lose 8 health per second while active, stopping at 1 HP.', False, True),
+            ('negative', 'Sentry shield reduced to 35%.', False, True),
             ('neutral', 'Take manual control of your Sentry Gun. Wrangled sentries gain a shield that reduces damage and repairs by 66%. Sentries are disabled for 3 seconds after becoming unwrangled.', False, False),
         ]),
         ('Short Circuit', 'Secondary', 'Short_Circuit', '', [
@@ -248,13 +257,19 @@ CLASSES = [
     ('medic', 'Medic', '07', [
         ("Crusader's Crossbow", 'Primary', 'Crusader%27s_Crossbow', '', [
             ('negative', '+35% deploy time', False, True),
+            ('negative', '-75% max primary ammo on wearer', True, True),
+            ('negative', '-93% max primary ammo on wearer', False, True),
             ('negative', 'No headshots', False, False),
-            ('negative', '-75% max primary ammo on wearer', False, False),
             ('neutral', 'Fires special bolts that heal teammates and deals damage based on distance traveled This weapon will reload automatically when not active', False, False),
         ]),
         ('Syringe guns', 'Primary', 'Syringe_Gun', '', [
             ('positive', 'Automatically reload after 1.3 seconds holstered.', False, True),
             ('neutral', 'Applies to all syringe guns; their individual stats still apply.', False, False),
+        ]),
+        ('Übersaw', 'Melee', '%C3%9Cbersaw', '', [
+            ('negative', '20% slower firing speed', True, True),
+            ('negative', '30% slower firing speed', False, True),
+            ('positive', 'On Hit: Add 25% ÜberCharge', False, False),
         ]),
         ('Vita-Saw', 'Melee', 'Vita-Saw', '', [
             ('positive', 'Collect the organs of people you hit', True, True),
@@ -278,6 +293,11 @@ CLASSES = [
             ('negative', '14 maximum reserve ammo', False, True),
             ('negative', 'Shots leave tracers.', False, True),
             ('neutral', 'Applies to sniper rifles; their individual stats still apply.', False, False),
+        ]),
+        ('The Classic', 'Primary', 'Classic', '', [
+            ('positive', 'Charge and fire shots independent of zoom', False, False),
+            ('negative', 'No headshots unless fully charged', False, False),
+            ('negative', '-10% damage on body shot', True, True),
         ]),
         ('Huntsman', 'Primary', 'Huntsman', '', [
             ('positive', '+15% arrow speed', False, True),
@@ -317,6 +337,12 @@ CLASSES = [
             ('positive', 'On hit: Knocks enemies away.', False, True),
             ('positive', 'On Hit: Bleed for 6 seconds', False, False),
             ('negative', '-50% damage penalty', False, False),
+        ]),
+        ('Bushwacka', 'Melee', 'Bushwacka', '', [
+            ('negative', '20% damage vulnerability while active', True, True),
+            ('negative', '-15 maximum health on wearer', False, True),
+            ('positive', 'Crits whenever it would normally mini-crit', False, False),
+            ('negative', 'No random critical hits', False, False),
         ]),
     ]),
     ('spy', 'Spy', '09', [

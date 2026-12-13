@@ -7,12 +7,14 @@
 
 #define DEPLOY_TIME_SCALE 1.35
 #define DEPLOY_ATTRIBUTE "single wep deploy time increased"
+#define AMMO_SCALE 0.07
+#define AMMO_ATTRIBUTE "maxammo primary reduced"
 
 public Plugin myinfo =
 {
     name = "Crusader's Crossbow Balance",
     author = "TF2 balance mod",
-    description = "Increase the Crusader's Crossbow deploy time",
+    description = "Adjust the Crusader's Crossbow deploy time and reserve ammo",
     version = "1.0"
 };
 
@@ -20,6 +22,7 @@ ArrayList g_Crossbows;
 
 public void OnPluginStart()
 {
+    BalanceInitAmmoLimit();
     g_Crossbows = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
@@ -39,7 +42,10 @@ public void OnPluginEnd()
     {
         int weapon = EntRefToEntIndex(g_Crossbows.Get(i));
         if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
+        {
             BalanceRestoreAttribute(weapon, DEPLOY_ATTRIBUTE, "deploy");
+            BalanceRestoreAttribute(weapon, AMMO_ATTRIBUTE, "ammo");
+        }
     }
     BalanceAttributesShutdown();
 }
@@ -70,20 +76,38 @@ public void ApplyToClient(any userid)
 
     int reference = EntIndexToEntRef(weapon);
     int index = g_Crossbows.FindValue(reference);
-    if (index != -1 && !BalanceRestoreAttribute(weapon, DEPLOY_ATTRIBUTE, "deploy"))
-        return;
-    if (!BalanceApplyAttributeMultiplier(weapon, DEPLOY_ATTRIBUTE, "deploy", DEPLOY_TIME_SCALE))
-        return;
-    if (index == -1)
+    if (index != -1)
+    {
+        bool restoredDeploy = BalanceRestoreAttribute(weapon, DEPLOY_ATTRIBUTE, "deploy");
+        bool restoredAmmo = BalanceRestoreAttribute(weapon, AMMO_ATTRIBUTE, "ammo");
+        if (!restoredDeploy || !restoredAmmo)
+            return;
+    }
+    else
         g_Crossbows.Push(reference);
+
+    BalanceApplyAttributeMultiplier(weapon, DEPLOY_ATTRIBUTE, "deploy", DEPLOY_TIME_SCALE);
+    // Replace the built-in 0.25 multiplier rather than stacking with it.
+    if (BalanceSetAttribute(weapon, AMMO_ATTRIBUTE, "ammo", AMMO_SCALE))
+        RequestFrame(ClampPrimaryAmmo, userid);
+}
+
+public void ClampPrimaryAmmo(any userid)
+{
+    int client = GetClientOfUserId(userid);
+    if (!BalanceIsClass(client, TFClass_Medic) || !IsPlayerAlive(client)
+        || !IsCrossbow(GetPlayerWeaponSlot(client, TFWeaponSlot_Primary)))
+        return;
+    BalanceClampPrimaryAmmo(client);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Medic) && IsCrossbow(weapon))
     {
-        char deploy[24];
+        char deploy[24], ammo[24];
         BalanceFormatPercentChange(deploy, sizeof(deploy), DEPLOY_TIME_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Crusader's Crossbow: %s deploy time.", deploy);
+        BalanceFormatPercentChange(ammo, sizeof(ammo), AMMO_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Crusader's Crossbow: %s deploy time; %s max primary ammo.", deploy, ammo);
     }
 }
