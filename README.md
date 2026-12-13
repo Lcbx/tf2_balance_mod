@@ -52,6 +52,55 @@ connect <SERVER_IP>:27015
 * Use the exact IP and port printed in the server console (loopback `127.0.0.1` may not work)
 * **Map Notes:** Launching `tr_walkway_rc2` enables `sv_cheats 1`, `mp_teams_unbalance_limit 0`, and `sv_allow_point_servercommand always`. Restart on a different map to clear these settings. If a client is missing a map, ensure `cl_downloadfilter all` is set or manually copy the `.bsp` to `Team Fortress 2/tf/maps/`
 
+#### Public server with Sandboxie
+
+The normal `build-and-start.sh` launcher is for private testing: it requires a player password and starts an insecure LAN server. To run a public server without a player password:
+
+1. Build and install the balance plugins from Git Bash at the project root:
+
+   ```bash
+   bash reload-balance.sh --build-only
+   ```
+
+2. Create a Steam game server login token for app ID **440** at [Steam Game Server Account Management](https://steamcommunity.com/dev/managegameservers). Keep the token private.
+
+3. Create `tf2-server/tf/cfg/public.cfg` with the following settings, replacing the placeholders:
+
+   ```cfg
+   hostname "My TF2 Balance Server"
+   sv_lan 0
+   sv_password ""
+   sv_tags "rebalance"
+   // server_token "YOUR_SERVER_TOKEN"
+   rcon_password "CHOOSE_A_LONG_RANDOM_PASSWORD"
+   ```
+
+   An empty `sv_password` lets players join without a password; the separate RCON password protects remote administration. `sv_tags` adds the `rebalance` browser tag; TF2 may add its own mode tags. Keep both the token and RCON password private. The server's `tf/cfg` directory is ignored by this repository, but check before sharing or force-adding configuration files.
+
+4. Start the server from Git Bash at the project root using the Sandboxie Plus launcher:
+
+   ```bash
+   bash start-public-server.sh             # Defaults to cp_badlands
+   # Optional: choose another installed map.
+   bash start-public-server.sh ctf_2fort
+   ```
+
+   The standalone Bash launcher starts the server with 24 player slots, enables Steam Networking, and uses Sandboxie Plus's `DefaultBox` and the default installation path `C:\Program Files\Sandboxie-Plus\Start.exe`. It reads the token from the comment in `public.cfg` and supplies it to the server at startup, before Steam logs in. The token can be visible to local process-inspection tools while the server is running. Stop the existing server before starting another instance on the same port.
+
+5. Steam Networking uses a relay, so players do not need router port forwarding to join. Allow the server outbound Internet access in Sandboxie and any other firewall. To check the relay address, connect to the server locally and use the TF2 console:
+
+   ```text
+   connect YOUR_SERVER_LAN_IP:27015
+   rcon_password YOUR_RCON_PASSWORD
+   rcon status
+   ```
+
+   Use the RCON password from `public.cfg`. In the status output, the first address on the `udp/ip` line is the Steam FakeIP and port; the address labeled `local` is the server's LAN address. The FakeIP can change when the server restarts or after a hard map change. A persistent game-server Steam ID starts with `[G:`; the separate `account` line can say `not logged in` even when that Steam ID is registered.
+
+6. Look for the server in the community server browser with filters cleared, or ask someone on another network to try `connect FAKE_IP:PORT` in the TF2 console. The configured server was visible in the browser with Steam Networking enabled; an external connection test verifies that other players can join. The FakeIP is for TF2 connections, not RCON. Local RCON has been verified using the server's LAN address; remote RCON access through the relay is not supported. Use `rcon quit` after authenticating if you need to stop the server. See the [Steam Networking guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3430169055) for its caveats.
+
+Sandboxie can retain its own copies of files modified inside the sandbox. If plugins rebuilt outside the sandbox do not appear to update, check for sandboxed copies shadowing the host files. See [Sandboxie's file virtualization documentation](https://sandboxie-plus.com/sandboxie/filevirtualization/).
+
 ### 3. Live Editing & Reloading Plugins
 
 After editing a `.sp` file in `scripting/balance/`, run this in a separate Git Bash window while the server is active:
