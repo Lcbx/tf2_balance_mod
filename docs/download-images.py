@@ -7,7 +7,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import json
 
-from build import CLASSES, CLASS_IMAGES, item_image, wiki_image_url
+from build import CLASS_IMAGES, item_image, wiki_image_url
+from stats import CLASSES
 
 
 def download(filename):

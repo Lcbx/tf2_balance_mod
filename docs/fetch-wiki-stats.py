@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from build import CLASSES
+from stats import CLASSES
 
 
 class TooltipParser(HTMLParser):
@@ -30,8 +30,9 @@ class TooltipParser(HTMLParser):
         if tag == 'span':
             kind = next((c[4:] for c in attrs.get('class', '').split()
                          if c in ('att_positive', 'att_negative', 'att_neutral')), None)
-            self.stack.append((kind, 'display:none' in attrs.get('style', '').replace(' ', '')))
-            if kind and self.current is None:
+            starts_line = bool(kind and self.current is None)
+            self.stack.append((starts_line, 'display:none' in attrs.get('style', '').replace(' ', '')))
+            if starts_line:
                 self.current = [kind, '']
 
     def handle_data(self, data):
@@ -42,8 +43,8 @@ class TooltipParser(HTMLParser):
         if not self.in_tooltip or self.done:
             return
         if tag == 'span' and self.stack:
-            kind, _ = self.stack.pop()
-            if kind and self.current:
+            starts_line, _ = self.stack.pop()
+            if starts_line and self.current:
                 text = ' '.join(self.current[1].split()).replace('�ber', 'Über')
                 if text:
                     self.lines.append([self.current[0], text])
@@ -63,9 +64,18 @@ def fetch(wiki):
 
 def main():
     slugs = sorted({entry[3] for _, _, _, _, entries in CLASSES for entry in entries})
+    destination = Path(__file__).with_name('wiki-stats.json')
+    previous = json.loads(destination.read_text(encoding='utf-8')) if destination.exists() else {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         data = dict(pool.map(fetch, slugs))
-    destination = Path(__file__).with_name('wiki-stats.json')
+    # Some class and stock weapon pages legitimately have no tooltip. Preserve
+    # those known empty entries, but require review for any new empty result or
+    # a previously populated entry that stopped parsing.
+    missing = [slug for slug in slugs if not data[slug]
+               and (slug not in previous or previous[slug])]
+    if missing:
+        raise ValueError('No tooltip parsed for: ' + ', '.join(missing)
+                         + '; existing snapshot was not changed')
     destination.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'Fetched {len(data)} tooltips into {destination}')
 

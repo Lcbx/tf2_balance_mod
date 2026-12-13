@@ -8,7 +8,7 @@ A SourceMod plugin suite for a Team Fortress 2 dedicated server that modifies cl
 
 The static, class-by-class guide is in [`docs/`](docs/index.html). Open `docs/index.html` locally to preview it. To publish it on GitHub Pages, push the files to GitHub, then open the repository's **Settings → Pages**, choose **Deploy from a branch**, and select the `master` branch and `/docs` folder. Save to start deployment.
 
-The guide's entries are maintained in `docs/build.py` and `docs/stats.py`; original weapon tooltips are saved in `docs/wiki-stats.json` from the TF2 Wiki. After changing them, run `python docs/build.py` and commit the regenerated `docs/index.html` along with the source. The optional `python docs/fetch-wiki-stats.py` refreshes the Wiki snapshot and requires network access; review it and the removed-stat mappings before rebuilding. Check the balance plugin constants when updating the guide; generation does not extract values from the scripts automatically.
+The guide's entries are maintained in `docs/stats.py`; original weapon tooltips are saved in `docs/wiki-stats.json` from the TF2 Wiki. After changing them, run `python docs/build.py` and commit the regenerated `docs/index.html` along with the source. The optional `python docs/fetch-wiki-stats.py` refreshes the Wiki snapshot and requires network access; review it and the removed-stat mappings before rebuilding. The refresh refuses to overwrite the snapshot if a previously populated tooltip or a new entry parses empty; for an intentionally empty new entry, add its slug with an empty list to the snapshot before retrying. Check the balance plugin constants when updating the guide; generation does not extract values from the scripts automatically.
 
 ---
 
@@ -178,7 +178,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 
 * **Pomson 6000** (`pomson_balance.sp`): Removes ÜberCharge/cloak drain, reloading, and random crits; **−10% firing speed**
 * **Wrangler & Reskins** (`wrangler_balance.sp`): Drains **8 HP/sec** while active (stops at 1 HP)
-* **Short Circuit** (`short_circuit_balance.sp`): Caps maximum metal at **65** while equipped
+* **Short Circuit** (`short_circuit_balance.sp`): Energy balls cost **120 metal**
 * **Southern Hospitality** (`southern_hospitality_balance.sp`): Replaces fire vulnerability with **−10 max health**; melee hits knock enemies away and slightly upward, briefly slowing victims who are not already airborne from knockback (bleed remains)
 
 ### Medic
