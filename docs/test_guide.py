@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import tempfile
+import unicodedata
 import unittest
 from unittest.mock import patch
 
@@ -19,6 +20,18 @@ spec.loader.exec_module(fetch_wiki)
 
 
 class GuideTests(unittest.TestCase):
+    def test_class_cards_follow_base_stats_and_shared_changes(self):
+        shared = {'Sniper rifles', 'Syringe guns', 'Sappers', 'Knives'}
+
+        def sort_key(card):
+            name = unicodedata.normalize('NFKD', card[0]).casefold()
+            group = 0 if card[1] == 'Class' else 1 if card[0] in shared else 2
+            return (group, ''.join(c for c in name if not unicodedata.combining(c)))
+
+        for _, name, _, cards in stats.CLASSES:
+            with self.subTest(class_name=name):
+                self.assertEqual(cards, sorted(cards, key=sort_key))
+
     def test_build_preserves_class_card_and_attribute_order(self):
         classes = [
             ('spy', 'Spy', '01', [

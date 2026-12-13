@@ -5,8 +5,16 @@ Kind is positive, negative, or neutral; removed and changed control styling.
 The optional aliases field supplies search terms not shown on the page.
 """
 
-# Class: (id, label, number, cards)
 # Card: (name, slot, Wiki slug, search aliases, attributes)
+panic_attack = ('Panic Attack', 'Secondary', 'Panic_Attack', '', [
+    ('negative', 'Successive shots become less accurate', True, True),
+    ('negative', '10% less accurate', False, True),
+    ('positive', '+50% bullets per shot', False, False),
+    ('positive', '50% faster deploy time', False, False),
+    ('negative', '-20% damage penalty', False, False),
+    ('neutral', 'Fires a wide, fixed shot pattern', False, False),
+])
+# Class: (id, label, number, cards)
 CLASSES = [
     ('scout', 'Scout', '01', [
         ("Baby Face's Blaster", 'Primary', 'Baby_Face%27s_Blaster', '', [
@@ -24,11 +32,11 @@ CLASSES = [
             ('negative', '-34% clip size', False, False),
             ('negative', 'No random critical hits', False, False),
         ]),
-        ('Shortstop', 'Primary', 'Shortstop', '', [
-            ('negative', 'Increase in push force taken from damage and airblast', True, True),
-            ('positive', '+30% reload speed', False, True),
-            ('neutral', 'Holds a 4-shot clip and reloads its entire clip at once.', False, False),
-            ('neutral', 'Alt-Fire to shove an opponent.', False, False),
+        ('Mad Milk & reskins', 'Secondary', 'Mad_Milk', 'mutated milk', [
+            ('negative', 'Does not refill at resupply cabinets', False, True),
+            ('positive', 'Damage dealt to coated enemies restores health', False, False),
+            ('positive', 'Can be used to extinguish teammates', False, False),
+            ('neutral', 'Recharges over time', False, False),
         ]),
         ("Pretty Boy's Pocket Pistol", 'Secondary', 'Pretty_Boy%27s_Pocket_Pistol', '', [
             ('positive', '+15% faster firing speed', True, True),
@@ -36,11 +44,11 @@ CLASSES = [
             ('negative', '-42% clip size', False, True),
             ('positive', 'On Hit: Gain up to +3 health', False, False),
         ]),
-        ('Mad Milk & reskins', 'Secondary', 'Mad_Milk', 'mutated milk', [
-            ('negative', 'Does not refill at resupply cabinets', False, True),
-            ('positive', 'Damage dealt to coated enemies restores health', False, False),
-            ('positive', 'Can be used to extinguish teammates', False, False),
-            ('neutral', 'Recharges over time', False, False),
+        ('Shortstop', 'Primary', 'Shortstop', '', [
+            ('negative', 'Increase in push force taken from damage and airblast', True, True),
+            ('positive', '+30% reload speed', False, True),
+            ('neutral', 'Holds a 4-shot clip and reloads its entire clip at once.', False, False),
+            ('neutral', 'Alt-Fire to shove an opponent.', False, False),
         ]),
     ]),
     ('soldier', 'Soldier', '02', [
@@ -53,6 +61,11 @@ CLASSES = [
             ('negative', '-10% explosion radius', False, False),
             ('negative', 'Reduced clip size', False, False),
         ]),
+        ('B.A.S.E. Jumper', 'Secondary', 'B.A.S.E._Jumper', '', [
+            ('positive', '+10% movement speed while equipped', False, True),
+            ('neutral', "Press 'JUMP' key in the air to deploy. Deployed Parachutes slow your descent.", False, False),
+        ]),
+        panic_attack,
         ('Righteous Bison', 'Secondary', 'Righteous_Bison', '', [
             ('positive', '+70% projectile speed', False, True),
             ('positive', 'Does not require ammo', False, False),
@@ -60,20 +73,10 @@ CLASSES = [
             ('positive', 'Projectile cannot be deflected', False, False),
             ('negative', 'Deals only 20% damage to buildings', False, False),
         ]),
-        ('B.A.S.E. Jumper', 'Secondary', 'B.A.S.E._Jumper', '', [
-            ('positive', '+10% movement speed while equipped', False, True),
-            ('neutral', "Press 'JUMP' key in the air to deploy. Deployed Parachutes slow your descent.", False, False),
-        ]),
     ]),
     ('pyro', 'Pyro', '03', [
         ('Base health', 'Class', 'Pyro', '', [
             ('positive', '+25 base health: 200 HP', False, True),
-        ]),
-        ('Degreaser', 'Primary', 'Degreaser', '', [
-            ('negative', '+25% airblast cost', True, True),
-            ('positive', '+60% faster switch-to speed', False, False),
-            ('positive', '+30% faster switch-from speed', False, False),
-            ('negative', '-66% afterburn damage', False, False),
         ]),
         ('Backburner', 'Primary', 'Backburner', '', [
             ('negative', '+150% airblast cost', True, True),
@@ -81,14 +84,17 @@ CLASSES = [
             ('positive', '100% critical hits from behind', False, False),
             ('negative', 'No random critical hits', False, False),
         ]),
-        ('Phlogistinator', 'Primary', 'Phlogistinator', '', [
-            ('negative', 'No airblast', True, True),
-            ('negative', 'Airblast costs 30% of current Mmmph and +100% ammo.', False, True),
-            ('negative', '-15% damage penalty', False, True),
-            ('negative', '-66% afterburn damage', False, True),
-            ('positive', 'Build Mmmph by dealing damage; taunt at full Mmmph for critical hits.', False, False),
-            ('positive', 'Invulnerable while Mmmph taunting.', False, False),
-            ('negative', 'No random critical hits', False, False),
+        ('Degreaser', 'Primary', 'Degreaser', '', [
+            ('negative', '+25% airblast cost', True, True),
+            ('positive', '+60% faster switch-to speed', False, False),
+            ('positive', '+30% faster switch-from speed', False, False),
+            ('negative', '-66% afterburn damage', False, False),
+        ]),
+        ('Detonator', 'Secondary', 'Detonator', '', [
+            ('negative', '+50% damage to self', True, True),
+            ('negative', '-25% damage penalty', False, False),
+            ('positive', '100% mini-crits vs burning players', False, False),
+            ('neutral', 'Alt-Fire: Detonate flare. This weapon reloads automatically when not active.', False, False),
         ]),
         ('Fire Axe', 'Melee', 'Fire_Axe', '', [
             ('positive', '+15% jump height while equipped', False, True),
@@ -101,6 +107,23 @@ CLASSES = [
             ('positive', 'Gas-covered enemies ignite when damaged, including enemy Pyros', False, False),
             ('negative', 'Gas meter starts empty and cannot be filled at a resupply cabinet', False, False),
         ]),
+        ('Homewrecker & Maul', 'Melee', 'Homewrecker', '', [
+            ('positive', 'Damage removes Sappers', True, True),
+            ('positive', 'While active: 50% less damage and 40% less knockback from Sentries.', False, True),
+            ('positive', '+100% damage vs buildings', False, False),
+            ('negative', '-30% primary reserve ammo', False, True),
+            ('negative', '-25% damage vs players', False, False),
+        ]),
+        panic_attack,
+        ('Phlogistinator', 'Primary', 'Phlogistinator', '', [
+            ('negative', 'No airblast', True, True),
+            ('negative', 'Airblast costs 30% of current Mmmph and +100% ammo.', False, True),
+            ('negative', '-15% damage penalty', False, True),
+            ('negative', '-66% afterburn damage', False, True),
+            ('positive', 'Build Mmmph by dealing damage; taunt at full Mmmph for critical hits.', False, False),
+            ('positive', 'Invulnerable while Mmmph taunting.', False, False),
+            ('negative', 'No random critical hits', False, False),
+        ]),
         ('Scorch Shot', 'Secondary', 'Scorch_Shot', 'blast radius direct hit', [
             ('positive', 'Flare knocks back target on hit', True, True),
             ('positive', 'Increased knockback on burning players', True, True),
@@ -111,21 +134,24 @@ CLASSES = [
             ('positive', 'Flare explodes when it hits the ground', False, False),
             ('neutral', 'This weapon reloads automatically when not active.', False, False),
         ]),
-        ('Homewrecker & Maul', 'Melee', 'Homewrecker', '', [
-            ('positive', 'Damage removes Sappers', True, True),
-            ('positive', 'While active: 50% less damage and 40% less knockback from Sentries.', False, True),
-            ('positive', '+100% damage vs buildings', False, False),
-            ('negative', '-30% primary reserve ammo', False, True),
-            ('negative', '-25% damage vs players', False, False),
-        ]),
         ('Sharpened Volcano Fragment', 'Melee', 'Sharpened_Volcano_Fragment', '', [
             ('positive', 'Missing health increases direct melee damage up to +50%.', False, True),
             ('positive', 'While held, gain +10% / +25% / +30% / +40% movement speed below 80% / 60% / 40% / 20% health.', False, True),
         	('positive', 'On Hit: target is engulfed in flames', False, False),
             ('negative', '-20% damage penalty', False, False),
        ]),
+        ('Thermal Thruster', 'Secondary', 'Thermal_Thruster', '', [
+            ('negative', 'Extra deploy and holster delays', True, True),
+            ('positive', 'Launches the Pyro in the direction aimed', False, False),
+            ('positive', 'Deal 3x falling damage to enemies landed on', False, False),
+            ('positive', 'Push enemies back when landing', False, False),
+        ]),
     ]),
     ('demoman', 'Demoman', '04', [
+        ('B.A.S.E. Jumper', 'Primary', 'B.A.S.E._Jumper', '', [
+            ('positive', '+10% movement speed while equipped', False, True),
+            ('neutral', "Press 'JUMP' key in the air to deploy. Deployed Parachutes slow your descent.", False, False),
+        ]),
         ("Bootlegger & Ali Baba's Wee Booties", 'Primary', 'Bootlegger', '', [
             ('positive', '+10% faster move speed on wearer (shield required)', True, True),
             ('positive', '+10% melee damage', False, True),
@@ -133,17 +159,12 @@ CLASSES = [
             ('positive', '+200% increase in turning control while charging', False, False),
             ('positive', 'Melee kills refill 25% of your charge meter', False, False),
         ]),
-        ('Loch-n-Load', 'Primary', 'Loch-n-Load', 'blast radius', [
-            ('positive', '+20% damage vs buildings', True, True),
-            ('negative', '-25% clip size', True, True),
-            ('negative', '-25% explosion radius', False, False),
-            ('negative', '-20% reload speed', False, True),
-            ('positive', '+25% projectile speed', False, False),
-            ('negative', 'Launched bombs shatter on surfaces', False, False),
-        ]),
-        ('B.A.S.E. Jumper', 'Primary', 'B.A.S.E._Jumper', '', [
-            ('positive', '+10% movement speed while equipped', False, True),
-            ('neutral', "Press 'JUMP' key in the air to deploy. Deployed Parachutes slow your descent.", False, False),
+        ('Claidheamh Mòr', 'Melee', 'Claidheamh_M%C3%B2r', '', [
+            ('negative', '15% damage vulnerability while active', True, True),
+            ('positive', 'This weapon has a large melee range and deploys and holsters slower', False, False),
+            ('positive', '0.5 sec increase in charge duration while active', False, False),
+            ('positive', 'Melee kills refill 25% of your charge meter', False, False),
+            ('negative', 'No random critical hits', False, False),
         ]),
         ('Eyelander & reskins', 'Melee', 'Eyelander', '', [
             ('negative', '-5% movement speed while active', False, True),
@@ -153,12 +174,13 @@ CLASSES = [
             ('negative', 'No random critical hits', False, False),
             ('negative', '-25 max health on wearer', False, False),
         ]),
-        ('Claidheamh Mòr', 'Melee', 'Claidheamh_M%C3%B2r', '', [
-            ('negative', '15% damage vulnerability while active', True, True),
-            ('positive', 'This weapon has a large melee range and deploys and holsters slower', False, False),
-            ('positive', '0.5 sec increase in charge duration while active', False, False),
-            ('positive', 'Melee kills refill 25% of your charge meter', False, False),
-            ('negative', 'No random critical hits', False, False),
+        ('Loch-n-Load', 'Primary', 'Loch-n-Load', 'blast radius', [
+            ('positive', '+20% damage vs buildings', True, True),
+            ('negative', '-25% clip size', True, True),
+            ('negative', '-25% explosion radius', False, False),
+            ('negative', '-20% reload speed', False, True),
+            ('positive', '+25% projectile speed', False, False),
+            ('negative', 'Launched bombs shatter on surfaces', False, False),
         ]),
         ('Ullapool Caber', 'Melee', 'Ullapool_Caber', '', [
             ('positive', 'Explosive direct hits deal base damage equal to current health, minimum 100.', False, True),
@@ -173,28 +195,22 @@ CLASSES = [
         ('Base movement speed', 'Class', 'Heavy', '', [
             ('positive', 'Base movement speed increased from 230 to 240 Hammer units per second.', False, True),
         ]),
-        ('Natascha', 'Primary', 'Natascha', '', [
-            ('positive', '+15% movement speed while active', False, True),
-            ('positive', 'On hit: slows target', True, True),
-            ('positive', '20% damage resistance when below 50% health and spun up', True, True),
-            ('negative', '-25% damage penalty', False, False),
-            ('negative', '30% slower spin-up time', False, False),
-        ]),
-        ('Tomislav', 'Primary', 'Tomislav', '', [
-            ('negative', '20% slower firing speed', True, True),
-            ('negative', '25% slower firing speed', False, True),
-            ('positive', '20% faster spin up time', False, False),
-            ('positive', '20% more accurate', False, False),
-            ('positive', 'Silent Killer: No barrel spin sound', False, False),
+        ('Buffalo Steak Sandvich', 'Secondary', 'Buffalo_Steak_Sandvich', '', [
+            ('negative', '+20% damage vulnerability while active', True, True),
+            ('neutral', 'After consuming, move speed is increased, attacks mini-crit, and the player may only use melee weapons. Lasts 16 seconds. Alt-fire: Share with a friend (Medium Health Kit) Who needs bread?', False, False),
         ]),
         ('Dalokohs Bar & Fishcake', 'Secondary', 'Dalokohs_Bar', '', [
             ('positive', 'Eating time is halved.', False, True),
             ('positive', 'Adds +50 max health for 30 seconds', False, False),
             ('neutral', 'Eat to gain up to 100 health. Alt-fire: Share chocolate with a friend (Small Health Kit)', False, False),
         ]),
-        ('Buffalo Steak Sandvich', 'Secondary', 'Buffalo_Steak_Sandvich', '', [
-            ('negative', '+20% damage vulnerability while active', True, True),
-            ('neutral', 'After consuming, move speed is increased, attacks mini-crit, and the player may only use melee weapons. Lasts 16 seconds. Alt-fire: Share with a friend (Medium Health Kit) Who needs bread?', False, False),
+        ('Eviction Notice', 'Melee', 'Eviction_Notice', '', [
+            ('negative', 'Maximum health is drained while item is active', True, True),
+            ('negative', 'Marked-for-Death while active and briefly after holstering.', False, True),
+            ('positive', '+40% faster firing speed', False, False),
+            ('positive', 'On Hit: Gain a speed boost', False, False),
+            ('positive', '+15% faster move speed on wearer', False, False),
+            ('negative', '-60% damage penalty', False, False),
         ]),
         ('Fists of Steel', 'Melee', 'Fists_of_Steel', '', [
             ('negative', '-40% maximum overheal on wearer', True, True),
@@ -210,16 +226,24 @@ CLASSES = [
             ('positive', '+30% faster move speed on wearer', False, False),
             ('negative', 'This weapon holsters 50% slower', False, False),
         ]),
-        ('Eviction Notice', 'Melee', 'Eviction_Notice', '', [
-            ('negative', 'Maximum health is drained while item is active', True, True),
-            ('negative', 'Marked-for-Death while active and briefly after holstering.', False, True),
-            ('positive', '+40% faster firing speed', False, False),
-            ('positive', 'On Hit: Gain a speed boost', False, False),
-            ('positive', '+15% faster move speed on wearer', False, False),
-            ('negative', '-60% damage penalty', False, False),
+        ('Natascha', 'Primary', 'Natascha', '', [
+            ('positive', '+15% movement speed while active', False, True),
+            ('positive', 'On hit: slows target', True, True),
+            ('positive', '20% damage resistance when below 50% health and spun up', True, True),
+            ('negative', '-25% damage penalty', False, False),
+            ('negative', '30% slower spin-up time', False, False),
+        ]),
+        panic_attack,
+        ('Tomislav', 'Primary', 'Tomislav', '', [
+            ('negative', '20% slower firing speed', True, True),
+            ('negative', '25% slower firing speed', False, True),
+            ('positive', '20% faster spin up time', False, False),
+            ('positive', '20% more accurate', False, False),
+            ('positive', 'Silent Killer: No barrel spin sound', False, False),
         ]),
     ]),
     ('engineer', 'Engineer', '06', [
+        panic_attack,
         ('Pomson 6000', 'Primary', 'Pomson_6000', '', [
             ('positive', 'On Hit: Victim loses up to 10% Medigun charge', True, True),
             ('positive', 'On Hit: Victim loses up to 20% cloak', True, True),
@@ -229,12 +253,6 @@ CLASSES = [
             ('positive', 'Does not require ammo', False, False),
             ('positive', 'Projectile cannot be deflected', False, False),
             ('negative', 'Deals only 20% damage to buildings', False, False),
-        ]),
-        ('Wrangler & reskins', 'Secondary', 'Wrangler', '', [
-            ('positive', 'While active: 50% resistance to Sentry Gun damage.', False, True),
-            ('negative', 'Lose 8 health per second while active, stopping at 1 HP.', False, True),
-            ('negative', 'Sentry shield reduced to 35%.', False, True),
-            ('neutral', 'Take manual control of your Sentry Gun. Wrangled sentries gain a shield that reduces damage and repairs by 66%. Sentries are disabled for 3 seconds after becoming unwrangled.', False, False),
         ]),
         ('Short Circuit', 'Secondary', 'Short_Circuit', '', [
             ('negative', '-25 max health on wearer', False, True),
@@ -253,8 +271,18 @@ CLASSES = [
             ('negative', '-10 max health', False, True),
             ('negative', 'No random critical hits', False, False),
         ]),
+        ('Wrangler & reskins', 'Secondary', 'Wrangler', '', [
+            ('positive', 'While active: 50% resistance to Sentry Gun damage.', False, True),
+            ('negative', 'Lose 8 health per second while active, stopping at 1 HP.', False, True),
+            ('negative', 'Sentry shield reduced to 35%.', False, True),
+            ('neutral', 'Take manual control of your Sentry Gun. Wrangled sentries gain a shield that reduces damage and repairs by 66%. Sentries are disabled for 3 seconds after becoming unwrangled.', False, False),
+        ]),
     ]),
     ('medic', 'Medic', '07', [
+        ('Syringe guns', 'Primary', 'Syringe_Gun', '', [
+            ('positive', 'Automatically reload after 1.3 seconds holstered.', False, True),
+            ('neutral', 'Applies to all syringe guns; their individual stats still apply.', False, False),
+        ]),
         ("Crusader's Crossbow", 'Primary', 'Crusader%27s_Crossbow', '', [
             ('negative', '+35% deploy time', False, True),
             ('negative', '-75% max primary ammo on wearer', True, True),
@@ -262,21 +290,10 @@ CLASSES = [
             ('negative', 'No headshots', False, False),
             ('neutral', 'Fires special bolts that heal teammates and deals damage based on distance traveled This weapon will reload automatically when not active', False, False),
         ]),
-        ('Syringe guns', 'Primary', 'Syringe_Gun', '', [
-            ('positive', 'Automatically reload after 1.3 seconds holstered.', False, True),
-            ('neutral', 'Applies to all syringe guns; their individual stats still apply.', False, False),
-        ]),
         ('Übersaw', 'Melee', '%C3%9Cbersaw', '', [
             ('negative', '20% slower firing speed', True, True),
             ('negative', '30% slower firing speed', False, True),
             ('positive', 'On Hit: Add 25% ÜberCharge', False, False),
-        ]),
-        ('Vita-Saw', 'Melee', 'Vita-Saw', '', [
-            ('positive', 'Collect the organs of people you hit', True, True),
-            ('positive', 'A percentage of your ÜberCharge is retained on death based on organs harvested, up to 60%.', True, True),
-            ('positive', 'Spawn with 40% ÜberCharge.', False, True),
-            ('negative', "Replacing the Vita-Saw with another melee weapon empties the Medigun's charge.", False, True),
-            ('negative', '-10 max health on wearer', False, False),
         ]),
         ('Vaccinator', 'Secondary', 'Vaccinator', '', [
             ('positive', '+67% ÜberCharge rate', True, True),
@@ -284,6 +301,13 @@ CLASSES = [
             ('negative', '-66% Overheal build rate', False, False),
             ('negative', '-33% ÜberCharge rate on Overhealed patients', False, False),
             ('neutral', 'ÜberCharge provides a 2.5 second resistance bubble that blocks 75% base damage and 100% crit damage of the selected type to the Medic and Patient.', False, False),
+        ]),
+        ('Vita-Saw', 'Melee', 'Vita-Saw', '', [
+            ('positive', 'Collect the organs of people you hit', True, True),
+            ('positive', 'A percentage of your ÜberCharge is retained on death based on organs harvested, up to 60%.', True, True),
+            ('positive', 'Spawn with 40% ÜberCharge.', False, True),
+            ('negative', "Replacing the Vita-Saw with another melee weapon empties the Medigun's charge.", False, True),
+            ('negative', '-10 max health on wearer', False, False),
         ]),
     ]),
     ('sniper', 'Sniper', '08', [
@@ -294,15 +318,11 @@ CLASSES = [
             ('negative', 'Shots leave tracers.', False, True),
             ('neutral', 'Applies to sniper rifles; their individual stats still apply.', False, False),
         ]),
-        ('The Classic', 'Primary', 'Classic', '', [
-            ('positive', 'Charge and fire shots independent of zoom', False, False),
-            ('negative', 'No headshots unless fully charged', False, False),
-            ('negative', '-10% damage on body shot', True, True),
-        ]),
-        ('Huntsman', 'Primary', 'Huntsman', '', [
-            ('positive', '+15% arrow speed', False, True),
-            ('negative', '9 maximum arrows', False, True),
-            ('negative', 'Full crits become mini-crits except during Kritzkrieg.', False, True),
+        ('Bushwacka', 'Melee', 'Bushwacka', '', [
+            ('negative', '20% damage vulnerability while active', True, True),
+            ('negative', '-15 maximum health on wearer', False, True),
+            ('positive', 'Crits whenever it would normally mini-crit', False, False),
+            ('negative', 'No random critical hits', False, False),
         ]),
         ("Cleaner's Carbine", 'Secondary', 'Cleaner%27s_Carbine', '', [
             ('positive', 'Secondary fire when charged grants mini-crits for 8 seconds', True, True),
@@ -311,6 +331,21 @@ CLASSES = [
             ('negative', '-20% clip size', False, False),
             ('negative', '25% slower firing speed', False, False),
             ('negative', 'No random critical hits', False, False),
+        ]),
+        ('Cozy Camper', 'Secondary', 'Cozy_Camper', '', [
+            ('positive', 'No flinching when aiming and fully charged', True, True),
+            ('positive', '+4 health regenerated per second on wearer', False, False),
+            ('positive', 'Knockback reduced by 20% when aiming', False, False),
+        ]),
+        ("Darwin's Danger Shield", 'Secondary', 'Darwin%27s_Danger_Shield', '', [
+            ('positive', 'No flinching when aiming and fully charged', False, True),
+            ('positive', '+50% fire damage resistance on wearer', True, True),
+            ('positive', 'Immune to the effects of afterburn', True, True),
+        ]),
+        ('Huntsman', 'Primary', 'Huntsman', '', [
+            ('positive', '+15% arrow speed', False, True),
+            ('negative', '9 maximum arrows', False, True),
+            ('negative', 'Full crits become mini-crits except during Kritzkrieg.', False, True),
         ]),
         ('Jarate & reskins', 'Secondary', 'Jarate', '', [
             ('negative', '-5% movement speed while equipped', False, True),
@@ -323,26 +358,15 @@ CLASSES = [
             ('positive', 'Blocks a single backstab attempt', False, False),
             ('negative', '-100% maximum overheal on wearer', False, False),
         ]),
-        ("Darwin's Danger Shield", 'Secondary', 'Darwin%27s_Danger_Shield', '', [
-            ('positive', 'No flinching when aiming and fully charged', False, True),
-            ('positive', '+50% fire damage resistance on wearer', True, True),
-            ('positive', 'Immune to the effects of afterburn', True, True),
-        ]),
-        ('Cozy Camper', 'Secondary', 'Cozy_Camper', '', [
-            ('positive', 'No flinching when aiming and fully charged', True, True),
-            ('positive', '+4 health regenerated per second on wearer', False, False),
-            ('positive', 'Knockback reduced by 20% when aiming', False, False),
+        ('The Classic', 'Primary', 'Classic', '', [
+            ('positive', 'Charge and fire shots independent of zoom', False, False),
+            ('negative', 'No headshots unless fully charged', False, False),
+            ('negative', '-10% damage on body shot', True, True),
         ]),
         ("Tribalman's Shiv", 'Melee', 'Tribalman%27s_Shiv', '', [
             ('positive', 'On hit: Knocks enemies away.', False, True),
             ('positive', 'On Hit: Bleed for 6 seconds', False, False),
             ('negative', '-50% damage penalty', False, False),
-        ]),
-        ('Bushwacka', 'Melee', 'Bushwacka', '', [
-            ('negative', '20% damage vulnerability while active', True, True),
-            ('negative', '-15 maximum health on wearer', False, True),
-            ('positive', 'Crits whenever it would normally mini-crit', False, False),
-            ('negative', 'No random critical hits', False, False),
         ]),
     ]),
     ('spy', 'Spy', '09', [
@@ -362,6 +386,13 @@ CLASSES = [
             ('negative', '20% slower firing speed', False, False),
             ('negative', 'No random critical hits', False, False),
         ]),
+        ('Dead Ringer', 'PDA', 'Dead_Ringer', '', [
+            ('negative', 'Deploy time increased, 0.8 seconds before feign death is active.', False, True),
+            ('positive', '+50% cloak regen rate', False, False),
+            ('positive', '+40% cloak duration', False, False),
+            ('negative', '-50% cloak meter when Feign Death is activated', False, False),
+            ('neutral', 'Cloak Type: Feign Death. Leave a fake corpse on taking damage and temporarily gain invisibility, speed and damage resistance.', False, False),
+        ]),
         ('Diamondback', 'Primary', 'Diamondback', 'heal healing', [
             ('positive', 'Gives one guaranteed critical hit for each building destroyed with your sapper attached or backstab kill', True, True),
             ('positive', 'Restore 10 HP on hit and 50 HP on kills, capped at maximum health.', False, True),
@@ -377,11 +408,9 @@ CLASSES = [
             ('negative', '20% slower firing speed', False, False),
             ('negative', 'No random critical hits', False, False),
         ]),
-        ('Your Eternal Reward & Wanga Prick', 'Melee', 'Your_Eternal_Reward', '', [
-            ('negative', '+33% cloak drain rate', True, True),
-            ('positive', 'Upon a successful backstab against a human target, you rapidly disguise as your victim', False, False),
-            ('positive', 'Silent Killer: No attack noise from backstabs', False, False),
-            ('negative', 'Normal disguises require (and consume) a full cloak meter', False, False),
+        ('Invisibility Watch', 'PDA', 'Invis_Watch', '', [
+            ('positive', '+20% movement speed while cloaked', False, True),
+            ('neutral', 'Alt-Fire: Turn invisible. Cannot attack while invisible. Bumping in to enemies will make you slightly visible to enemies', False, False),
         ]),
         ('Red-Tape Recorder', 'Building', 'Red-Tape_Recorder', '', [
             ('positive', 'Reverses enemy building construction', True, True),
@@ -389,16 +418,11 @@ CLASSES = [
             ('negative', '-100% sapper damage penalty', False, False),
             ('neutral', 'Does not damage or downgrade buildings.', False, True),
         ]),
-        ('Invisibility Watch', 'PDA', 'Invis_Watch', '', [
-            ('positive', '+20% movement speed while cloaked', False, True),
-            ('neutral', 'Alt-Fire: Turn invisible. Cannot attack while invisible. Bumping in to enemies will make you slightly visible to enemies', False, False),
-        ]),
-        ('Dead Ringer', 'PDA', 'Dead_Ringer', '', [
-            ('negative', 'Deploy time increased, 0.8 seconds before feign death is active.', False, True),
-            ('positive', '+50% cloak regen rate', False, False),
-            ('positive', '+40% cloak duration', False, False),
-            ('negative', '-50% cloak meter when Feign Death is activated', False, False),
-            ('neutral', 'Cloak Type: Feign Death. Leave a fake corpse on taking damage and temporarily gain invisibility, speed and damage resistance.', False, False),
+        ('Your Eternal Reward & Wanga Prick', 'Melee', 'Your_Eternal_Reward', '', [
+            ('negative', '+33% cloak drain rate', True, True),
+            ('positive', 'Upon a successful backstab against a human target, you rapidly disguise as your victim', False, False),
+            ('positive', 'Silent Killer: No attack noise from backstabs', False, False),
+            ('negative', 'Normal disguises require (and consume) a full cloak meter', False, False),
         ]),
     ]),
 ]

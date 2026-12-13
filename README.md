@@ -142,6 +142,7 @@ Stop the server completely, then run from Git Bash at the project root:
 * **Stock Melees & Reskins** (`stock_melee_balance.sp`)
 * **Melee Draw & Holster** (`melee_deploy_balance.sp`)
 * **Weapon Drops** (`weapon_drops_balance.sp`)
+* **Panic Attack** (`panic_attack_balance.sp`)
 
 ### Scout
 
@@ -164,7 +165,9 @@ Stop the server completely, then run from Git Bash at the project root:
 * **Backburner** (`backburner_balance.sp`)
 * **Phlogistinator** (`phlogistinator_balance.sp`)
 * **Stock Melees** (`stock_melee_balance.sp`)
+* **Thermal Thruster** (`thermal_thruster_balance.sp`)
 * **Gas Passer** (`gas_passer_balance.sp`)
+* **Detonator** (`detonator_balance.sp`)
 * **Scorch Shot** (`scorch_shot_balance.sp`)
 * **Homewrecker & Maul** (`homewrecker_balance.sp`)
 * **Sharpened Volcano Fragment** (`volcano_fragment_balance.sp`)
