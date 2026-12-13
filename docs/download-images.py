@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import json
 
-from build import CLASS_IMAGES, item_image, wiki_image_url
+from build import CLASS_IMAGES, card_image, wiki_image_url
 from stats import CLASSES
 
 
@@ -30,8 +30,9 @@ def download(filename):
 
 def main():
     filenames = set(CLASS_IMAGES.values())
-    for _, _, _, entries in CLASSES:
-        filenames.update(item_image(wiki) for _, slot, wiki in entries if slot != 'Class')
+    for key, _, _, entries in CLASSES:
+        for _, slot, wiki, _, _ in entries:
+            filenames.add(card_image(key, slot, wiki))
     with ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(download, sorted(filenames)))
     missing = [(name, error) for name, error in results if error]

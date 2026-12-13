@@ -6,7 +6,6 @@
 #include "balance_common.spinc"
 
 #define LOCH_N_LOAD_INDEX 308
-#define BLAST_RADIUS_SCALE 0.65
 #define RELOAD_SPEED_SCALE 0.80
 #define RELOAD_TIME_SCALE (1.0 / RELOAD_SPEED_SCALE)
 
@@ -14,7 +13,7 @@ public Plugin myinfo =
 {
     name = "Loch-n-Load Balance",
     author = "TF2 balance mod",
-    description = "Adjusts the Loch-n-Load's clip, building damage, blast radius and reload speed",
+    description = "Adjusts the Loch-n-Load's clip, building damage and reload speed",
     version = "1.0"
 };
 
@@ -45,7 +44,6 @@ public void OnPluginEnd()
 
         bool restoredClip = BalanceRestoreAttribute(weapon, "clip size penalty", "clip");
         BalanceRestoreAttribute(weapon, "dmg bonus vs buildings", "buildings");
-        BalanceRestoreAttribute(weapon, "Blast radius decreased", "radius");
         BalanceRestoreAttribute(weapon, "Reload time increased", "reload");
         if (restoredClip)
             ClampClip(weapon);
@@ -83,16 +81,14 @@ public void ApplyToClient(any userid)
     {
         bool restoredClip = BalanceRestoreAttribute(weapon, "clip size penalty", "clip");
         bool restoredBuildings = BalanceRestoreAttribute(weapon, "dmg bonus vs buildings", "buildings");
-        bool restoredRadius = BalanceRestoreAttribute(weapon, "Blast radius decreased", "radius");
         bool restoredReload = BalanceRestoreAttribute(weapon, "Reload time increased", "reload");
-        if (!restoredClip || !restoredBuildings || !restoredRadius || !restoredReload)
+        if (!restoredClip || !restoredBuildings || !restoredReload)
             return;
     }
 
     // Override the built-in multipliers: 1.0 removes each bonus or penalty.
     BalanceSetAttribute(weapon, "clip size penalty", "clip", 1.0);
     BalanceSetAttribute(weapon, "dmg bonus vs buildings", "buildings", 1.0);
-    BalanceSetAttribute(weapon, "Blast radius decreased", "radius", BLAST_RADIUS_SCALE);
     BalanceApplyAttributeMultiplier(weapon, "Reload time increased", "reload", RELOAD_TIME_SCALE);
 }
 
@@ -111,10 +107,8 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_DemoMan) && IsLochNLoad(weapon))
     {
-        char radius[24];
         char reload[24];
-        BalanceFormatPercentChange(radius, sizeof(radius), BLAST_RADIUS_SCALE);
         BalanceFormatPercentChange(reload, sizeof(reload), RELOAD_SPEED_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Loch-n-Load: no building damage bonus or clip size penalty; %s blast radius; %s reload speed.", radius, reload);
+        PrintToChat(client, "\x04[Balance]\x01 Loch-n-Load: no building damage bonus or clip size penalty; %s reload speed.", reload);
     }
 }

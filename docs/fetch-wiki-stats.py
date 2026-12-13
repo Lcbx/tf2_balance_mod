@@ -1,13 +1,12 @@
-"""Fetch TF2 Wiki loadout tooltips for review when updating the guide."""
+"""Print TF2 Wiki loadout tooltips for review when updating stats.py."""
 
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 import json
-from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from stats import CLASSES, VANILLA_OVERRIDES
+from stats import CLASSES
 
 
 class TooltipParser(HTMLParser):
@@ -63,25 +62,11 @@ def fetch(wiki):
 
 
 def main():
-    slugs = sorted({wiki for _, _, _, entries in CLASSES for _, _, wiki in entries})
-    destination = Path(__file__).with_name('wiki-stats.json')
-    previous = json.loads(destination.read_text(encoding='utf-8')) if destination.exists() else {}
+    slugs = list(dict.fromkeys(wiki for _, _, _, entries in CLASSES
+                               for _, _, wiki, _, _ in entries))
     with ThreadPoolExecutor(max_workers=4) as pool:
         data = dict(pool.map(fetch, slugs))
-    # Some class and stock weapon pages legitimately have no tooltip. Preserve
-    # those known empty entries, but require review for any new empty result or
-    # a previously populated entry that stopped parsing.
-    missing = [slug for slug in slugs if not data[slug]
-               and (slug not in previous or previous[slug])]
-    if missing:
-        raise ValueError('No tooltip parsed for: ' + ', '.join(missing)
-                         + '; existing snapshot was not changed')
-    destination.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f'Fetched {len(data)} tooltips into {destination}')
-    changed_overrides = sorted(slug for slug in slugs
-                               if slug in VANILLA_OVERRIDES and data[slug] != previous.get(slug))
-    if changed_overrides:
-        print('Review vanilla overrides for changed Wiki tooltips: ' + ', '.join(changed_overrides))
+    print(json.dumps(data, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

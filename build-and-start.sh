@@ -19,4 +19,4 @@ read -r -s -p 'Server and RCON password (letters and numbers only): ' server_pas
 echo
 [[ "$server_password" =~ ^[A-Za-z0-9]+$ ]] || { echo 'Password must contain only letters and numbers and must not be empty.' >&2; exit 1; }
 cd "$root/tf2-server"
-exec ./srcds_win64.exe -console -usercon -game tf -insecure +sv_lan 1 +maxplayers 12 +sv_password "$server_password" +rcon_password "$server_password" +sv_allowdownload 1 +net_maxfilesize 64 "${training_options[@]}" +map "$map" "$@"
+exec ./srcds_win64.exe -console -usercon -game tf -insecure -port 27015 +sv_lan 1 +sv_use_steam_networking 0 +hide_server 0 +hostname "TF2 Balance LAN" +maxplayers 12 +sv_password "$server_password" +rcon_password "$server_password" +sv_allowdownload 1 +net_maxfilesize 64 "${training_options[@]}" +map "$map" "$@"

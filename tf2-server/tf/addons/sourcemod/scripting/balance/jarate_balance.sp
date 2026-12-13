@@ -4,6 +4,7 @@
 #include <sourcemod>
 #include <sdktools>
 #include "balance_common.spinc"
+#include "balance_jar_resupply.spinc"
 
 #define JARATE_SPEED_SCALE 0.95
 #define SPEED_ATTRIBUTE "move speed penalty"
@@ -12,7 +13,7 @@ public Plugin myinfo =
 {
     name = "Jarate Balance",
     author = "TF2 balance mod",
-    description = "Reduce movement speed while Jarate is equipped",
+    description = "Reduce movement speed and prevent Jarate refills at resupply cabinets",
     version = "1.0"
 };
 
@@ -20,6 +21,7 @@ ArrayList g_Jars;
 
 public void OnPluginStart()
 {
+    BalanceJarResupplyStart();
     g_Jars = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
@@ -60,6 +62,11 @@ bool IsJarate(int weapon)
         return false;
     int item = GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex");
     return item == 58 || item == 1083 || item == 1105;
+}
+
+bool BalanceIsResupplyProtectedJar(int weapon)
+{
+    return IsJarate(weapon);
 }
 
 // Attribute changes do not immediately update the player's cached speed.
@@ -104,6 +111,6 @@ public void BalanceOnLoadoutItem(int client, int weapon)
     {
         char speed[24];
         BalanceFormatPercentChange(speed, sizeof(speed), JARATE_SPEED_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Jarate: %s movement speed while equipped.", speed);
+        PrintToChat(client, "\x04[Balance]\x01 Jarate: %s movement speed while equipped; does not refill at resupply cabinets.", speed);
     }
 }

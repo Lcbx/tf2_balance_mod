@@ -6,9 +6,11 @@ A SourceMod plugin suite for a Team Fortress 2 dedicated server that modifies cl
 
 ## Balance Guide Website
 
+See the [balance guide](https://lcbx.github.io/tf2_balance_mod/) for the class and weapon changes.
+
 The static, class-by-class guide is in [`docs/`](docs/index.html). Open `docs/index.html` locally to preview it. To publish it on GitHub Pages, push the files to GitHub, then open the repository's **Settings → Pages**, choose **Deploy from a branch**, and select the `master` branch and `/docs` folder. Save to start deployment.
 
-The guide's entries are maintained in `docs/stats.py`; original weapon tooltips are saved in `docs/wiki-stats.json` from the TF2 Wiki. After changing them, run `python docs/build.py` and commit the regenerated `docs/index.html` along with the source. The optional `python docs/fetch-wiki-stats.py` refreshes the Wiki snapshot and requires network access; review it and the removed-stat mappings before rebuilding. Some entries use manually curated vanilla overrides instead of the snapshot; the refresh reports when their Wiki tooltips change so the overrides can be reviewed. The refresh refuses to overwrite the snapshot if a previously populated tooltip or a new entry parses empty; for an intentionally empty new entry, add its slug with an empty list to the snapshot before retrying. Check the balance plugin constants when updating the guide; generation does not extract values from the scripts automatically.
+The guide's classes, cards, and displayed attributes are maintained in `docs/stats.py`, in page order. Each attribute specifies its type, text, and removed/change styling. After editing it, run `python docs/build.py` and commit the regenerated `docs/index.html` along with the source. The optional `python docs/fetch-wiki-stats.py` prints Wiki tooltips for manual review and requires network access; it does not change the guide. Check the balance plugin constants when updating the guide; generation does not extract values from the scripts automatically.
 
 ---
 
@@ -40,9 +42,13 @@ bash build-and-start.sh cp_process_final  # Or specify any installed map
 
 * Compiles all plugins automatically before launch
 * Prompts for an alphanumeric password (used for both server joining and RCON; avoid reusing personal passwords, as it appears in the process command line)
-* Starts the 64-bit server in insecure LAN mode
+* Starts the 64-bit server in insecure LAN mode on UDP port 27015, with Steam Networking disabled and the name `TF2 Balance LAN`
 
-**Connecting via TF2 Console:**
+**Connecting on the local network:**
+
+In TF2, open the community server browser, select the **LAN** tab, clear any filters, and refresh. Look for `TF2 Balance LAN` and enter the password when prompted. The computers must be on the same local network; guest Wi-Fi or network isolation can prevent discovery. If the server does not appear, allow inbound UDP traffic to `srcds_win64.exe` on port 27015 through the host's firewall.
+
+You can also connect through the TF2 console:
 
 ```text
 connect <SERVER_IP>:27015
@@ -129,87 +135,94 @@ Stop the server completely, then run from Git Bash at the project root:
 
 ---
 
-## Balance Changes
-
-Note: Values reflect current source code and may drift from in-game text. Changes to the Wrangler and Spy watches are still pending in-game verification.
+## Balance Plugin Mapping
 
 ### General & All-Class
 
-* **Stock Melees & Reskins** (`stock_melee_balance.sp`): Grants **+50% primary reserve ammo capacity** while equipped (excludes Spy). Refill at a cabinet or ammo pack to utilize the extra capacity
-* **Melee Draw & Holster** (`melee_deploy_balance.sp`): Removes melee deploy-time penalties and compensates for sword draw/holster delays while preserving extended sword reach
-* **Weapon Drops** (`weapon_drops_balance.sp`): Disables dropped weapons on death to support inventory tracking
+* **Stock Melees & Reskins** (`stock_melee_balance.sp`)
+* **Melee Draw & Holster** (`melee_deploy_balance.sp`)
+* **Weapon Drops** (`weapon_drops_balance.sp`)
 
 ### Scout
 
-* **Baby Face's Blaster** (`baby_face_balance.sp`): Removes the base movement speed penalty while keeping the original max boost speed, but **disables double jumping**
-* **Shortstop** (`shortstop_balance.sp`): **+30% faster reload** and removes the extra knockback vulnerability while active
-* **Pretty Boy's Pocket Pistol** (`pocket_pistol_balance.sp`): Removes the firing speed bonus
+* **Baby Face's Blaster** (`baby_face_balance.sp`)
+* **Back Scatter** (`back_scatter_balance.sp`)
+* **Shortstop** (`shortstop_balance.sp`)
+* **Pretty Boy's Pocket Pistol** (`pocket_pistol_balance.sp`)
+* **Mad Milk & Reskins** (`jar_resupply_balance.sp`)
 
 ### Soldier
 
-* **Righteous Bison** (`bison_balance.sp`): **+70% projectile speed**
-* **B.A.S.E. Jumper** (`base_jumper_balance.sp`): Grants **+10% movement speed**
+* **Air Strike** (`air_strike_balance.sp`)
+* **Righteous Bison** (`bison_balance.sp`)
+* **B.A.S.E. Jumper** (`base_jumper_balance.sp`)
 
 ### Pyro
 
-* **Base Health** (`class_health_balance.sp`): Increased by +25 (from 175 to **200 HP**)
-* **Phlogistinator** (`phlogistinator_balance.sp`): Restores airblast, costing **30% of current Mmmph** with **+200% airblast ammo cost**. Use the weapon taunt to activate Mmmph
-* **Stock Melees** (`stock_melee_balance.sp`): Grants **+15% jump height** while equipped (in addition to the +50% primary ammo cap)
-* **Scorch Shot** (`scorch_shot_balance.sp`): **−30% explosion radius** and removes direct-hit knockback
-* **Homewrecker & Maul** (`homewrecker_balance.sp`): **−30% primary reserve ammo**, cannot remove Sappers; take **50% less damage** and **40% less knockback** from Sentries while active
-* **Sharpened Volcano Fragment** (`volcano_fragment_balance.sp`): Direct melee damage scales linearly up to **+50%** based on missing health. While held, movement speed increases by **+10% / +25% / +30% / +40%** when below **80% / 60% / 40% / 20%** health
+* **Base Health** (`class_health_balance.sp`)
+* **Degreaser** (`degreaser_balance.sp`)
+* **Backburner** (`backburner_balance.sp`)
+* **Phlogistinator** (`phlogistinator_balance.sp`)
+* **Stock Melees** (`stock_melee_balance.sp`)
+* **Gas Passer** (`gas_passer_balance.sp`)
+* **Scorch Shot** (`scorch_shot_balance.sp`)
+* **Homewrecker & Maul** (`homewrecker_balance.sp`)
+* **Sharpened Volcano Fragment** (`volcano_fragment_balance.sp`)
 
 ### Demoman
 
-* **Bootlegger & Ali Baba's Wee Booties** (`demoman_boots_balance.sp`): Removes the shield-dependent speed bonus; adds **+10% melee damage**
-* **Loch-n-Load** (`lochnload_balance.sp`): Removes the building damage bonus and clip size penalty; adds **−35% blast radius** and **−20% reload speed**
-* **B.A.S.E. Jumper** (`base_jumper_balance.sp`): Grants **+10% movement speed**
-* **Eyelander & Reskins** (`eyelander_balance.sp`): **−5% movement speed** while active
-* **Ullapool Caber** (`caber_balance.sp`): Explosive direct hits deal base damage equal to Demoman's current health (minimum **100**), with standard splash/self-damage and no bonus explosion damage to the direct target. Non-Caber kills recharge the explosion
+* **Bootlegger & Ali Baba's Wee Booties** (`demoman_boots_balance.sp`)
+* **Loch-n-Load** (`lochnload_balance.sp`)
+* **B.A.S.E. Jumper** (`base_jumper_balance.sp`)
+* **Eyelander & Reskins** (`eyelander_balance.sp`)
+* **Ullapool Caber** (`caber_balance.sp`)
 
 ### Heavy
 
-* **Base Speed** (`heavy_speed_balance.sp`): Increased from 230 to **240 HU/s**
-* **Dalokohs Bar & Fishcake** (`dalokohs_balance.sp`): **50% faster** eating animation
-* **Buffalo Steak Sandvich** (`buffalo_steak_balance.sp`): Removes the damage vulnerability penalty
-* **Gloves of Running Urgently & Eviction Notice** (`running_gloves_balance.sp`): Replaces maximum health drain with **Marked-for-Death** while active and briefly after holstering
+* **Base Speed** (`heavy_speed_balance.sp`)
+* **Natascha** (`natascha_balance.sp`)
+* **Tomislav** (`tomislav_balance.sp`)
+* **Dalokohs Bar & Fishcake** (`dalokohs_balance.sp`)
+* **Buffalo Steak Sandvich** (`buffalo_steak_balance.sp`)
+* **Fists of Steel** (`fists_of_steel_balance.sp`)
+* **Gloves of Running Urgently & Eviction Notice** (`running_gloves_balance.sp`)
 
 ### Engineer
 
-* **Pomson 6000** (`pomson_balance.sp`): Removes ÜberCharge/cloak drain and reloading; **−10% firing speed** and no random crits
-* **Wrangler & Reskins** (`wrangler_balance.sp`): Drains **8 HP/sec** while active (stops at 1 HP)
-* **Short Circuit** (`short_circuit_balance.sp`): Costs **120 metal per energy ball**
-* **Southern Hospitality** (`southern_hospitality_balance.sp`): Replaces fire vulnerability with **−10 max health**; melee hits knock enemies away and slightly upward, briefly slowing victims who are not already airborne from knockback (bleed remains)
+* **Pomson 6000** (`pomson_balance.sp`)
+* **Wrangler & Reskins** (`wrangler_balance.sp`)
+* **Short Circuit** (`short_circuit_balance.sp`)
+* **Southern Hospitality** (`southern_hospitality_balance.sp`)
 
 ### Medic
 
-* **Crusader's Crossbow** (`crossbow_balance.sp`): **+35% slower deploy time**
-* **Syringe Guns** (`syringe_gun_balance.sp`): Automatically reloads from reserve after being holstered for **1.3 seconds**
-* **Vita-Saw** (`vita_saw_balance.sp`): Spawn with **40% ÜberCharge** instead of preserving charge with organs. Replacing the Vita-Saw with another melee weapon empties the Medigun's charge.
-* **Vaccinator** (`vaccinator_balance.sp`): Removes the ÜberCharge build rate bonus (overheal penalty remains)
+* **Crusader's Crossbow** (`crossbow_balance.sp`)
+* **Syringe Guns** (`syringe_gun_balance.sp`)
+* **Vita-Saw** (`vita_saw_balance.sp`)
+* **Vaccinator** (`vaccinator_balance.sp`)
 
 ### Sniper
 
-* **Sniper Rifles** (`sniper_rifle_balance.sp`): **−25% damage**, **14 max reserve ammo** (down from 25, before the stock-melee bonus), **+25% faster firing**, **+25% faster base charge**, and visible bullet tracers (Classic keeps its trail; Bazaar Bargain head scaling and charge caps still apply)
-* **Huntsman** (`huntsman_balance.sp`): **+15% projectile speed**, **9 max arrows** before the stock-melee bonus, and full crits downgrade to mini-crits (except during Kritzkrieg)
-* **Cleaner's Carbine** (`cleaners_carbine_balance.sp`): Removes the CRIKEY boost meter; grants **full crits** instead of mini-crits
-* **Jarate & Reskins** (`jarate_balance.sp`): **−5% movement speed** while equipped
-* **Razorback** (`razorback_balance.sp`): **−40 max health** (85 HP base)
-* **Darwin's Danger Shield** (`darwin_shield_balance.sp`): Replaces fire resistance and afterburn immunity with **no flinching** while aiming at full charge
-* **Cozy Camper** (`cozy_camper_balance.sp`): Removes the no-flinch effect at full charge
-* **Tribalman's Shiv** (`tribalmans_shiv_balance.sp`): Melee hits knock enemies away and slightly upward, briefly slowing victims who are not already airborne from knockback (bleed and damage penalty remain)
+* **Sniper Rifles** (`sniper_rifle_balance.sp`)
+* **Huntsman** (`huntsman_balance.sp`)
+* **Cleaner's Carbine** (`cleaners_carbine_balance.sp`)
+* **Jarate & Reskins** (`jarate_balance.sp`)
+* **Razorback** (`razorback_balance.sp`)
+* **Darwin's Danger Shield** (`darwin_shield_balance.sp`)
+* **Cozy Camper** (`cozy_camper_balance.sp`)
+* **Tribalman's Shiv** (`tribalmans_shiv_balance.sp`)
 
 ### Spy
 
-* **Ambassador** (`ambassador_balance.sp`): Removes critical damage falloff
-* **Diamondback** (`diamondback_balance.sp`): Removes stored crits and caps reserve ammo at **6**; heals **10 HP** on hit and **50 HP** on kill (capped at max health)
-* **Enforcer** (`enforcer_balance.sp`): Replaces damage-resistance piercing with **Marked-for-Death** on hit; reduces clip to **2** and reserve ammo to **3**
-* **Knives** (`spy_knife_balance.sp`): **−5% movement speed** while active, unless disguised or cloaked
-* **Your Eternal Reward & Wanga Prick** (`eternal_reward_balance.sp`): Removes the extra cloak drain penalty (manual disguises still require and consume a full cloak meter)
-* **Sappers** (`spy_sapper_balance.sp`): Disguising as a slower class no longer slows you down while holding a Sapper and uncloaked
-* **Red-Tape Recorder** (`red_tape_balance.sp`): Disables buildings for **20 seconds** instead of damaging or downgrading them; requires an extra Wrench swing to remove
-* **Invis Watch** (`invis_watch_balance.sp`): Grants **+20% movement speed** while cloaked
-* **Dead Ringer** (`dead_ringer_balance.sp`): Adds a **0.8-second delay** before feign readiness activates
+* **Ambassador** (`ambassador_balance.sp`)
+* **Diamondback** (`diamondback_balance.sp`)
+* **Enforcer** (`enforcer_balance.sp`)
+* **Knives** (`spy_knife_balance.sp`)
+* **Your Eternal Reward & Wanga Prick** (`eternal_reward_balance.sp`)
+* **Sappers** (`spy_sapper_balance.sp`)
+* **Red-Tape Recorder** (`red_tape_balance.sp`)
+* **Invis Watch** (`invis_watch_balance.sp`)
+* **Dead Ringer** (`dead_ringer_balance.sp`)
 
 ---
 
@@ -221,6 +234,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 | --- | --- |
 | `scripting/balance/*.sp` | Individual weapon/class balance plugins (`<subject>_balance.sp`) |
 | `scripting/balance/balance_help.sp` | Powers the `!balance` / `sm_balance` loadout summary command |
+| `scripting/balance/balance_jar_resupply.spinc` | Shared cabinet resupply protection for Jarate and Mad Milk |
 | `scripting/balance/balance_common.spinc` | Shared utilities for class/weapon checks, ammo clamping, event filtering, healing, and chat formatting |
 | `scripting/balance/balance_attributes.spinc` | Manages item attribute overrides, entity tracking, restoration on unload, and VScript execution |
 | `scripting/balance/balance-ammo.games.txt` | Gamedata signature for `CTFPlayer::GetMaxAmmo` (copied to `gamedata/balance-ammo.txt` during build) |

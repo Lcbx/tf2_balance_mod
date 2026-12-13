@@ -10,12 +10,13 @@
 #define SCORCH_SHOT_INDEX 740
 #define BLAST_RADIUS_SCALE 0.70
 #define BLAST_RADIUS_ATTRIBUTE "Blast radius decreased"
+#define SELF_FORCE_ATTRIBUTE "self dmg push force decreased"
 
 public Plugin myinfo =
 {
     name = "Scorch Shot Balance",
     author = "TF2 balance mod",
-    description = "Reduce Scorch Shot explosion radius and remove direct-hit knockback",
+    description = "Reduce explosion radius and remove direct-hit knockback and the self-force penalty",
     version = "1.0"
 };
 
@@ -105,13 +106,20 @@ public void OnMapStart()
     g_ScorchShots.Clear();
 }
 
+bool RestoreScorchShot(int weapon)
+{
+    bool radius = BalanceRestoreAttribute(weapon, BLAST_RADIUS_ATTRIBUTE, "radius");
+    bool selfForce = BalanceRestoreAttribute(weapon, SELF_FORCE_ATTRIBUTE, "self_force");
+    return radius && selfForce;
+}
+
 public void OnPluginEnd()
 {
     for (int i = 0; i < g_ScorchShots.Length; i++)
     {
         int weapon = EntRefToEntIndex(g_ScorchShots.Get(i));
         if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
-            BalanceRestoreAttribute(weapon, BLAST_RADIUS_ATTRIBUTE, "radius");
+            RestoreScorchShot(weapon);
     }
     BalanceAttributesShutdown();
 }
@@ -140,14 +148,13 @@ public void ApplyToClient(any userid)
 
     int reference = EntIndexToEntRef(weapon);
     int index = g_ScorchShots.FindValue(reference);
-    if (index != -1)
-    {
-        if (!BalanceRestoreAttribute(weapon, BLAST_RADIUS_ATTRIBUTE, "radius"))
-            return;
-        g_ScorchShots.Erase(index);
-    }
-    if (BalanceApplyAttributeMultiplier(weapon, BLAST_RADIUS_ATTRIBUTE, "radius", BLAST_RADIUS_SCALE))
+    if (index == -1)
         g_ScorchShots.Push(reference);
+    else if (!RestoreScorchShot(weapon))
+        return;
+
+    BalanceApplyAttributeMultiplier(weapon, BLAST_RADIUS_ATTRIBUTE, "radius", BLAST_RADIUS_SCALE);
+    BalanceSetAttribute(weapon, SELF_FORCE_ATTRIBUTE, "self_force", 1.0);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
@@ -156,6 +163,6 @@ public void BalanceOnLoadoutItem(int client, int weapon)
     {
         char radius[24];
         BalanceFormatPercentChange(radius, sizeof(radius), BLAST_RADIUS_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Scorch Shot: %s explosion radius; no direct-hit knockback.", radius);
+        PrintToChat(client, "\x04[Balance]\x01 Scorch Shot: %s explosion radius; no direct-hit knockback or self-force penalty.", radius);
     }
 }

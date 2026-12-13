@@ -10,7 +10,11 @@
 #define PHLOG_INDEX 594
 #define AIRBLAST_ATTRIBUTE "airblast disabled"
 #define AIRBLAST_COST_ATTRIBUTE "airblast cost increased"
-#define AIRBLAST_COST_SCALE 3.0
+#define AIRBLAST_COST_SCALE 2.0
+#define DAMAGE_ATTRIBUTE "damage penalty"
+#define DAMAGE_SCALE 0.85
+#define AFTERBURN_ATTRIBUTE "weapon burn dmg reduced"
+#define AFTERBURN_DAMAGE_SCALE 0.34
 #define BUFF_ATTRIBUTE "mod soldier buff type"
 #define METER_REMAINING 0.7
 #define RETRY_DELAY 5.0
@@ -23,7 +27,7 @@ public Plugin myinfo =
 {
     name = "Phlogistinator Balance",
     author = "TF2 balance mod",
-    description = "Restore airblast at a cost of current Mmmph",
+    description = "Restore airblast at a cost of current Mmmph and reduce damage and afterburn",
     version = "1.1"
 };
 
@@ -100,6 +104,8 @@ public void OnPluginEnd()
             BalanceRestoreDisabledAttribute(weapon, BUFF_ATTRIBUTE, "buff");
             BalanceRestoreDisabledAttribute(weapon, AIRBLAST_ATTRIBUTE, "airblast");
             BalanceRestoreAttribute(weapon, AIRBLAST_COST_ATTRIBUTE, "cost");
+            BalanceRestoreAttribute(weapon, DAMAGE_ATTRIBUTE, "damage");
+            BalanceRestoreAttribute(weapon, AFTERBURN_ATTRIBUTE, "afterburn");
         }
     }
     delete g_Phlogs;
@@ -136,9 +142,17 @@ public void ApplyToClient(any userid)
     int reference = EntIndexToEntRef(weapon);
     if (g_Phlogs.FindValue(reference) == -1)
         g_Phlogs.Push(reference);
-    else if (!BalanceRestoreAttribute(weapon, AIRBLAST_COST_ATTRIBUTE, "cost"))
-        return;
+    else
+    {
+        bool cost = BalanceRestoreAttribute(weapon, AIRBLAST_COST_ATTRIBUTE, "cost");
+        bool damage = BalanceRestoreAttribute(weapon, DAMAGE_ATTRIBUTE, "damage");
+        bool afterburn = BalanceRestoreAttribute(weapon, AFTERBURN_ATTRIBUTE, "afterburn");
+        if (!cost || !damage || !afterburn)
+            return;
+    }
 
+    BalanceApplyAttributeMultiplier(weapon, DAMAGE_ATTRIBUTE, "damage", DAMAGE_SCALE);
+    BalanceSetAttribute(weapon, AFTERBURN_ATTRIBUTE, "afterburn", AFTERBURN_DAMAGE_SCALE);
     if (!BalanceApplyAttributeMultiplier(weapon, AIRBLAST_COST_ATTRIBUTE, "cost", AIRBLAST_COST_SCALE))
         return;
     if (BalanceDisableAttribute(weapon, AIRBLAST_ATTRIBUTE, "airblast"))
@@ -342,6 +356,6 @@ public void BalanceOnLoadoutItem(int client, int weapon)
     {
         char ammoCost[24];
         BalanceFormatPercentChange(ammoCost, sizeof(ammoCost), AIRBLAST_COST_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Phlogistinator: airblast costs 30%% of current Mmmph and has %s ammo cost. Use the weapon taunt to activate Mmmph.", ammoCost);
+        PrintToChat(client, "\x04[Balance]\x01 Phlogistinator: -15%% damage and -66%% afterburn damage; airblast costs 30%% of current Mmmph and has %s ammo cost. Use the weapon taunt to activate Mmmph.", ammoCost);
     }
 }

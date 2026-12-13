@@ -6,12 +6,15 @@
 
 #define POCKET_PISTOL_INDEX 773
 #define FIRE_RATE_ATTRIBUTE "fire rate bonus"
+#define CLIP_ATTRIBUTE "clip size penalty"
+// GetMaxClip1 truncates 12 * 0.60 to seven rounds.
+#define CLIP_SCALE 0.60
 
 public Plugin myinfo =
 {
     name = "Pretty Boy's Pocket Pistol Balance",
     author = "TF2 balance mod",
-    description = "Remove the Pocket Pistol's fire rate bonus",
+    description = "Remove the Pocket Pistol's fire rate bonus and reduce its clip",
     version = "1.0"
 };
 
@@ -38,7 +41,10 @@ public void OnPluginEnd()
     {
         int weapon = EntRefToEntIndex(g_Pistols.Get(i));
         if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
+        {
             BalanceRestoreAttribute(weapon, FIRE_RATE_ATTRIBUTE, "fire_rate");
+            BalanceRestoreAttribute(weapon, CLIP_ATTRIBUTE, "clip");
+        }
     }
     BalanceAttributesShutdown();
 }
@@ -70,16 +76,29 @@ public void ApplyToClient(any userid)
     int index = g_Pistols.FindValue(reference);
     if (index != -1)
     {
-        if (!BalanceRestoreAttribute(weapon, FIRE_RATE_ATTRIBUTE, "fire_rate"))
+        bool fire = BalanceRestoreAttribute(weapon, FIRE_RATE_ATTRIBUTE, "fire_rate");
+        bool clip = BalanceRestoreAttribute(weapon, CLIP_ATTRIBUTE, "clip");
+        if (!fire || !clip)
             return;
-        g_Pistols.Erase(index);
     }
-    if (BalanceSetAttribute(weapon, FIRE_RATE_ATTRIBUTE, "fire_rate", 1.0))
+    else
         g_Pistols.Push(reference);
+
+    BalanceSetAttribute(weapon, FIRE_RATE_ATTRIBUTE, "fire_rate", 1.0);
+    if (BalanceSetAttribute(weapon, CLIP_ATTRIBUTE, "clip", CLIP_SCALE))
+    {
+        // Applying the smaller clip to a loaded weapon must not leave extra rounds.
+        char code[384];
+        Format(code, sizeof(code),
+            "local w=EntIndexToHScript(%d);if(w!=null){local max=w.GetMaxClip1();if(max>=0){if(w.Clip1()>max)w.SetClip1(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}",
+            weapon);
+        if (!BalanceAttributesRun(code))
+            LogError("Could not clamp Pocket Pistol clip on entity %d", weapon);
+    }
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Scout) && IsPocketPistol(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Pretty Boy's Pocket Pistol: no fire rate bonus.");
+        PrintToChat(client, "\x04[Balance]\x01 Pretty Boy's Pocket Pistol: no fire rate bonus; 7-round clip.");
 }
