@@ -8,7 +8,7 @@ A SourceMod plugin suite for a Team Fortress 2 dedicated server that modifies cl
 
 The static, class-by-class guide is in [`docs/`](docs/index.html). Open `docs/index.html` locally to preview it. To publish it on GitHub Pages, push the files to GitHub, then open the repository's **Settings → Pages**, choose **Deploy from a branch**, and select the `master` branch and `/docs` folder. Save to start deployment.
 
-The guide's entries are maintained in `docs/stats.py`; original weapon tooltips are saved in `docs/wiki-stats.json` from the TF2 Wiki. After changing them, run `python docs/build.py` and commit the regenerated `docs/index.html` along with the source. The optional `python docs/fetch-wiki-stats.py` refreshes the Wiki snapshot and requires network access; review it and the removed-stat mappings before rebuilding. The refresh refuses to overwrite the snapshot if a previously populated tooltip or a new entry parses empty; for an intentionally empty new entry, add its slug with an empty list to the snapshot before retrying. Check the balance plugin constants when updating the guide; generation does not extract values from the scripts automatically.
+The guide's entries are maintained in `docs/stats.py`; original weapon tooltips are saved in `docs/wiki-stats.json` from the TF2 Wiki. After changing them, run `python docs/build.py` and commit the regenerated `docs/index.html` along with the source. The optional `python docs/fetch-wiki-stats.py` refreshes the Wiki snapshot and requires network access; review it and the removed-stat mappings before rebuilding. Some entries use manually curated vanilla overrides instead of the snapshot; the refresh reports when their Wiki tooltips change so the overrides can be reviewed. The refresh refuses to overwrite the snapshot if a previously populated tooltip or a new entry parses empty; for an intentionally empty new entry, add its slug with an empty list to the snapshot before retrying. Check the balance plugin constants when updating the guide; generation does not extract values from the scripts automatically.
 
 ---
 
@@ -156,15 +156,15 @@ Note: Values reflect current source code and may drift from in-game text. Change
 * **Phlogistinator** (`phlogistinator_balance.sp`): Restores airblast, costing **30% of current Mmmph** with **+200% airblast ammo cost**. Use the weapon taunt to activate Mmmph
 * **Stock Melees** (`stock_melee_balance.sp`): Grants **+15% jump height** while equipped (in addition to the +50% primary ammo cap)
 * **Scorch Shot** (`scorch_shot_balance.sp`): **−30% explosion radius** and removes direct-hit knockback
-* **Homewrecker & Maul** (`homewrecker_balance.sp`): **−30% primary reserve ammo**, cannot remove Sappers, and deals **−50% damage** and **−40% knockback** against Sentries while active
+* **Homewrecker & Maul** (`homewrecker_balance.sp`): **−30% primary reserve ammo**, cannot remove Sappers; take **50% less damage** and **40% less knockback** from Sentries while active
 * **Sharpened Volcano Fragment** (`volcano_fragment_balance.sp`): Direct melee damage scales linearly up to **+50%** based on missing health. While held, movement speed increases by **+10% / +25% / +30% / +40%** when below **80% / 60% / 40% / 20%** health
 
 ### Demoman
 
-* **Bootlegger & Ali Baba's Wee Booties** (`demoman_boots_balance.sp`): Removes the shield-dependent speed bonus; adds **+10% melee damage** (health bonus unchanged)
+* **Bootlegger & Ali Baba's Wee Booties** (`demoman_boots_balance.sp`): Removes the shield-dependent speed bonus; adds **+10% melee damage**
 * **Loch-n-Load** (`lochnload_balance.sp`): Removes the building damage bonus and clip size penalty; adds **−35% blast radius** and **−20% reload speed**
 * **B.A.S.E. Jumper** (`base_jumper_balance.sp`): Grants **+10% movement speed**
-* **Eyelander & Reskins** (`eyelander_balance.sp`): **−5% movement speed** while active (head bonuses unchanged)
+* **Eyelander & Reskins** (`eyelander_balance.sp`): **−5% movement speed** while active
 * **Ullapool Caber** (`caber_balance.sp`): Explosive direct hits deal base damage equal to Demoman's current health (minimum **100**), with standard splash/self-damage and no bonus explosion damage to the direct target. Non-Caber kills recharge the explosion
 
 ### Heavy
@@ -176,9 +176,9 @@ Note: Values reflect current source code and may drift from in-game text. Change
 
 ### Engineer
 
-* **Pomson 6000** (`pomson_balance.sp`): Removes ÜberCharge/cloak drain, reloading, and random crits; **−10% firing speed**
+* **Pomson 6000** (`pomson_balance.sp`): Removes ÜberCharge/cloak drain and reloading; **−10% firing speed** and no random crits
 * **Wrangler & Reskins** (`wrangler_balance.sp`): Drains **8 HP/sec** while active (stops at 1 HP)
-* **Short Circuit** (`short_circuit_balance.sp`): Energy balls cost **120 metal**
+* **Short Circuit** (`short_circuit_balance.sp`): Costs **120 metal per energy ball**
 * **Southern Hospitality** (`southern_hospitality_balance.sp`): Replaces fire vulnerability with **−10 max health**; melee hits knock enemies away and slightly upward, briefly slowing victims who are not already airborne from knockback (bleed remains)
 
 ### Medic
@@ -206,7 +206,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 * **Enforcer** (`enforcer_balance.sp`): Replaces damage-resistance piercing with **Marked-for-Death** on hit; reduces clip to **2** and reserve ammo to **3**
 * **Knives** (`spy_knife_balance.sp`): **−5% movement speed** while active, unless disguised or cloaked
 * **Your Eternal Reward & Wanga Prick** (`eternal_reward_balance.sp`): Removes the extra cloak drain penalty (manual disguises still require and consume a full cloak meter)
-* **Sappers** (`spy_sapper_balance.sp`): Disguising as a slower class no longer slows you down while holding a Sapper
+* **Sappers** (`spy_sapper_balance.sp`): Disguising as a slower class no longer slows you down while holding a Sapper and uncloaked
 * **Red-Tape Recorder** (`red_tape_balance.sp`): Disables buildings for **20 seconds** instead of damaging or downgrading them; requires an extra Wrench swing to remove
 * **Invis Watch** (`invis_watch_balance.sp`): Grants **+20% movement speed** while cloaked
 * **Dead Ringer** (`dead_ringer_balance.sp`): Adds a **0.8-second delay** before feign readiness activates

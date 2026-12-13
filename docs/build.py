@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from stats import ADDED, CLASSES, IGNORE_NEUTRAL, REMOVED, VANILLA_OVERRIDES
+from stats import ADDED, CLASSES, IGNORE_NEUTRAL, REMOVED, REPLACEMENTS, SEARCH_ALIASES, VANILLA_OVERRIDES
 
 CLASS_IMAGES = {
     'scout': 'Scout.png', 'soldier': 'Soldier.png', 'pyro': 'Pyro.png',
@@ -44,12 +44,21 @@ def item_stats(name, wiki, vanilla):
         if not any(fragment in text for _, text in original):
             raise ValueError(f'{wiki}: removed stat not found: {fragment}')
     lines = []
+    added = list(ADDED[name])
     for kind, text in original:
         if kind == 'neutral' and any(fragment in text for fragment in IGNORE_NEUTRAL.get(wiki, [])):
             continue
         is_removed = any(fragment in text for fragment in removed)
         lines.append((kind, text, is_removed, is_removed))
-    lines.extend((kind, text, False, not text.startswith('Applies to ')) for kind, text in ADDED[name])
+        fragment = REPLACEMENTS.get(wiki, {}).get(text)
+        if fragment is not None:
+            matches = [pair for pair in added if pair[0] == kind and fragment in pair[1]]
+            if not is_removed or len(matches) != 1:
+                raise ValueError(f'{wiki}: invalid replacement for {text}')
+            pair = matches[0]
+            lines.append((kind, pair[1], False, True))
+            added.remove(pair)
+    lines.extend((kind, text, False, not text.startswith('Applies to ')) for kind, text in added)
     # Keep the original order within each group, including struck-through stats.
     order = {'positive': 0, 'negative': 1, 'neutral': 2}
     return sorted(lines, key=lambda line: order[line[0]])
@@ -68,14 +77,14 @@ def render_stat(kind, text, removed, changed):
 
 def build():
     vanilla = json.loads(Path(__file__).with_name('wiki-stats.json').read_text(encoding='utf-8'))
-    nav = ''.join(f'<a href="#{key}" class="class-link">{icon(key)}<span>{label}</span></a>' for key, label, _, _, _ in CLASSES)
+    nav = ''.join(f'<a href="#{key}" class="class-link">{icon(key)}<span>{label}</span></a>' for key, label, _, _ in CLASSES)
     sections = []
-    for key, label, number, tagline, entries in CLASSES:
+    for key, label, number, entries in CLASSES:
         cards = []
-        for name, slot, description, wiki in entries:
+        for name, slot, wiki in entries:
             stats = item_stats(name, wiki, vanilla)
             stat_html = ''.join(render_stat(*line) for line in stats)
-            search_text = ' '.join([name, slot, description] + [text for _, text, _, _ in stats]).lower()
+            search_text = ' '.join([name, slot, SEARCH_ALIASES.get(name, '')] + [text for _, text, _, _ in stats]).lower()
             url = 'https://wiki.teamfortress.com/wiki/' + quote(wiki, safe="%._-")
             artwork = CLASS_IMAGES[key] if slot == 'Class' else item_image(wiki)
             cards.append(f'''<article class="item" data-search="{escape(search_text, quote=True)}">
@@ -86,8 +95,7 @@ def build():
         sections.append(f'''<section class="class-section" id="{key}" aria-labelledby="{key}-title">
           <div class="section-heading"><div class="heading-icon">{icon(key)}</div><div><span class="eyebrow">CLASS {number}</span><h2 id="{key}-title">{escape(label)}</h2></div><span class="section-count">{len(entries):02} CHANGES</span></div>
           <div class="items">{''.join(cards)}</div></section>''')
-    count = sum(len(c[-1]) for c in CLASSES)
-    html = TEMPLATE.replace('<!--NAV-->', nav).replace('<!--SECTIONS-->', ''.join(sections)).replace('<!--COUNT-->', str(count))
+    html = TEMPLATE.replace('<!--NAV-->', nav).replace('<!--SECTIONS-->', ''.join(sections))
     Path(__file__).with_name('index.html').write_text(html, encoding='utf-8', newline='\n')
 
 
@@ -98,8 +106,8 @@ TEMPLATE = '''<!doctype html>
 <body><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="icon-primary" viewBox="0 0 32 32"><path d="M4 13h20l4 4-4 3H14l-2 5H8l1-5H4zM7 10h14"/></symbol><symbol id="icon-secondary" viewBox="0 0 32 32"><path d="M5 11h20v7H15l-2 7H8l1-7H5zM19 11V8h5v3"/></symbol><symbol id="icon-melee" viewBox="0 0 32 32"><path d="m7 25 12-12M17 7l8 8M20 5l7 7-5 5-7-7zM5 23l4 4"/></symbol><symbol id="icon-class" viewBox="0 0 32 32"><path d="M12 5h8v7h7v8h-7v7h-8v-7H5v-8h7z"/></symbol><symbol id="icon-utility" viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><path d="M16 3v5m0 16v5M3 16h5m16 0h5M16 11v5l4 3"/></symbol></svg>
 <header class="topbar"><a class="brand" href="#top"><span class="brand-mark">✚</span><span>TF2 <b>BALANCE</b><small>COMMUNITY SERVER MOD</small></span></a><nav class="toplinks" aria-label="External links"><a href="https://wiki.teamfortress.com/wiki/Weapons">TF2 Wiki ↗</a><a href="https://github.com/Lcbx/tf2_balance_mod">GitHub ↗</a></nav></header>
 <main id="top"><div class="page-layout"><div class="content"><div class="content-intro"><div><h1>Balance changes</h1><p>Type <b>!balance</b> in chat to see your loadout's changes.</p><p class="stat-legend"><span class="stat-positive">Positive</span> · <span class="stat-negative">Negative</span> · <s>Removed</s> · <strong>Mod change</strong></p></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">Search changes</span><input id="search" type="search" placeholder="Search changes" autocomplete="off"><kbd>/</kbd></label></div>
-<nav class="class-nav" id="class-index" aria-label="Jump to a class"><a class="class-link all-link" href="#general"><span class="all-icon">✳</span><span>General</span></a><!--NAV--></nav>
-<section class="general-section" id="general"><div class="section-heading"><div class="heading-icon general-icon">✳</div><div><h2>General</h2></div><span class="section-count">03 CHANGES</span></div><div class="general-grid"><article class="general-card"><span>01 / EQUIPMENT</span><h3>Stock melee & reskins</h3><p><strong class="stat-positive">+50% primary reserve ammo capacity while equipped, except for Spy.</strong> Refill at a cabinet or ammo pack to use the extra capacity.</p></article><article class="general-card"><span>02 / HANDLING</span><h3>Melee draw & holster</h3><p><strong>Removes melee deploy penalties and compensates for sword draw and holster delays while preserving extended reach.</strong></p></article><article class="general-card"><span>03 / SERVER</span><h3>Weapon drops</h3><p><strong>Weapons no longer drop on death.</strong></p></article></div></section>
+<nav class="class-nav" id="class-index" aria-label="Jump to a class"><a class="class-link all-link" href="#general"><span class="all-icon">✳</span><span>All Classes</span></a><!--NAV--></nav>
+<section class="general-section" id="general"><div class="section-heading"><div class="heading-icon general-icon">✳</div><div><h2>All Classes</h2></div><span class="section-count">03 CHANGES</span></div><div class="general-grid"><article class="general-card"><span>01 / EQUIPMENT</span><h3>Stock melee & reskins</h3><p><strong class="stat-positive">+50% primary ammo (except Spy)</strong></p></article><article class="general-card"><span>02 / HANDLING</span><h3>Melee draw & holster</h3><p><strong class="stat-positive">Removed melee deployment speed penalties.</strong></p></article><article class="general-card"><span>03 / SERVER</span><h3>Weapon drops</h3><p><strong>Weapons no longer drop on death.</strong></p></article></div></section>
 <p class="results" id="results" aria-live="polite" hidden></p><div id="classes"><!--SECTIONS--></div><p class="no-results" id="no-results" hidden>No matching changes. Try another search.</p></div></div></main>
 <footer><div><a class="brand footer-brand" href="#top"><span class="brand-mark">✚</span><span>TF2 <b>BALANCE</b><small>COMMUNITY SERVER MOD</small></span></a><p>Images from the <a href="https://wiki.teamfortress.com/wiki/Weapons">Team Fortress Wiki</a>. Team Fortress 2 is a trademark of Valve Corporation. Not affiliated with Valve.</p></div><div class="footer-links"><a href="https://github.com/Lcbx/tf2_balance_mod">VIEW SOURCE ↗</a><a href="https://wiki.teamfortress.com/wiki/Weapons">TF2 WIKI ↗</a><a href="#top">BACK TO TOP ↑</a></div></footer></body></html>'''
 

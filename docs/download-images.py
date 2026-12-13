@@ -30,8 +30,8 @@ def download(filename):
 
 def main():
     filenames = set(CLASS_IMAGES.values())
-    for _, _, _, _, entries in CLASSES:
-        filenames.update(item_image(wiki) for _, slot, _, wiki in entries if slot != 'Class')
+    for _, _, _, entries in CLASSES:
+        filenames.update(item_image(wiki) for _, slot, wiki in entries if slot != 'Class')
     with ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(download, sorted(filenames)))
     missing = [(name, error) for name, error in results if error]
