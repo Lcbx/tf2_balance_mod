@@ -4,6 +4,12 @@ A SourceMod plugin suite for a Team Fortress 2 dedicated server that modifies cl
 * **Scope:** Server-side only. Standard client weapon tooltips will not automatically update to show these custom stats
 * **In-Game Help:** Chat messages display changes whenever you switch classes or loadouts. Type `!balance` in chat (or `sm_balance` in console) to view your current loadout's changes at any time
 
+## Balance Guide Website
+
+The static, class-by-class guide is in [`docs/`](docs/index.html). Open `docs/index.html` locally to preview it. To publish it on GitHub Pages, push the files to GitHub, then open the repository's **Settings → Pages**, choose **Deploy from a branch**, and select the `master` branch and `/docs` folder. Save to start deployment.
+
+The guide's entries are maintained in `docs/build.py` and `docs/stats.py`; original weapon tooltips are saved in `docs/wiki-stats.json` from the TF2 Wiki. After changing them, run `python docs/build.py` and commit the regenerated `docs/index.html` along with the source. The optional `python docs/fetch-wiki-stats.py` refreshes the Wiki snapshot and requires network access; review it and the removed-stat mappings before rebuilding. Check the balance plugin constants when updating the guide; generation does not extract values from the scripts automatically.
+
 ---
 
 ## Quick Start & Daily Operations
@@ -92,7 +98,7 @@ Note: Values reflect current source code and may drift from in-game text. Change
 
 ### Soldier
 
-* **Righteous Bison** (`bison_balance.sp`): **+20% projectile speed**
+* **Righteous Bison** (`bison_balance.sp`): **+70% projectile speed**
 * **B.A.S.E. Jumper** (`base_jumper_balance.sp`): Grants **+10% movement speed**
 
 ### Pyro
