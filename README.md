@@ -148,6 +148,10 @@ Stop the server completely, then run from Git Bash at the project root:
 
 * **Baby Face's Blaster** (`baby_face_balance.sp`)
 * **Back Scatter** (`back_scatter_balance.sp`)
+* **Candy Cane** (`candy_cane_balance.sp`)
+* **Fan O'War** (`fan_of_war_balance.sp`)
+* **Sun-on-a-Stick** (`sun_on_a_stick_balance.sp`)
+* **Sandman** (`sandman_balance.sp`)
 * **Shortstop** (`shortstop_balance.sp`)
 * **Pretty Boy's Pocket Pistol** (`pocket_pistol_balance.sp`)
 * **Mad Milk & Reskins** (`jar_resupply_balance.sp`)

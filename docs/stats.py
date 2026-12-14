@@ -32,6 +32,17 @@ CLASSES = [
             ('negative', '-34% clip size', False, False),
             ('negative', 'No random critical hits', False, False),
         ]),
+        ('Candy Cane', 'Melee', 'Candy_Cane', '', [
+            ('negative', '25% explosive damage vulnerability on wearer', True, True),
+            ('negative', '-7% movement speed while equipped', False, True),
+            ('positive', 'On Kill: A small health pack is dropped', False, False),
+        ]),
+        ("Fan O'War", 'Melee', 'Fan_O%27War', '', [
+            ('negative', '-75% damage penalty', True, True),
+            ('negative', '-25% damage penalty', False, True),
+            ('positive', 'On Hit: Marks one target for death', False, False),
+            ('positive', 'Mini-crits become critical hits', True, True),
+        ]),
         ('Mad Milk & reskins', 'Secondary', 'Mad_Milk', 'mutated milk', [
             ('negative', 'Does not refill at resupply cabinets', False, True),
             ('positive', 'Damage dealt to coated enemies restores health', False, False),
@@ -44,11 +55,24 @@ CLASSES = [
             ('negative', '-42% clip size', False, True),
             ('positive', 'On Hit: Gain up to +3 health', False, False),
         ]),
+        ('Sandman', 'Melee', 'Sandman', '', [
+            ('negative', '-15 max health on wearer', True, True),
+            ('negative', '-50% damage penalty', False, True),
+            ('negative', '30% slower swing speed', False, True),
+            ('positive', 'Ball hits mark the victim for death', False, True),
+            ('positive', 'Alt-Fire: Launches a ball that slows opponents', False, False),
+        ]),
         ('Shortstop', 'Primary', 'Shortstop', '', [
             ('negative', 'Increase in push force taken from damage and airblast', True, True),
             ('positive', '+30% reload speed', False, True),
             ('neutral', 'Holds a 4-shot clip and reloads its entire clip at once.', False, False),
             ('neutral', 'Alt-Fire to shove an opponent.', False, False),
+        ]),
+        ('Sun-on-a-Stick', 'Melee', 'Sun-on-a-Stick', '', [
+            ('positive', 'Every third enemy hit ignites the victim', False, True),
+            ('positive', '100% critical hits vs burning players', False, False),
+            ('positive', '25% fire resistance while active', False, False),
+            ('negative', '-25% damage penalty', False, False),
         ]),
     ]),
     ('soldier', 'Soldier', '02', [
