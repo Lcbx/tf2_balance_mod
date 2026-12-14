@@ -32,7 +32,8 @@ def main():
     filenames = set(CLASS_IMAGES.values())
     for key, _, _, entries in CLASSES:
         for _, slot, wiki, _, _ in entries:
-            filenames.add(card_image(key, slot, wiki))
+            if wiki:
+                filenames.add(card_image(key, slot, wiki))
     with ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(download, sorted(filenames)))
     missing = [(name, error) for name, error in results if error]

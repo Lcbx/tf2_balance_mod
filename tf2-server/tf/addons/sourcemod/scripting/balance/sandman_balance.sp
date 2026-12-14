@@ -6,10 +6,9 @@
 
 #define SANDMAN_INDEX 44
 #define HEALTH_ATTRIBUTE "max health additive penalty"
-#define DAMAGE_ATTRIBUTE "damage penalty"
-#define DAMAGE_SCALE 0.50
-#define FIRE_ATTRIBUTE "fire rate penalty"
-#define FIRE_DELAY_SCALE 1.30
+#define JUMP_ATTRIBUTE "increased jump height"
+// TF2 scales takeoff velocity; height varies with velocity squared.
+#define JUMP_VELOCITY_SCALE 0.9486833
 #define DEFAULT_MARK_DURATION 15.0
 
 public Plugin myinfo =
@@ -50,9 +49,8 @@ public void OnClientPutInServer(int client)
 bool RestoreSandman(int weapon)
 {
     bool healthRestored = BalanceRestoreAttribute(weapon, HEALTH_ATTRIBUTE, "health");
-    bool damageRestored = BalanceRestoreAttribute(weapon, DAMAGE_ATTRIBUTE, "damage");
-    bool fireRestored = BalanceRestoreAttribute(weapon, FIRE_ATTRIBUTE, "fire");
-    return healthRestored && damageRestored && fireRestored;
+    bool jumpRestored = BalanceRestoreAttribute(weapon, JUMP_ATTRIBUTE, "jump");
+    return healthRestored && jumpRestored;
 }
 
 public void OnPluginEnd()
@@ -98,8 +96,7 @@ public void ApplyToClient(any userid)
         return;
 
     BalanceSetAttribute(weapon, HEALTH_ATTRIBUTE, "health", 0.0);
-    BalanceApplyAttributeMultiplier(weapon, DAMAGE_ATTRIBUTE, "damage", DAMAGE_SCALE);
-    BalanceSetAttribute(weapon, FIRE_ATTRIBUTE, "fire", FIRE_DELAY_SCALE);
+    BalanceApplyAttributeMultiplier(weapon, JUMP_ATTRIBUTE, "jump", JUMP_VELOCITY_SCALE);
 }
 
 public void OnTakeDamagePost(int victim, int attacker, int inflictor, float damage,
@@ -127,9 +124,9 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Scout) && IsSandman(weapon))
     {
-        char damage[24], delay[24];
-        BalanceFormatPercentChange(damage, sizeof(damage), DAMAGE_SCALE);
-        BalanceFormatPercentChange(delay, sizeof(delay), FIRE_DELAY_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Sandman: no health penalty; %s damage; %s swing delay; ball hits mark enemies for death until the marks expire.", damage, delay);
+        char jump[24];
+        BalanceFormatPercentChange(jump, sizeof(jump), JUMP_VELOCITY_SCALE * JUMP_VELOCITY_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Sandman: no health penalty; %s jump height while equipped.", jump);
+        PrintToChat(client, "\x04[Balance]\x01 Sandman ball: marks enemies for death.");
     }
 }

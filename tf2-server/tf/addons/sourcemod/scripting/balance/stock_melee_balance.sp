@@ -49,7 +49,7 @@ public void OnClientDisconnect(int client)
 bool RestoreMelee(int melee)
 {
     bool ammo = BalanceRestoreAttribute(melee, "maxammo primary increased", "stock_ammo");
-    bool jump = BalanceRestoreAttribute(melee, "increased jump height", "stock_jump");
+    bool jump = BalanceRestoreAttribute(melee, "increased jump height from weapon", "stock_jump");
     return ammo && jump;
 }
 
@@ -101,7 +101,7 @@ public void ApplyToClient(any userid)
         return;
     g_LastMelee[client] = reference;
     if (TF2_GetPlayerClass(client) == TFClass_Pyro)
-        BalanceApplyAttributeMultiplier(melee, "increased jump height", "stock_jump", PYRO_JUMP_VELOCITY_SCALE);
+        BalanceApplyAttributeMultiplier(melee, "increased jump height from weapon", "stock_jump", PYRO_JUMP_VELOCITY_SCALE);
 }
 
 public void ClampPrimaryAmmo(any userid)
@@ -119,7 +119,7 @@ public void BalanceOnLoadoutItem(int client, int weapon)
     {
         char jump[24];
         BalanceFormatPercentChange(jump, sizeof(jump), PYRO_JUMP_VELOCITY_SCALE * PYRO_JUMP_VELOCITY_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Stock melee: %s primary reserve ammo and %s jump height while equipped.", ammo, jump);
+        PrintToChat(client, "\x04[Balance]\x01 Stock melee: %s primary reserve ammo while equipped; %s jump height while active.", ammo, jump);
     }
     else
         PrintToChat(client, "\x04[Balance]\x01 Stock melee: %s primary reserve ammo while equipped.", ammo);

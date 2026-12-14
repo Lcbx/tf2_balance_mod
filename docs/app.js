@@ -3,13 +3,20 @@ const sections = [...document.querySelectorAll('.class-section')];
 const result = document.querySelector('#results');
 const noResults = document.querySelector('#no-results');
 const general = document.querySelector('#general');
+const classNames = new Set(sections.map(section => section.querySelector('h2').textContent.toLowerCase()));
+const weaponSlots = new Set(['primary', 'secondary', 'melee']);
 
 search.addEventListener('input', () => {
   const query = search.value.trim().toLowerCase();
+  const terms = query ? query.split(/\s+/) : [];
+  const classes = terms.filter(term => classNames.has(term));
+  const slots = terms.filter(term => weaponSlots.has(term));
+  const keywords = terms.filter(term => !classNames.has(term) && !weaponSlots.has(term));
   let matches = 0;
   let generalMatches = 0;
   for (const card of general.querySelectorAll('.general-card')) {
-    const show = !query || 'general all classes'.includes(query) || card.textContent.toLowerCase().includes(query);
+    const show = !classes.length && !slots.length && keywords.every(term =>
+      'general all classes'.includes(term) || card.dataset.search.includes(term));
     card.hidden = !show;
     if (show) generalMatches++;
   }
@@ -17,9 +24,12 @@ search.addEventListener('input', () => {
   matches += generalMatches;
   for (const section of sections) {
     let visible = 0;
-    const classMatches = section.querySelector('h2').textContent.toLowerCase().includes(query);
+    const className = section.querySelector('h2').textContent.toLowerCase();
     for (const item of section.querySelectorAll('.item')) {
-      const show = !query || classMatches || item.dataset.search.includes(query);
+      const slot = item.querySelector('.item-meta').textContent.toLowerCase();
+      const show = classes.every(term => className === term)
+        && slots.every(term => slot === term)
+        && keywords.every(term => className.includes(term) || item.dataset.search.includes(term));
       item.hidden = !show;
       if (show) visible++;
     }

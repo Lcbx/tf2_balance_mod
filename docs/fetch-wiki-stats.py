@@ -63,7 +63,7 @@ def fetch(wiki):
 
 def main():
     slugs = list(dict.fromkeys(wiki for _, _, _, entries in CLASSES
-                               for _, _, wiki, _, _ in entries))
+                               for _, _, wiki, _, _ in entries if wiki))
     with ThreadPoolExecutor(max_workers=4) as pool:
         data = dict(pool.map(fetch, slugs))
     print(json.dumps(data, ensure_ascii=False, indent=2))
