@@ -116,7 +116,8 @@ bash reload-balance.sh
 
 ```
 
-* Compiles plugins in parallel, stages them, and installs them only if all builds succeed
+* Compiles missing or outdated plugins in parallel, stages them, and installs them only if all builds succeed. Source and output modification times determine which plugins need rebuilding; a newer compiler or a changed, added, or removed shared `.inc`/`.spinc` file rebuilds all plugins. The first run using this build state also rebuilds them all.
+* Tracks installed plugin revisions per RCON host and port, including builds from earlier `--build-only` runs. A server's first reload checks all plugins; later reloads apply only changes since its last successful reload. A gamedata change queues all plugins for reload, and failed reloads remain pending. If nothing needs reloading, no RCON connection is made. Builds and reloads sharing the installation run one at a time.
 * Connects via RCON (default `192.168.1.189:27015`; override via CLI flags like `bash reload-balance.sh 192.168.1.29 --port 27015` or `TF2_RCON_HOST`/`TF2_RCON_PORT` environment variables)
 * **Compile Only:** Run `bash reload-balance.sh --build-only` to compile `.smx` files without contacting the server
 * **Logs:** Check reload progress in `tf2-server/tf/addons/sourcemod/logs/reload-balance.log` and runtime errors in the server console or `sourcemod/logs/`

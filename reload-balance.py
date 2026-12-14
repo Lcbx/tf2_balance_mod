@@ -1,7 +1,9 @@
 ﻿"""Compile balance plugins and optionally reload them via Source RCON."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import getpass
+import json
 import os
 from pathlib import Path
 import re
@@ -11,12 +13,66 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parent
 SOURCEMOD = ROOT / "tf2-server" / "tf" / "addons" / "sourcemod"
 DEFAULT_HOST = "192.168.1.189"
 DEFAULT_PORT = 27015
 RELOAD_LOG = SOURCEMOD / "logs" / "reload-balance.log"
+
+
+@contextmanager
+def build_lock():
+    """Serialize builds and reloads across processes sharing this installation."""
+    with (SOURCEMOD / ".balance-build.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            while True:
+                try:
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as error:
+                    if error.errno not in (13, 36):
+                        raise
+                    time.sleep(0.1)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
+def load_state():
+    path = SOURCEMOD / ".balance-build-state.json"
+    if not path.exists():
+        return {"includes": None, "plugins": {}, "servers": {}}
+    state = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(state, dict) or
+            not isinstance(state.get("includes"), list) or
+            not all(isinstance(item, str) for item in state["includes"]) or
+            not isinstance(state.get("plugins"), dict) or
+            not all(isinstance(k, str) and type(v) is int and v > 0 for k, v in state["plugins"].items()) or
+            not isinstance(state.get("servers"), dict) or
+            not all(isinstance(k, str) and isinstance(v, dict) and
+                    all(isinstance(n, str) and type(r) is int and r > 0 for n, r in v.items())
+                    for k, v in state["servers"].items())):
+        raise ValueError(f"Invalid build state: {path}")
+    return state
+
+
+def save_state(state):
+    with tempfile.TemporaryDirectory(prefix="balance-state-", dir=SOURCEMOD) as directory:
+        staged = Path(directory) / "state.json"
+        staged.write_text(json.dumps(state), encoding="utf-8")
+        os.replace(staged, SOURCEMOD / ".balance-build-state.json")
 
 
 def port_number(value):
@@ -52,6 +108,26 @@ def compile_plugins():
             raise ValueError(f"Unsupported plugin filename: {source.name}")
     plugins = SOURCEMOD / "plugins"
     gamedata = SOURCEMOD / "gamedata"
+    names = [source.stem for source in sources]
+    state = load_state()
+    # Treat includes as shared dependencies: changes to any of them may affect
+    # multiple plugins, including through nested or conditional includes.
+    include_dirs = [SOURCEMOD / "scripting" / "include", SOURCEMOD / "scripting" / "balance"]
+    shared_mtime = compiler.stat().st_mtime_ns
+    includes = []
+    for include_dir in include_dirs:
+        for path in include_dir.rglob("*"):
+            if path.is_file() and path.suffix.lower() in {".inc", ".spinc"}:
+                includes.append(path.relative_to(SOURCEMOD).as_posix())
+                shared_mtime = max(shared_mtime, path.stat().st_mtime_ns)
+    includes.sort()
+    includes_changed = includes != state["includes"]
+    pending = []
+    for source in sources:
+        output = plugins / (source.stem + ".smx")
+        if includes_changed or not output.is_file() or output.stat().st_mtime_ns < max(shared_mtime, source.stat().st_mtime_ns):
+            pending.append(source)
+
     with tempfile.TemporaryDirectory(prefix="balance-build-", dir=SOURCEMOD) as directory:
         stage = Path(directory)
 
@@ -62,27 +138,42 @@ def compile_plugins():
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             )
 
-        workers = min(len(sources), os.cpu_count() or 1)
-        print(f"Compiling {len(sources)} plugins with up to {workers} workers...", flush=True)
+        workers = min(len(pending), os.cpu_count() or 1)
+        print(f"Compiling {len(pending)} of {len(sources)} plugins with up to {workers} workers...", flush=True)
         failed = []
-        with ThreadPoolExecutor(max_workers=workers) as executor:
-            for source, result in zip(sources, executor.map(compile_source, sources)):
-                print(f"Compiling {source.name}...", flush=True)
-                print(result.stdout.decode(errors="replace"), end="", flush=True)
-                if result.returncode:
-                    failed.append(source.name)
+        if pending:
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                for source, result in zip(pending, executor.map(compile_source, pending)):
+                    print(f"Compiling {source.name}...", flush=True)
+                    print(result.stdout.decode(errors="replace"), end="", flush=True)
+                    if result.returncode:
+                        failed.append(source.name)
         if failed:
             raise RuntimeError(f"Compilation failed for: {', '.join(failed)}")
 
-        staged_gamedata = stage / "balance-ammo.txt"
-        shutil.copyfile(SOURCEMOD / "scripting" / "balance" / "balance-ammo.games.txt", staged_gamedata)
+        gamedata_source = SOURCEMOD / "scripting" / "balance" / "balance-ammo.games.txt"
+        gamedata_dest = gamedata / "balance-ammo.txt"
+        gamedata_changed = not gamedata_dest.is_file() or gamedata_source.read_bytes() != gamedata_dest.read_bytes()
         plugins.mkdir(parents=True, exist_ok=True)
         gamedata.mkdir(parents=True, exist_ok=True)
         files = [(stage / (source.stem + ".smx"), plugins / (source.stem + ".smx"))
-                 for source in sources]
-        files.append((staged_gamedata, gamedata / "balance-ammo.txt"))
+                 for source in pending]
+        if gamedata_changed:
+            staged_gamedata = stage / "balance-ammo.txt"
+            shutil.copyfile(gamedata_source, staged_gamedata)
+            files.append((staged_gamedata, gamedata_dest))
+        to_reload = {source.stem for source in pending}
+        if gamedata_changed:
+            to_reload.update(names)
+        revisions = state["plugins"]
+        state["plugins"] = {name: revisions.get(name, 0) + (name in to_reload or name not in revisions)
+                            for name in names}
+        state["includes"] = includes
+        staged_state = stage / "state.json"
+        staged_state.write_text(json.dumps(state), encoding="utf-8")
+        files.append((staged_state, SOURCEMOD / ".balance-build-state.json"))
         install_files(files, stage)
-    return [source.stem for source in sources]
+    return state
 
 
 def install_files(files, stage):
@@ -208,9 +299,19 @@ def reload_plugins(host, port, names):
 
 def main():
     args = parse_args()
-    names = compile_plugins()
-    if not args.build_only:
-        reload_plugins(args.host, args.port, names)
+    with build_lock():
+        state = compile_plugins()
+        if not args.build_only:
+            server_key = json.dumps([args.host.lower(), args.port])
+            previous = state["servers"].get(server_key, {})
+            names = [name for name, revision in state["plugins"].items()
+                     if previous.get(name) != revision]
+            if names:
+                reload_plugins(args.host, args.port, names)
+                state["servers"][server_key] = state["plugins"].copy()
+                save_state(state)
+            else:
+                print("No plugins need reloading.")
 
 
 if __name__ == "__main__":
