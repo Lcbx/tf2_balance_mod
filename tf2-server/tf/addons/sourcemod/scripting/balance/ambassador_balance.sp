@@ -2,50 +2,42 @@
 #pragma newdecls required
 
 #include <sourcemod>
-#include <sdktools>
+#include <sdkhooks>
 #include "balance_common.spinc"
 
-#define CRIT_FALLOFF_ATTRIBUTE "crit_dmg_falloff"
+#define MIN_CRIT_DAMAGE 70.0
 
 public Plugin myinfo =
 {
     name = "Ambassador Balance",
     author = "TF2 balance mod",
-    description = "Remove the Ambassador's critical damage falloff",
+    description = "Set a minimum for Ambassador critical damage",
     version = "1.0"
 };
 
-ArrayList g_Ambassadors;
+ArrayList g_DamageCritStack[MAXPLAYERS + 1];
 
 public void OnPluginStart()
 {
-    g_Ambassadors = new ArrayList();
-    HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
-        if (IsClientInGame(client))
-            RequestFrame(ApplyToClient, GetClientUserId(client));
-}
-
-public void OnMapStart()
-{
-    BalanceAttributesOnMapStart();
-    g_Ambassadors.Clear();
-}
-
-public void OnPluginEnd()
-{
-    for (int i = 0; i < g_Ambassadors.Length; i++)
     {
-        int weapon = EntRefToEntIndex(g_Ambassadors.Get(i));
-        if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
-            BalanceRestoreDisabledAttribute(weapon, CRIT_FALLOFF_ATTRIBUTE, "crit_falloff");
+        g_DamageCritStack[client] = new ArrayList();
+        if (IsClientInGame(client))
+            HookClient(client);
     }
-    BalanceAttributesShutdown();
 }
 
-public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
+public void OnClientPutInServer(int client)
 {
-    RequestFrame(ApplyToClient, event.GetInt("userid"));
+    g_DamageCritStack[client].Clear();
+    HookClient(client);
+}
+
+void HookClient(int client)
+{
+    SDKHook(client, SDKHook_OnTakeDamage, OnTakeDamage);
+    SDKHook(client, SDKHook_OnTakeDamagePost, OnTakeDamagePost);
+    SDKHook(client, SDKHook_OnTakeDamageAlive, OnTakeDamageAlive);
 }
 
 bool IsAmbassador(int weapon)
@@ -58,30 +50,38 @@ bool IsAmbassador(int weapon)
     return item == 61 || item == 1006;
 }
 
-public void ApplyToClient(any userid)
+public Action OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damageType)
 {
-    int client = GetClientOfUserId(userid);
-    if (!BalanceIsClass(client, TFClass_Spy) || !IsPlayerAlive(client))
-        return;
-    int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
-    if (!IsAmbassador(weapon))
-        return;
+    // The game adds DMG_CRIT to mini-crits during damage calculation too.
+    // Capture the original flag so mini-crits do not get the full-crit floor.
+    g_DamageCritStack[victim].Push((damageType & DMG_CRIT) != 0);
+    return Plugin_Continue;
+}
 
-    BalancePruneEntityRefs(g_Ambassadors);
-    int reference = EntIndexToEntRef(weapon);
-    int index = g_Ambassadors.FindValue(reference);
-    if (index != -1)
-    {
-        if (!BalanceRestoreDisabledAttribute(weapon, CRIT_FALLOFF_ATTRIBUTE, "crit_falloff"))
-            return;
-        g_Ambassadors.Erase(index);
-    }
-    if (BalanceDisableAttribute(weapon, CRIT_FALLOFF_ATTRIBUTE, "crit_falloff"))
-        g_Ambassadors.Push(reference);
+public void OnTakeDamagePost(int victim, int attacker, int inflictor, float damage, int damageType)
+{
+    int length = g_DamageCritStack[victim].Length;
+    if (length > 0)
+        g_DamageCritStack[victim].Erase(length - 1);
+}
+
+public Action OnTakeDamageAlive(int victim, int &attacker, int &inflictor, float &damage,
+    int &damageType, int &weapon, float damageForce[3], float damagePosition[3])
+{
+    int length = g_DamageCritStack[victim].Length;
+    if (length == 0 || !g_DamageCritStack[victim].Get(length - 1)
+        || !(damageType & DMG_CRIT) || damage <= 0.0 || damage >= MIN_CRIT_DAMAGE
+        || !IsAmbassador(weapon))
+        return Plugin_Continue;
+
+    // Falloff and the crit multiplier have already been applied; the game's
+    // resistance and invulnerability rules still run after this hook.
+    damage = MIN_CRIT_DAMAGE;
+    return Plugin_Changed;
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Spy) && IsAmbassador(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Ambassador: critical damage no longer falls off with distance.");
+        PrintToChat(client, "\x04[Balance]\x01 Ambassador: critical damage falls off with distance, to a minimum of 70 before resistance.");
 }
