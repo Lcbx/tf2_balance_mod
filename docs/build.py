@@ -5,7 +5,7 @@ from hashlib import md5
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from stats import CLASSES
+from stats import CLASSES, Status
 
 CLASS_IMAGES = {
     'scout': 'Scout.png', 'soldier': 'Soldier.png', 'pyro': 'Pyro.png',
@@ -43,15 +43,15 @@ def icon(name):
     return f'<span class="class-icon" aria-hidden="true"><img src="{image_path(CLASS_IMAGES[name])}" alt="" onerror="this.hidden=true"><span>{name[0].upper()}</span></span>'
 
 
-def render_stat(kind, text, removed, changed):
+def render_stat(kind, text, status):
     content = escape(text)
-    if removed:
+    if status is Status.REMOVED:
         content = f'<s>{content}</s>'
-    if changed:
+    if status is not Status.UNCHANGED:
         content = f'<strong>{content}</strong>'
-    if removed:
+    if status is Status.REMOVED:
         content = '<span class="sr-only">Removed: </span>' + content
-    return f'<li class="stat stat-{kind}">{content}</li>'
+    return f'<li class="stat stat-{kind.value}">{content}</li>'
 
 
 def build():
@@ -61,7 +61,7 @@ def build():
         cards = []
         for name, slot, wiki, aliases, stats in entries:
             stat_html = ''.join(render_stat(*line) for line in stats)
-            search_text = ' '.join([name, slot, aliases] + [text for _, text, _, _ in stats]).lower()
+            search_text = ' '.join([name, slot, aliases] + [text for _, text, _ in stats]).lower()
             url = 'https://wiki.teamfortress.com/wiki/' + quote(wiki, safe="%._-")
             artwork = card_image(key, slot, wiki)
             cards.append(f'''<article class="item" data-search="{escape(search_text, quote=True)}">
@@ -83,7 +83,7 @@ TEMPLATE = '''<!doctype html>
 <body><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="icon-primary" viewBox="0 0 32 32"><path d="M4 13h20l4 4-4 3H14l-2 5H8l1-5H4zM7 10h14"/></symbol><symbol id="icon-secondary" viewBox="0 0 32 32"><path d="M5 11h20v7H15l-2 7H8l1-7H5zM19 11V8h5v3"/></symbol><symbol id="icon-melee" viewBox="0 0 32 32"><path d="m7 25 12-12M17 7l8 8M20 5l7 7-5 5-7-7zM5 23l4 4"/></symbol><symbol id="icon-class" viewBox="0 0 32 32"><path d="M12 5h8v7h7v8h-7v7h-8v-7H5v-8h7z"/></symbol><symbol id="icon-utility" viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><path d="M16 3v5m0 16v5M3 16h5m16 0h5M16 11v5l4 3"/></symbol></svg>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="icon-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.69-.94-2.69-.94-.36-.92-.89-1.16-.89-1.16-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.71 1.21 1.87.86 2.33.66.07-.52.28-.86.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.88c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.18c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
 <header class="topbar"><a class="brand" href="#top"><img class="header-logo" src="assets/tf2_shiny_icon_transparent.svg" alt=""><span>TF2 <b>BALANCE</b><small>OPEN SOURCE SERVER MOD</small></span></a><nav class="toplinks" aria-label="External links"><a href="https://wiki.teamfortress.com/wiki/Weapons">TF2 Wiki ↗</a><a class="github-link" href="https://github.com/Lcbx/tf2_balance_mod"><svg aria-hidden="true"><use href="#icon-github"></use></svg>GitHub ↗</a></nav></header>
-<main id="top"><div class="page-layout"><div class="content"><div class="content-intro"><div><h1>Balance changes</h1><p><b>Tip:</b> Type <b>!balance</b> in chat to see your loadout's changes.</p><p class="stat-legend"><span class="stat-positive">Positive</span> · <span class="stat-negative">Negative</span> · <s>Removed</s> · <strong>Mod change</strong></p></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">Search changes</span><input id="search" type="search" placeholder="Search changes" autocomplete="off"><kbd>/</kbd></label></div>
+<main id="top"><div class="page-layout"><div class="content"><div class="content-intro"><div><h1>Balance changes</h1><p><b>Tip:</b> Type <b>!balance</b> in chat to see your loadout's changes.</p><p class="stat-legend"><span class="stat-positive">Positive</span> · <span class="stat-negative">Negative</span> · <s>Removed</s> · Mod changes in <strong>bold</strong></p></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">Search changes</span><input id="search" type="search" placeholder="Search changes" autocomplete="off"><kbd>/</kbd></label></div>
 <nav class="class-nav" id="class-index" aria-label="Jump to a class"><a class="class-link all-link" href="#general"><span class="all-icon"><img src="assets/tf2_icon.svg" alt=""></span><span>All Classes</span></a><!--NAV--></nav>
 <section class="general-section" id="general"><div class="section-heading"><div class="heading-icon general-icon"><img src="assets/tf2_icon.svg" alt=""></div><div><h2>All Classes</h2></div><span class="section-count">03 CHANGES</span></div><div class="general-grid"><article class="general-card"><span>01 / EQUIPMENT</span><h3>Stock melee & reskins</h3><p><strong class="stat-positive">+50% primary reserve ammo while equipped (except Spy)</strong></p></article><article class="general-card"><span>02 / HANDLING</span><h3>Melee draw & holster</h3><p><strong class="stat-positive">Removed melee deployment speed penalties.</strong></p></article><article class="general-card"><span>03 / SERVER</span><h3>Weapon drops</h3><p><strong>Weapons no longer drop on death.</strong></p></article></div></section>
 <p class="results" id="results" aria-live="polite" hidden></p><div id="classes"><!--SECTIONS--></div><p class="no-results" id="no-results" hidden>No matching changes. Try another search.</p></div></div></main>

@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import build
 import stats
+from stats import Kind, Status
 
 ROOT = Path(__file__).parent
 spec = importlib.util.spec_from_file_location('fetch_wiki_stats', ROOT / 'fetch-wiki-stats.py')
@@ -20,6 +21,14 @@ spec.loader.exec_module(fetch_wiki)
 
 
 class GuideTests(unittest.TestCase):
+    def test_attributes_are_grouped_by_kind_and_change(self):
+        kinds = {Kind.POSITIVE: 0, Kind.NEGATIVE: 1, Kind.NEUTRAL: 2}
+        for _, class_name, _, cards in stats.CLASSES:
+            for name, _, _, _, attributes in cards:
+                with self.subTest(class_name=class_name, card=name):
+                    keys = [(kinds[kind], status is Status.UNCHANGED) for kind, _, status in attributes]
+                    self.assertEqual(keys, sorted(keys))
+
     def test_class_cards_follow_base_stats_and_shared_changes(self):
         shared = {'Sniper rifles', 'Syringe guns', 'Sappers', 'Knives'}
 
@@ -36,10 +45,10 @@ class GuideTests(unittest.TestCase):
         classes = [
             ('spy', 'Spy', '01', [
                 ('First', 'Melee', 'Knife', 'alias', [
-                    ('neutral', 'First line', False, False),
-                    ('negative', 'Removed line', True, True),
-                    ('positive', 'Replacement line', False, True),
-                    ('neutral', 'Last line', False, True),
+                    (Kind.NEUTRAL, 'First line', Status.UNCHANGED),
+                    (Kind.NEGATIVE, 'Removed line', Status.REMOVED),
+                    (Kind.POSITIVE, 'Replacement line', Status.ADDED),
+                    (Kind.NEUTRAL, 'Last line', Status.ADDED),
                 ]),
                 ('Second', 'Primary', 'Ambassador', '', []),
             ]),
@@ -71,8 +80,8 @@ class GuideTests(unittest.TestCase):
         cost = int(re.search(r'^#define ORB_COST (\d+)', source, re.MULTILINE).group(1))
         card = next(card for _, _, _, cards in stats.CLASSES for card in cards if card[0] == 'Short Circuit')
         lines = card[4]
-        old = ('negative', 'Costs 65 metal per energy ball', True, True)
-        self.assertEqual(lines[lines.index(old) + 1], ('negative', f'Costs {cost} metal per energy ball', False, True))
+        old = (Kind.NEGATIVE, 'Costs 65 metal per energy ball', Status.REMOVED)
+        self.assertEqual(lines[lines.index(old) + 1], (Kind.NEGATIVE, f'Costs {cost} metal per energy ball', Status.ADDED))
 
 
 class WikiTests(unittest.TestCase):
