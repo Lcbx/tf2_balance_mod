@@ -71,8 +71,8 @@ class GuideTests(unittest.TestCase):
         cost = int(re.search(r'^#define ORB_COST (\d+)', source, re.MULTILINE).group(1))
         card = next(card for _, _, _, cards in stats.CLASSES for card in cards if card[0] == 'Short Circuit')
         lines = card[4]
-        old = ('negative', 'Costs 65 metal per energy ball.', True, True)
-        self.assertEqual(lines[lines.index(old) + 1], ('negative', f'Costs {cost} metal per energy ball.', False, True))
+        old = ('negative', 'Costs 65 metal per energy ball', True, True)
+        self.assertEqual(lines[lines.index(old) + 1], ('negative', f'Costs {cost} metal per energy ball', False, True))
 
 
 class WikiTests(unittest.TestCase):

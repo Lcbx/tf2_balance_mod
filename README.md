@@ -1,6 +1,8 @@
 # TF2 Balance Mod
 
-A SourceMod plugin suite for a Team Fortress 2 dedicated server that modifies class stats and weapon mechanics* **Source Location:** `tf2-server/tf/addons/sourcemod/scripting/balance/` (tracked in Git; server files and third-party checkouts are ignored)
+A SourceMod plugin suite for a Team Fortress 2 dedicated server that modifies class stats and weapon mechanics.
+
+* **Source Location:** `tf2-server/tf/addons/sourcemod/scripting/balance/` (tracked in Git; server files and third-party checkouts are ignored)
 * **Scope:** Server-side only. Standard client weapon tooltips will not automatically update to show these custom stats
 * **In-Game Help:** Chat messages display changes whenever you switch classes or loadouts. Type `!balance` in chat (or `sm_balance` in console) to view your current loadout's changes at any time
 
@@ -18,7 +20,7 @@ The guide's classes, cards, and displayed attributes are maintained in `docs/sta
 
 ### 1. First-Time Setup (Windows, From Source)
 
-Requires **Git for Windows** (with Git Bash, curl, and tar), **Python** (with pip), **Visual Studio 2022** (C++ desktop workload), and a **Windows SDK**Run from Git Bash at the project root:
+Requires **Git for Windows** (with Git Bash, curl, and tar), **Python** (with pip), **Visual Studio 2022** (C++ desktop workload), and a **Windows SDK**. Run from Git Bash at the project root:
 
 ```bash
 bash setup-tf2.sh
@@ -248,8 +250,9 @@ Stop the server completely, then run from Git Bash at the project root:
 | `scripting/balance/balance_help.sp` | Powers the `!balance` / `sm_balance` loadout summary command |
 | `scripting/balance/balance_jar_resupply.spinc` | Shared cabinet resupply protection for Jarate and Mad Milk |
 | `scripting/balance/balance_common.spinc` | Shared utilities for class/weapon checks, ammo clamping, event filtering, healing, and chat formatting |
+| `scripting/balance/balance_pushback.spinc` | Shared knockback and slowdown behavior for melee weapons |
 | `scripting/balance/balance_attributes.spinc` | Manages item attribute overrides, entity tracking, restoration on unload, and VScript execution |
-| `scripting/balance/balance-ammo.games.txt` | Gamedata signature for `CTFPlayer::GetMaxAmmo` (copied to `gamedata/balance-ammo.txt` during build) |
+| `scripting/balance/balance-ammo.games.txt` | Gamedata signatures for ammo limits and player pushback (copied to `gamedata/balance-ammo.txt` during build) |
 | `setup-tf2.sh` | Bootstraps SteamCMD, TF2 server, Metamod, and SourceMod from source |
 | `compile-sourcemod-tf2.sh` | Configures and compiles x64 SourceMod (refuses to overwrite existing builds) |
 | `build-and-start.sh` | Compiles plugins, sets join/RCON password, and launches the server |
