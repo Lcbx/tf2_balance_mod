@@ -21,8 +21,6 @@ public Plugin myinfo =
 ArrayList g_Weapons;
 int g_Melee[MAXPLAYERS + 1];
 bool g_SwordCompensated[MAXPLAYERS + 1];
-// 0 = unknown, 1 = not a sword, 2 = sword.
-int g_SwordStatus[MAXPLAYERS + 1];
 
 public void OnPluginStart()
 {
@@ -43,21 +41,18 @@ public void OnMapStart()
     for (int client = 1; client <= MaxClients; client++)
     {
         g_Melee[client] = INVALID_ENT_REFERENCE;
-        g_SwordStatus[client] = 0;
     }
 }
 
 public void OnClientPutInServer(int client)
 {
     g_Melee[client] = INVALID_ENT_REFERENCE;
-    g_SwordStatus[client] = 0;
     SDKHook(client, SDKHook_WeaponSwitch, OnWeaponSwitch);
 }
 
 public void OnClientDisconnect(int client)
 {
     g_Melee[client] = INVALID_ENT_REFERENCE;
-    g_SwordStatus[client] = 0;
 }
 
 public void OnPluginEnd()
@@ -95,7 +90,6 @@ public void RefreshInventory(any userid)
             g_Weapons.Erase(i);
     }
     g_Melee[client] = INVALID_ENT_REFERENCE;
-    g_SwordStatus[client] = 0;
     UpdateMelee(client);
 }
 
@@ -111,7 +105,6 @@ void UpdateMelee(int client)
     if (g_Melee[client] == reference)
         return;
     g_Melee[client] = reference;
-    g_SwordStatus[client] = 0;
 
     int index = g_Weapons.FindValue(reference);
     if (index != -1)
@@ -142,29 +135,13 @@ bool RemovePenalty(int weapon, const char[] attribute, const char[] key)
     return false;
 }
 
-bool IsSword(int client, int weapon)
+bool IsSword(int weapon)
 {
-    if (g_SwordStatus[client] != 0)
-        return g_SwordStatus[client] == 2;
-
     char code[300];
     Format(code, sizeof(code),
         "local w=EntIndexToHScript(%d);if(w!=null)self.__KeyValueFromString(\"targetname\",w.GetAttribute(\"is_a_sword\",0.0)!=0.0 ? \"balance_attribute_ok\" : \"balance_not_sword\");",
         weapon);
-    if (BalanceAttributesRun(code))
-        g_SwordStatus[client] = 2;
-    else
-    {
-        int script = EntRefToEntIndex(g_BalanceAttributeScriptRef);
-        if (script != INVALID_ENT_REFERENCE && IsValidEntity(script))
-        {
-            char status[32];
-            GetEntPropString(script, Prop_Data, "m_iName", status, sizeof(status));
-            if (StrEqual(status, "balance_not_sword"))
-                g_SwordStatus[client] = 1;
-        }
-    }
-    return g_SwordStatus[client] == 2;
+    return BalanceAttributesRun(code);
 }
 
 // The engine uses is_a_sword for both the 1.75x switch delay and melee reach.
@@ -181,7 +158,7 @@ public Action OnWeaponSwitch(int client, int weapon)
         return Plugin_Continue;
 
     UpdateMelee(client);
-    if (!IsSword(client, melee))
+    if (!IsSword(melee))
         return Plugin_Continue;
     char code[1300];
     Format(code, sizeof(code),
@@ -201,7 +178,7 @@ public void BalanceOnLoadoutItem(int client, int weapon)
         return;
     UpdateMelee(client);
     int index = g_Weapons.FindValue(EntIndexToEntRef(weapon));
-    if ((index != -1 && g_Weapons.Get(index, 1)) || IsSword(client, weapon))
+    if ((index != -1 && g_Weapons.Get(index, 1)) || IsSword(weapon))
         PrintToChat(client, "\x04[Balance]\x01 Melee weapon: deploy penalty removed.");
 }
 

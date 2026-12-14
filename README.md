@@ -158,6 +158,7 @@ Stop the server completely, then run from Git Bash at the project root:
 * **Shortstop** (`shortstop_balance.sp`)
 * **Pretty Boy's Pocket Pistol** (`pocket_pistol_balance.sp`)
 * **Mad Milk & Reskins** (`jar_resupply_balance.sp`)
+* **Winger** (`winger_balance.sp`)
 
 ### Soldier
 

@@ -54,10 +54,11 @@ CLASSES = [
             (Kind.NEGATIVE, '-7% movement speed while equipped', Status.ADDED),
         ]),
         ("Fan O'War", 'Melee', 'Fan_O%27War', '', [
-            (Kind.POSITIVE, 'Mini-crits become critical hits', Status.REMOVED),
+            (Kind.POSITIVE, 'This weapon has a large melee range', Status.ADDED),
+            (Kind.POSITIVE, 'Mini-crits become critical hits', Status.UNCHANGED),
             (Kind.POSITIVE, 'On Hit: Marks one target for death', Status.UNCHANGED),
-            (Kind.NEGATIVE, '-75% damage penalty', Status.REMOVED),
-            (Kind.NEGATIVE, '-25% damage penalty', Status.ADDED),
+            (Kind.NEGATIVE, '30% slower swing speed', Status.ADDED),
+            (Kind.NEGATIVE, '-75% damage penalty', Status.UNCHANGED),
         ]),
         ('Mad Milk & reskins', 'Secondary', 'Mad_Milk', 'mutated milk', [
             (Kind.POSITIVE, 'Damage dealt to coated enemies restores health', Status.UNCHANGED),
@@ -89,6 +90,12 @@ CLASSES = [
             (Kind.POSITIVE, '100% critical hits vs burning players', Status.UNCHANGED),
             (Kind.POSITIVE, '25% fire resistance while active', Status.UNCHANGED),
             (Kind.NEGATIVE, '-25% damage penalty', Status.UNCHANGED),
+        ]),
+        ('Winger', 'Secondary', 'Winger', '', [
+            (Kind.POSITIVE, '100% fall damage resistance while equipped', Status.ADDED),
+            (Kind.POSITIVE, '+15% damage bonus', Status.UNCHANGED),
+            (Kind.POSITIVE, '+25% jump height while active', Status.UNCHANGED),
+            (Kind.NEGATIVE, '-60% clip size', Status.UNCHANGED),
         ]),
     ]),
     ('soldier', 'Soldier', '02', [
@@ -133,6 +140,7 @@ CLASSES = [
         ('Detonator', 'Secondary', 'Detonator', '', [
             (Kind.POSITIVE, '100% mini-crits vs burning players', Status.UNCHANGED),
             (Kind.NEGATIVE, '+50% damage to self', Status.REMOVED),
+            (Kind.NEGATIVE, '-50% afterburn duration', Status.ADDED),
             (Kind.NEGATIVE, '-25% damage penalty', Status.UNCHANGED),
             (Kind.NEUTRAL, 'Alt-Fire: Detonate flare. This weapon reloads automatically when not active', Status.UNCHANGED),
         ]),
@@ -160,7 +168,7 @@ CLASSES = [
             (Kind.POSITIVE, 'Invulnerable while Mmmph taunting', Status.UNCHANGED),
             (Kind.NEGATIVE, 'No airblast', Status.REMOVED),
             (Kind.NEGATIVE, 'Airblast costs 30% of current Mmmph and +100% ammo', Status.ADDED),
-            (Kind.NEGATIVE, '-15% damage penalty', Status.ADDED),
+            (Kind.NEGATIVE, '-7% movement speed while active', Status.ADDED),
             (Kind.NEGATIVE, '-66% afterburn damage', Status.ADDED),
             (Kind.NEGATIVE, 'No random critical hits', Status.UNCHANGED),
         ]),
@@ -171,6 +179,7 @@ CLASSES = [
             (Kind.POSITIVE, 'Flare explodes when it hits the ground', Status.UNCHANGED),
             (Kind.NEGATIVE, '-30% explosion radius', Status.ADDED),
             (Kind.NEGATIVE, '-35% self damage force', Status.REMOVED),
+            (Kind.NEGATIVE, '-50% afterburn duration', Status.ADDED),
             (Kind.NEGATIVE, '-35% damage penalty', Status.UNCHANGED),
             (Kind.NEUTRAL, 'This weapon reloads automatically when not active', Status.UNCHANGED),
         ]),
@@ -369,8 +378,9 @@ CLASSES = [
             (Kind.POSITIVE, 'Secondary fire when charged grants mini-crits for 8 seconds', Status.REMOVED),
             (Kind.POSITIVE, 'Dealing damage fills charge meter', Status.REMOVED),
             (Kind.POSITIVE, 'Crits whenever it would normally mini-crit', Status.ADDED),
+            (Kind.NEGATIVE, '25% slower firing speed', Status.REMOVED),
+            (Kind.NEGATIVE, '35% slower firing speed', Status.ADDED),
             (Kind.NEGATIVE, '-20% clip size', Status.UNCHANGED),
-            (Kind.NEGATIVE, '25% slower firing speed', Status.UNCHANGED),
             (Kind.NEGATIVE, 'No random critical hits', Status.UNCHANGED),
         ]),
         ('Cozy Camper', 'Secondary', 'Cozy_Camper', '', [

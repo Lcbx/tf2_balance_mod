@@ -11,12 +11,14 @@
 #define BLAST_RADIUS_SCALE 0.70
 #define BLAST_RADIUS_ATTRIBUTE "Blast radius decreased"
 #define SELF_FORCE_ATTRIBUTE "self dmg push force decreased"
+#define BURN_TIME_ATTRIBUTE "weapon burn time reduced"
+#define BURN_TIME_SCALE 0.50
 
 public Plugin myinfo =
 {
     name = "Scorch Shot Balance",
     author = "TF2 balance mod",
-    description = "Reduce explosion radius and remove direct-hit knockback and the self-force penalty",
+    description = "Reduce explosion radius and afterburn duration; remove knockback and self-force penalty",
     version = "1.0"
 };
 
@@ -110,7 +112,8 @@ bool RestoreScorchShot(int weapon)
 {
     bool radius = BalanceRestoreAttribute(weapon, BLAST_RADIUS_ATTRIBUTE, "radius");
     bool selfForce = BalanceRestoreAttribute(weapon, SELF_FORCE_ATTRIBUTE, "self_force");
-    return radius && selfForce;
+    bool burnTime = BalanceRestoreAttribute(weapon, BURN_TIME_ATTRIBUTE, "burn_time");
+    return radius && selfForce && burnTime;
 }
 
 public void OnPluginEnd()
@@ -156,14 +159,16 @@ public void ApplyToClient(any userid)
 
     BalanceApplyAttributeMultiplier(weapon, BLAST_RADIUS_ATTRIBUTE, "radius", BLAST_RADIUS_SCALE);
     BalanceSetAttribute(weapon, SELF_FORCE_ATTRIBUTE, "self_force", 1.0);
+    BalanceApplyAttributeMultiplier(weapon, BURN_TIME_ATTRIBUTE, "burn_time", BURN_TIME_SCALE);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Pyro) && IsScorchShot(weapon))
     {
-        char radius[24];
+        char radius[24], burnTime[24];
         BalanceFormatPercentChange(radius, sizeof(radius), BLAST_RADIUS_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Scorch Shot: %s explosion radius; no direct-hit knockback or self-force penalty.", radius);
+        BalanceFormatPercentChange(burnTime, sizeof(burnTime), BURN_TIME_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Scorch Shot: %s explosion radius; %s afterburn duration; no direct-hit knockback or self-force penalty.", radius, burnTime);
     }
 }

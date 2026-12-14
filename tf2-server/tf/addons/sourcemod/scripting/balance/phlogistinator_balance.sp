@@ -11,8 +11,8 @@
 #define AIRBLAST_ATTRIBUTE "airblast disabled"
 #define AIRBLAST_COST_ATTRIBUTE "airblast cost increased"
 #define AIRBLAST_COST_SCALE 2.0
-#define DAMAGE_ATTRIBUTE "damage penalty"
-#define DAMAGE_SCALE 0.85
+#define SPEED_ATTRIBUTE "mult_player_movespeed_active"
+#define SPEED_SCALE 0.93
 #define AFTERBURN_ATTRIBUTE "weapon burn dmg reduced"
 #define AFTERBURN_DAMAGE_SCALE 0.34
 #define BUFF_ATTRIBUTE "mod soldier buff type"
@@ -27,7 +27,7 @@ public Plugin myinfo =
 {
     name = "Phlogistinator Balance",
     author = "TF2 balance mod",
-    description = "Restore airblast at a cost of current Mmmph and reduce damage and afterburn",
+    description = "Restore airblast at a cost of Mmmph and reduce active speed and afterburn",
     version = "1.1"
 };
 
@@ -48,7 +48,7 @@ bool g_ParticleErrorLogged;
 
 public void OnPluginStart()
 {
-    g_Phlogs = new ArrayList();
+    g_Phlogs = new ArrayList(2);
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
     {
@@ -104,7 +104,12 @@ public void OnPluginEnd()
             BalanceRestoreDisabledAttribute(weapon, BUFF_ATTRIBUTE, "buff");
             BalanceRestoreDisabledAttribute(weapon, AIRBLAST_ATTRIBUTE, "airblast");
             BalanceRestoreAttribute(weapon, AIRBLAST_COST_ATTRIBUTE, "cost");
-            BalanceRestoreAttribute(weapon, DAMAGE_ATTRIBUTE, "damage");
+            if (g_Phlogs.Get(i, 1))
+            {
+                int client = GetEntPropEnt(weapon, Prop_Send, "m_hOwnerEntity");
+                if (BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed"))
+                    AdjustActiveSpeed(client, weapon, 1.0 / SPEED_SCALE);
+            }
             BalanceRestoreAttribute(weapon, AFTERBURN_ATTRIBUTE, "afterburn");
         }
     }
@@ -118,6 +123,17 @@ bool IsPhlog(int weapon)
     return BalanceWeaponClassname(weapon, classname, sizeof(classname))
         && StrEqual(classname, "tf_weapon_flamethrower")
         && GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex") == PHLOG_INDEX;
+}
+
+// Attribute changes do not recalculate the active player's cached speed.
+void AdjustActiveSpeed(int client, int weapon, float multiplier)
+{
+    if (!BalanceIsClass(client, TFClass_Pyro) || !IsPlayerAlive(client)
+        || GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon") != weapon)
+        return;
+    float speed = GetEntPropFloat(client, Prop_Send, "m_flMaxspeed");
+    if (speed > 1.0)
+        SetEntPropFloat(client, Prop_Send, "m_flMaxspeed", speed * multiplier);
 }
 
 public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
@@ -140,18 +156,35 @@ public void ApplyToClient(any userid)
             g_Phlogs.Erase(i);
 
     int reference = EntIndexToEntRef(weapon);
-    if (g_Phlogs.FindValue(reference) == -1)
-        g_Phlogs.Push(reference);
+    int index = g_Phlogs.FindValue(reference);
+    if (index == -1)
+    {
+        index = g_Phlogs.Push(reference);
+        g_Phlogs.Set(index, 0, 1);
+    }
     else
     {
         bool cost = BalanceRestoreAttribute(weapon, AIRBLAST_COST_ATTRIBUTE, "cost");
-        bool damage = BalanceRestoreAttribute(weapon, DAMAGE_ATTRIBUTE, "damage");
         bool afterburn = BalanceRestoreAttribute(weapon, AFTERBURN_ATTRIBUTE, "afterburn");
-        if (!cost || !damage || !afterburn)
+        bool speed = true;
+        if (g_Phlogs.Get(index, 1))
+        {
+            speed = BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed");
+            if (speed)
+            {
+                g_Phlogs.Set(index, 0, 1);
+                AdjustActiveSpeed(client, weapon, 1.0 / SPEED_SCALE);
+            }
+        }
+        if (!cost || !afterburn || !speed)
             return;
     }
 
-    BalanceApplyAttributeMultiplier(weapon, DAMAGE_ATTRIBUTE, "damage", DAMAGE_SCALE);
+    if (BalanceApplyAttributeMultiplier(weapon, SPEED_ATTRIBUTE, "speed", SPEED_SCALE))
+    {
+        g_Phlogs.Set(index, 1, 1);
+        AdjustActiveSpeed(client, weapon, SPEED_SCALE);
+    }
     BalanceSetAttribute(weapon, AFTERBURN_ATTRIBUTE, "afterburn", AFTERBURN_DAMAGE_SCALE);
     if (!BalanceApplyAttributeMultiplier(weapon, AIRBLAST_COST_ATTRIBUTE, "cost", AIRBLAST_COST_SCALE))
         return;
@@ -354,8 +387,9 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Pyro) && IsPhlog(weapon))
     {
-        char ammoCost[24];
+        char ammoCost[24], speed[24];
         BalanceFormatPercentChange(ammoCost, sizeof(ammoCost), AIRBLAST_COST_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Phlogistinator: -15%% damage and -66%% afterburn damage; airblast costs 30%% of current Mmmph and has %s ammo cost. Use the weapon taunt to activate Mmmph.", ammoCost);
+        BalanceFormatPercentChange(speed, sizeof(speed), SPEED_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Phlogistinator: %s movement speed while active; -66%% afterburn damage; airblast costs 30%% of current Mmmph and has %s ammo cost. Use the weapon taunt to activate Mmmph.", speed, ammoCost);
     }
 }

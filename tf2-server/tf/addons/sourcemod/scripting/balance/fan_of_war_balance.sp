@@ -5,15 +5,16 @@
 #include "balance_common.spinc"
 
 #define FAN_INDEX 355
-#define DAMAGE_ATTRIBUTE "damage penalty"
-#define DAMAGE_SCALE 0.75
-#define MINICRIT_ATTRIBUTE "minicrits become crits"
+#define SWORD_ATTRIBUTE "is_a_sword"
+#define SWORD_REACH 72.0
+#define FIRE_ATTRIBUTE "fire rate penalty"
+#define FIRE_DELAY_SCALE 1.30
 
 public Plugin myinfo =
 {
     name = "Fan O'War Balance",
     author = "TF2 balance mod",
-    description = "Reduce the Fan O'War's damage penalty and remove mini-crit conversion",
+    description = "Give the Fan O'War sword reach and a slower swing",
     version = "1.0"
 };
 
@@ -41,11 +42,17 @@ public void OnPluginEnd()
         int weapon = EntRefToEntIndex(g_Fans.Get(i));
         if (weapon != INVALID_ENT_REFERENCE && IsValidEntity(weapon))
         {
-            BalanceRestoreAttribute(weapon, DAMAGE_ATTRIBUTE, "damage");
-            BalanceRestoreDisabledAttribute(weapon, MINICRIT_ATTRIBUTE, "minicrit");
+            RestoreFan(weapon);
         }
     }
     BalanceAttributesShutdown();
+}
+
+bool RestoreFan(int weapon)
+{
+    bool swordRestored = BalanceRestoreAttribute(weapon, SWORD_ATTRIBUTE, "sword");
+    bool fireRestored = BalanceRestoreAttribute(weapon, FIRE_ATTRIBUTE, "fire");
+    return swordRestored && fireRestored;
 }
 
 public void OnInventoryApplied(Event event, const char[] name, bool dontBroadcast)
@@ -75,24 +82,19 @@ public void ApplyToClient(any userid)
     int reference = EntIndexToEntRef(weapon);
     if (g_Fans.FindValue(reference) == -1)
         g_Fans.Push(reference);
-    else
-    {
-        bool damageRestored = BalanceRestoreAttribute(weapon, DAMAGE_ATTRIBUTE, "damage");
-        bool minicritRestored = BalanceRestoreDisabledAttribute(weapon, MINICRIT_ATTRIBUTE, "minicrit");
-        if (!damageRestored || !minicritRestored)
-            return;
-    }
+    else if (!RestoreFan(weapon))
+        return;
 
-    BalanceSetAttribute(weapon, DAMAGE_ATTRIBUTE, "damage", DAMAGE_SCALE);
-    BalanceDisableAttribute(weapon, MINICRIT_ATTRIBUTE, "minicrit");
+    BalanceSetAttribute(weapon, SWORD_ATTRIBUTE, "sword", SWORD_REACH);
+    BalanceSetAttribute(weapon, FIRE_ATTRIBUTE, "fire", FIRE_DELAY_SCALE);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Scout) && IsFan(weapon))
     {
-        char damage[24];
-        BalanceFormatPercentChange(damage, sizeof(damage), DAMAGE_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Fan O'War: %s damage; mini-crits no longer become critical hits.", damage);
+        char delay[24];
+        BalanceFormatPercentChange(delay, sizeof(delay), FIRE_DELAY_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Fan O'War: sword melee range; %s swing delay.", delay);
     }
 }

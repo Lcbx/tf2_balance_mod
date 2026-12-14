@@ -8,12 +8,14 @@
 #define CHARGE_ATTRIBUTE "minicrit_boost_charge_rate"
 #define BOOST_ATTRIBUTE "minicrit_boost_when_charged"
 #define CRIT_ATTRIBUTE "minicrits become crits"
+#define FIRE_ATTRIBUTE "fire rate penalty"
+#define FIRE_DELAY_SCALE 1.35
 
 public Plugin myinfo =
 {
     name = "Cleaner's Carbine Balance",
     author = "TF2 balance mod",
-    description = "Replace CRIKEY with mini-crits becoming critical hits",
+    description = "Replace CRIKEY with mini-crit conversion and increase firing delay",
     version = "1.0"
 };
 
@@ -39,7 +41,8 @@ bool RestoreCarbine(int weapon)
     bool charge = BalanceRestoreAttribute(weapon, CHARGE_ATTRIBUTE, "charge");
     bool boost = BalanceRestoreAttribute(weapon, BOOST_ATTRIBUTE, "boost");
     bool crit = BalanceRestoreAttribute(weapon, CRIT_ATTRIBUTE, "crit");
-    return charge && boost && crit;
+    bool fire = BalanceRestoreAttribute(weapon, FIRE_ATTRIBUTE, "fire");
+    return charge && boost && crit && fire;
 }
 
 public void OnPluginEnd()
@@ -86,10 +89,15 @@ public void ApplyToClient(any userid)
     BalanceSetAttribute(weapon, CHARGE_ATTRIBUTE, "charge", 0.0);
     BalanceSetAttribute(weapon, BOOST_ATTRIBUTE, "boost", 0.0);
     BalanceSetAttribute(weapon, CRIT_ATTRIBUTE, "crit", 1.0);
+    BalanceSetAttribute(weapon, FIRE_ATTRIBUTE, "fire", FIRE_DELAY_SCALE);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Sniper) && IsCarbine(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Cleaner's Carbine: no CRIKEY boost; crits whenever it would mini-crit.");
+    {
+        char delay[24];
+        BalanceFormatPercentChange(delay, sizeof(delay), FIRE_DELAY_SCALE);
+        PrintToChat(client, "\x04[Balance]\x01 Cleaner's Carbine: no CRIKEY boost; crits whenever it would mini-crit; %s firing delay.", delay);
+    }
 }
