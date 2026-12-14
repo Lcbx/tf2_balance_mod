@@ -290,10 +290,6 @@ CLASSES = [
         ]),
     ]),
     ('heavy', 'Heavy', '05', [
-        ('Base movement speed', 'Class', 'Heavy', '', [
-            (Kind.POSITIVE, 'Base movement speed increased from 230 to 240 Hammer units per second', Status.ADDED),
-            'Heavy is the slowest class and lacks burst repositioning tools. Bumping his speed to match the second slowest seems like decent QoL.',
-        ]),
         ('Buffalo Steak Sandvich', 'Secondary', 'Buffalo_Steak_Sandvich', '', [
             (Kind.NEGATIVE, '+20% damage vulnerability while active', Status.REMOVED),
             (Kind.NEUTRAL, 'After consuming, move speed is increased, attacks mini-crit, and the player may only use melee weapons. Lasts 16 seconds. Alt-fire: Share with a friend (Medium Health Kit) Who needs bread?', Status.UNCHANGED),

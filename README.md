@@ -191,7 +191,6 @@ Stop the server completely, then run from Git Bash at the project root:
 
 ### Heavy
 
-* **Base Speed** (`heavy_speed_balance.sp`)
 * **Natascha** (`natascha_balance.sp`)
 * **Tomislav** (`tomislav_balance.sp`)
 * **Dalokohs Bar & Fishcake** (`dalokohs_balance.sp`)

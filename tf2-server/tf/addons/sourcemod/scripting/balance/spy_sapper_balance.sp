@@ -74,8 +74,6 @@ float DisguiseScale(int client)
     switch (disguise)
     {
         case TFClass_Soldier: return SPY_BASE_SPEED / 240.0;
-        // The Heavy plugin changes Heavy players, not TF2's class data. TF2
-        // still calculates a Heavy disguise from the original 230 base speed.
         case TFClass_Heavy: return SPY_BASE_SPEED / 230.0;
         case TFClass_DemoMan: return SPY_BASE_SPEED / 280.0;
         case TFClass_Pyro, TFClass_Engineer, TFClass_Sniper: return SPY_BASE_SPEED / 300.0;
