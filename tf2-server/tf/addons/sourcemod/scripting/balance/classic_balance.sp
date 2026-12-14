@@ -65,6 +65,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
     if (!IsClassic(weapon))
         return;
+    BalancePruneEntityRefs(g_Classics);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Classics.FindValue(reference) == -1)

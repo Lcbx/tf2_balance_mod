@@ -149,6 +149,7 @@ public void ApplyToClient(any userid)
         if (GetEntPropEnt(watch, Prop_Send, "m_hOwnerEntity") != client
             || GetEntProp(watch, Prop_Send, "m_iItemDefinitionIndex") != DEAD_RINGER_INDEX)
             continue;
+        BalancePruneEntityRefs(g_Watches);
 
         int reference = EntIndexToEntRef(watch);
         int index = g_Watches.FindValue(reference);

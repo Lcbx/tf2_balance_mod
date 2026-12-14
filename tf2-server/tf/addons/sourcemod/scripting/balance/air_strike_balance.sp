@@ -66,6 +66,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
     if (!IsAirStrike(weapon))
         return;
+    BalancePruneEntityRefs(g_AirStrikes);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_AirStrikes.FindValue(reference) == -1)

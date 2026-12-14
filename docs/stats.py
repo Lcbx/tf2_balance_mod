@@ -59,7 +59,7 @@ CLASSES = [
             ('negative', '-15 max health on wearer', True, True),
             ('negative', '-50% damage penalty', False, True),
             ('negative', '30% slower swing speed', False, True),
-            ('positive', 'Ball hits mark the victim for death', False, True),
+            ('positive', 'Ball hits mark enemies for death until the marks expire', False, True),
             ('positive', 'Alt-Fire: Launches a ball that slows opponents', False, False),
         ]),
         ('Shortstop', 'Primary', 'Shortstop', '', [

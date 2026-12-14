@@ -89,6 +89,7 @@ public void ApplyToClient(any userid)
     RequestFrame(ClampPrimaryAmmo, userid);
     if (!BalanceIsStockMelee(client, melee))
         return;
+    BalancePruneEntityRefs(g_Melees);
 
     int reference = EntIndexToEntRef(melee);
     if (g_Melees.FindValue(reference) == -1)

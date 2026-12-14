@@ -95,14 +95,8 @@ void RemoveHealthPenalty(int client)
 {
     if (!g_HealthApplied[client] || !IsClientInGame(client))
         return;
-    char code[256];
-    Format(code, sizeof(code),
-        "local p=EntIndexToHScript(%d);if(p!=null){p.RemoveCustomAttribute(\"%s\");self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}",
-        client, HEALTH_ATTRIBUTE);
-    if (BalanceAttributesRun(code))
+    if (BalanceRestorePlayerAttribute(client, HEALTH_ATTRIBUTE, "health"))
         g_HealthApplied[client] = false;
-    else
-        LogError("Could not remove Bushwacka health penalty from client %d", client);
 }
 
 public void ApplyToClient(any userid)
@@ -118,6 +112,7 @@ public void ApplyToClient(any userid)
         g_LastWeapon[client] = INVALID_ENT_REFERENCE;
         return;
     }
+    BalancePruneEntityRefs(g_Weapons);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Weapons.FindValue(reference) == -1)
@@ -129,16 +124,14 @@ public void ApplyToClient(any userid)
 
     // The Bushwacka only provides weapon attributes while active. Apply the
     // loadout health penalty to the wearer so it also works while holstered.
-    char code[512];
-    Format(code, sizeof(code),
-        "local p=EntIndexToHScript(%d);if(p!=null){p.AddCustomAttribute(\"%s\",-%d.0,-1.0);if(%d){local max=p.GetMaxHealth();if(p.GetHealth()>max)p.SetHealth(max);}self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}",
-        client, HEALTH_ATTRIBUTE, HEALTH_PENALTY, g_LastWeapon[client] != reference);
-    if (!BalanceAttributesRun(code))
+    if (!BalanceSetPlayerAttribute(client, HEALTH_ATTRIBUTE, "health", float(-HEALTH_PENALTY)))
     {
-        LogError("Could not apply Bushwacka health penalty to client %d", client);
+        BalanceRestoreAttribute(weapon, VULNERABILITY_ATTRIBUTE, "vulnerability");
         return;
     }
     g_HealthApplied[client] = true;
+    if (g_LastWeapon[client] != reference)
+        BalanceClampHealth(client);
     g_LastWeapon[client] = reference;
 }
 

@@ -97,6 +97,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, 0);
     if (!IsRifle(weapon))
         return;
+    BalancePruneEntityRefs(g_Rifles);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Rifles.FindValue(reference) == -1)

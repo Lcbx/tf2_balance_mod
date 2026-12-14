@@ -75,6 +75,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, slot);
     if (!IsPanicAttack(weapon))
         return;
+    BalancePruneEntityRefs(g_PanicAttacks);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_PanicAttacks.FindValue(reference) == -1)

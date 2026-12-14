@@ -46,7 +46,7 @@ public void OnPluginEnd()
         BalanceRestoreAttribute(weapon, "dmg bonus vs buildings", "buildings");
         BalanceRestoreAttribute(weapon, "Reload time increased", "reload");
         if (restoredClip)
-            ClampClip(weapon);
+            BalanceClampClip(weapon);
     }
     BalanceAttributesShutdown();
 }
@@ -73,6 +73,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, 0);
     if (!IsLochNLoad(weapon))
         return;
+    BalancePruneEntityRefs(g_LochNLoads);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_LochNLoads.FindValue(reference) == -1)
@@ -90,17 +91,6 @@ public void ApplyToClient(any userid)
     BalanceSetAttribute(weapon, "clip size penalty", "clip", 1.0);
     BalanceSetAttribute(weapon, "dmg bonus vs buildings", "buildings", 1.0);
     BalanceApplyAttributeMultiplier(weapon, "Reload time increased", "reload", RELOAD_TIME_SCALE);
-}
-
-void ClampClip(int weapon)
-{
-    // Unloading restores the smaller clip; don't leave an extra loaded round.
-    char code[384];
-    Format(code, sizeof(code),
-        "local w=EntIndexToHScript(%d);if(w!=null){local max=w.GetMaxClip1();if(max>=0){if(w.Clip1()>max)w.SetClip1(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}",
-        weapon);
-    if (!BalanceAttributesRun(code))
-        LogError("Could not clamp Loch-n-Load clip on entity %d", weapon);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)

@@ -175,3 +175,37 @@ stock bool BalanceRestoreAttribute(int entity, const char[] attribute, const cha
     LogError("Failed to restore attribute '%s' with key '%s' on entity %d (it may have changed)", attribute, key, entity);
     return false;
 }
+
+// Player custom attributes use a different API from weapon attributes. Refuse
+// to replace another owner's value and only remove the value we installed.
+stock bool BalanceSetPlayerAttribute(int client, const char[] attribute, const char[] key, float value)
+{
+    char scopeKey[224];
+    if (client < 1 || client > MaxClients || !IsClientInGame(client)
+        || !BalanceAttributesSafeText(attribute) || !BalanceAttributesKey(key, scopeKey, sizeof(scopeKey)))
+        return false;
+    char code[1536];
+    Format(code, sizeof(code),
+        "local p=EntIndexToHScript(%d);if(p!=null){p.ValidateScriptScope();local s=p.GetScriptScope();local k=\"%s\";local a=\"%s\";local v=p.GetCustomAttribute(a,-999.0);if((k in s && s[k].attribute==a && (v==s[k].value || v==-999.0)) || (!(k in s) && v==-999.0)){p.AddCustomAttribute(a,%.8f,-1.0);local x=p.GetCustomAttribute(a,-999.0);if(x>%.8f-0.0001 && x<%.8f+0.0001){s[k]<-{attribute=a,value=x};self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}}",
+        client, scopeKey, attribute, value, value, value);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Could not apply player attribute '%s' with key '%s' to client %d", attribute, key, client);
+    return false;
+}
+
+stock bool BalanceRestorePlayerAttribute(int client, const char[] attribute, const char[] key)
+{
+    char scopeKey[224];
+    if (client < 1 || client > MaxClients || !IsClientInGame(client)
+        || !BalanceAttributesSafeText(attribute) || !BalanceAttributesKey(key, scopeKey, sizeof(scopeKey)))
+        return false;
+    char code[1536];
+    Format(code, sizeof(code),
+        "local p=EntIndexToHScript(%d);if(p!=null){local s=p.GetScriptScope();local k=\"%s\";local a=\"%s\";if(s==null || !(k in s)){self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}else{local v=p.GetCustomAttribute(a,-999.0);if(s[k].attribute==a && (v==s[k].value || v==-999.0)){if(v==s[k].value)p.RemoveCustomAttribute(a);if(p.GetCustomAttribute(a,-999.0)==-999.0){delete s[k];self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}}}",
+        client, scopeKey, attribute);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Could not restore player attribute '%s' with key '%s' on client %d", attribute, key, client);
+    return false;
+}

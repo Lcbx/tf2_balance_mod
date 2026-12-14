@@ -4,6 +4,7 @@
 #include <sourcemod>
 #include <sdktools>
 #include "balance_common.spinc"
+#include "balance_pushback.spinc"
 
 #define SHIV_INDEX 171
 #define PUSH_UPWARD 0.1
@@ -17,22 +18,9 @@ public Plugin myinfo =
     version = "1.0"
 };
 
-Handle g_Pushback = null;
-
 public void OnPluginStart()
 {
-    GameData config = new GameData("balance-ammo");
-    if (config == null)
-        SetFailState("Missing balance-ammo gamedata; run the balance build script");
-    StartPrepSDKCall(SDKCall_Player);
-    if (!PrepSDKCall_SetFromConf(config, SDKConf_Signature, "CTFPlayer::ApplyGenericPushbackImpulse"))
-        SetFailState("Could not find TF2's pushback function; balance-ammo gamedata may need updating");
-    PrepSDKCall_AddParameter(SDKType_Vector, SDKPass_ByRef);
-    PrepSDKCall_AddParameter(SDKType_CBasePlayer, SDKPass_Pointer);
-    g_Pushback = EndPrepSDKCall();
-    delete config;
-    if (g_Pushback == null)
-        SetFailState("Could not prepare TF2's pushback function");
+    BalanceInitPushback();
 
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
@@ -66,27 +54,13 @@ bool IsShiv(int weapon)
 public void OnTakeDamagePost(int victim, int attacker, int inflictor, float damage,
     int damageType, int weapon, const float damageForce[3], const float damagePosition[3])
 {
-    if (victim <= 0 || victim > MaxClients || !IsClientInGame(victim) || !IsPlayerAlive(victim)
+    if (inflictor != attacker || damage <= 0.0 || (damageType & DMG_CLUB) == 0
+        || victim <= 0 || victim > MaxClients || !IsClientInGame(victim) || !IsPlayerAlive(victim)
         || attacker <= 0 || attacker > MaxClients || !IsClientInGame(attacker)
         || !IsPlayerAlive(attacker) || victim == attacker || GetClientTeam(victim) == GetClientTeam(attacker)
-        || inflictor != attacker || damage <= 0.0 || (damageType & DMG_CLUB) == 0
-        || !BalanceIsClass(attacker, TFClass_Sniper) || !IsShiv(weapon)
-        || TF2_IsPlayerInCondition(victim, TFCond_RuneKnockout))
+        || !BalanceIsClass(attacker, TFClass_Sniper) || !IsShiv(weapon))
         return;
-
-    // Match the Southern Hospitality's Scorch Shot pushback and immunity check.
-    char code[256];
-    Format(code, sizeof(code),
-        "local p=EntIndexToHScript(%d);if(p!=null && !p.IsImmuneToPushback())self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");",
-        victim);
-    if (!BalanceAttributesRun(code))
-        return;
-
-    float impulse[3];
-    impulse[2] = PUSH_UPWARD;
-    if (!TF2_IsPlayerInCondition(victim, TFCond_KnockedIntoAir))
-        TF2_StunPlayer(victim, SCORCH_SLOW_DURATION, 1.0, TF_STUNFLAG_SLOWDOWN, attacker);
-    SDKCall(g_Pushback, victim, impulse, attacker);
+    BalancePushEnemy(victim, attacker, PUSH_UPWARD, SCORCH_SLOW_DURATION);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)

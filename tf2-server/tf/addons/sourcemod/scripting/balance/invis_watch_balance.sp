@@ -142,6 +142,8 @@ public void OnGameFrame()
 {
     for (int client = 1; client <= MaxClients; client++)
     {
+        if (g_Watch[client] == INVALID_ENT_REFERENCE && g_AppliedWatch[client] == INVALID_ENT_REFERENCE)
+            continue;
         if (!IsClientInGame(client))
             continue;
         int watch = EntRefToEntIndex(g_Watch[client]);

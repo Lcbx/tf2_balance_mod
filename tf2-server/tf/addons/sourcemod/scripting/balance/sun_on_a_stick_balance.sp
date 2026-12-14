@@ -50,12 +50,13 @@ bool IsSunOnAStick(int weapon)
 public void OnTakeDamagePost(int victim, int attacker, int inflictor, float damage,
     int damageType, int weapon, const float damageForce[3], const float damagePosition[3])
 {
-    if (victim <= 0 || victim > MaxClients || !IsClientInGame(victim)
+    if (inflictor != attacker || damage <= 0.0 || (damageType & DMG_CLUB) == 0
+        || (damageType & DMG_BURN) != 0
+        || victim <= 0 || victim > MaxClients || !IsClientInGame(victim)
         || attacker <= 0 || attacker > MaxClients || !IsClientInGame(attacker)
         || !IsPlayerAlive(attacker) || attacker == victim
         || GetClientTeam(attacker) == GetClientTeam(victim)
-        || inflictor != attacker || damage <= 0.0 || (damageType & DMG_CLUB) == 0
-        || (damageType & DMG_BURN) != 0 || !IsSunOnAStick(weapon))
+        || !IsSunOnAStick(weapon))
         return;
 
     int reference = EntIndexToEntRef(weapon);

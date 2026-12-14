@@ -87,6 +87,7 @@ public void ApplyToClient(any userid)
     int jumper = GetPlayerWeaponSlot(client, class == TFClass_Soldier ? TFWeaponSlot_Secondary : TFWeaponSlot_Primary);
     if (!IsBaseJumper(jumper))
         return;
+    BalancePruneEntityRefs(g_Jumpers);
 
     int reference = EntIndexToEntRef(jumper);
     if (g_Jumpers.FindValue(reference) != -1)

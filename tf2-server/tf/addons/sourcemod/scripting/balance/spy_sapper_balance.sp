@@ -115,9 +115,13 @@ public void OnGameFrame()
         float desired = 1.0;
         if (BalanceIsClass(client, TFClass_Spy) && IsPlayerAlive(client))
         {
-            weapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
-            if (IsSapper(weapon))
-                desired = DisguiseScale(client);
+            float scale = DisguiseScale(client);
+            if (scale != 1.0)
+            {
+                weapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
+                if (IsSapper(weapon))
+                    desired = scale;
+            }
         }
 
         int tracked = EntRefToEntIndex(g_SapperRef[client]);

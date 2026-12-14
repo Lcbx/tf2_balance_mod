@@ -70,6 +70,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, 2);
     if (!IsRunningGloves(weapon))
         return;
+    BalancePruneEntityRefs(g_Gloves);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Gloves.FindValue(reference) == -1)

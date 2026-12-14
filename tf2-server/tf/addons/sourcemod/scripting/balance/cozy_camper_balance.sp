@@ -62,6 +62,7 @@ public void ApplyToClient(any userid)
             || GetEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex") != CAMPER_INDEX)
             continue;
 
+        BalancePruneEntityRefs(g_Campers);
         int reference = EntIndexToEntRef(wearable);
         int index = g_Campers.FindValue(reference);
         if (index != -1)

@@ -78,6 +78,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, 0);
     if (!IsDiamondback(weapon))
         return;
+    BalancePruneEntityRefs(g_Diamondbacks);
 
     int reference = EntIndexToEntRef(weapon);
     bool firstApply = g_Diamondbacks.FindValue(reference) == -1;
@@ -86,10 +87,8 @@ public void ApplyToClient(any userid)
     else
         BalanceRestoreAttribute(weapon, "maxammo secondary reduced", "ammo");
 
-    // Clear an already active Diamondback crit boost before disabling its source.
-    if (firstApply && GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon") == weapon
-        && GetEntProp(client, Prop_Send, "m_iRevengeCrits") > 0)
-        TF2_RemoveCondition(client, TFCond_Kritzkrieged);
+    // TFCond_Kritzkrieged may also be supplied by a Medic or another source.
+    // Do not forcibly remove it when this plugin is loaded mid-life.
     BalanceDisableAttribute(weapon, "sapper kills collect crits", "crits");
     BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo secondary reduced", RESERVE_AMMO_SCALE, RESERVE_AMMO_LIMIT);
 }

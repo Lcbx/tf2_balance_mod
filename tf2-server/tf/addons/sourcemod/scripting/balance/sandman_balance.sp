@@ -21,7 +21,6 @@ public Plugin myinfo =
 };
 
 ArrayList g_Sandmen;
-int g_MarkedTarget[MAXPLAYERS + 1];
 ConVar g_MarkDuration;
 
 public void OnPluginStart()
@@ -41,19 +40,11 @@ public void OnMapStart()
 {
     BalanceAttributesOnMapStart();
     g_Sandmen.Clear();
-    for (int client = 1; client <= MaxClients; client++)
-        g_MarkedTarget[client] = 0;
 }
 
 public void OnClientPutInServer(int client)
 {
-    g_MarkedTarget[client] = 0;
     SDKHook(client, SDKHook_OnTakeDamagePost, OnTakeDamagePost);
-}
-
-public void OnClientDisconnect(int client)
-{
-    g_MarkedTarget[client] = 0;
 }
 
 bool RestoreSandman(int weapon)
@@ -98,6 +89,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Melee);
     if (!IsSandman(weapon))
         return;
+    BalancePruneEntityRefs(g_Sandmen);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Sandmen.FindValue(reference) == -1)
@@ -115,23 +107,20 @@ public void OnTakeDamagePost(int victim, int attacker, int inflictor, float dama
 {
     // TF2 uses the launcher as both inflictor and weapon for a baseball hit;
     // a bat swing instead uses the player as inflictor.
-    if (victim <= 0 || victim > MaxClients || !IsClientInGame(victim) || !IsPlayerAlive(victim)
+    if (damage <= 0.0 || inflictor != weapon
+        || victim <= 0 || victim > MaxClients || !IsClientInGame(victim) || !IsPlayerAlive(victim)
         || attacker <= 0 || attacker > MaxClients || !IsClientInGame(attacker)
         || attacker == victim || GetClientTeam(attacker) == GetClientTeam(victim)
-        || damage <= 0.0 || inflictor != weapon || !IsSandman(weapon))
+        || !IsSandman(weapon))
         return;
 
-    // Match TF2's normal mark-for-death duration and one-target limit.
-    int previous = GetClientOfUserId(g_MarkedTarget[attacker]);
-    if (previous > 0 && IsClientInGame(previous)
-        && TF2_IsPlayerInCondition(previous, TFCond_MarkedForDeath))
-        TF2_RemoveCondition(previous, TFCond_MarkedForDeath);
+    // The engine merges marks from different sources. Let prior marks expire
+    // naturally instead of forcibly removing another player's condition.
     float duration = g_MarkDuration == null ? DEFAULT_MARK_DURATION : g_MarkDuration.FloatValue;
     if (HasEntProp(victim, Prop_Send, "m_bIsMiniBoss")
         && GetEntProp(victim, Prop_Send, "m_bIsMiniBoss"))
         duration *= 0.5;
     TF2_AddCondition(victim, TFCond_MarkedForDeath, duration, attacker);
-    g_MarkedTarget[attacker] = GetClientUserId(victim);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)
@@ -141,6 +130,6 @@ public void BalanceOnLoadoutItem(int client, int weapon)
         char damage[24], delay[24];
         BalanceFormatPercentChange(damage, sizeof(damage), DAMAGE_SCALE);
         BalanceFormatPercentChange(delay, sizeof(delay), FIRE_DELAY_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Sandman: no health penalty; %s damage; %s swing delay; ball hits mark enemies for death.", damage, delay);
+        PrintToChat(client, "\x04[Balance]\x01 Sandman: no health penalty; %s damage; %s swing delay; ball hits mark enemies for death until the marks expire.", damage, delay);
     }
 }

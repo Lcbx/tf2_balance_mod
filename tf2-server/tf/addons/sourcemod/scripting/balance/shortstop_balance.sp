@@ -77,6 +77,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
     if (!IsShortstop(weapon))
         return;
+    BalancePruneEntityRefs(g_Shortstops);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Shortstops.FindValue(reference) == -1)

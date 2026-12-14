@@ -67,6 +67,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, 2);
     if (!IsEternalReward(weapon))
         return;
+    BalancePruneEntityRefs(g_Knives);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Knives.FindValue(reference) == -1)

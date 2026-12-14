@@ -73,6 +73,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
     if (!IsCrossbow(weapon))
         return;
+    BalancePruneEntityRefs(g_Crossbows);
 
     int reference = EntIndexToEntRef(weapon);
     int index = g_Crossbows.FindValue(reference);

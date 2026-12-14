@@ -95,6 +95,8 @@ public void ApplyToClient(any userid)
     if (!IsNatascha(weapon))
         return;
 
+    BalancePruneEntityRefs(g_Nataschas);
+    BalancePruneEntityRefs(g_SpeedWeapons);
     int reference = EntIndexToEntRef(weapon);
     if (g_Nataschas.FindValue(reference) == -1)
         g_Nataschas.Push(reference);

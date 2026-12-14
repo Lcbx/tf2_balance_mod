@@ -74,6 +74,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, 0);
     if (!IsEnforcer(weapon))
         return;
+    BalancePruneEntityRefs(g_Enforcers);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Enforcers.FindValue(reference) == -1)
@@ -90,20 +91,8 @@ public void ApplyToClient(any userid)
     BalanceDisableAttribute(weapon, "dmg pierces resists absorbs", "piercing");
     BalanceSetAttribute(weapon, "mark for death", "mark", 1.0);
     if (BalanceApplyAttributeMultiplier(weapon, "clip size penalty", "clip", CLIP_SIZE_SCALE))
-        ClampEnforcerClip(weapon);
+        BalanceClampClip(weapon);
     BalanceApplyWeaponAmmoMultiplier(client, weapon, "maxammo secondary reduced", RESERVE_AMMO_SCALE, RESERVE_AMMO_LIMIT);
-}
-
-void ClampEnforcerClip(int weapon)
-{
-    // Applying an attribute does not remove rounds already loaded. Ask TF2 for
-    // the actual maximum so other clip-size modifiers still work.
-    char code[384];
-    Format(code, sizeof(code),
-        "local w=EntIndexToHScript(%d);if(w!=null){local max=w.GetMaxClip1();if(max>=0){if(w.Clip1()>max)w.SetClip1(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}",
-        weapon);
-    if (!BalanceAttributesRun(code))
-        LogError("Could not clamp Enforcer clip on entity %d", weapon);
 }
 
 public void BalanceOnLoadoutItem(int client, int weapon)

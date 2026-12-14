@@ -21,6 +21,44 @@ stock bool BalanceWeaponClassname(int weapon, char[] classname, int maxlength)
     return true;
 }
 
+// Keep live entity references for unload restoration without accumulating stale
+// references when players respawn or change loadouts during a long map.
+stock void BalancePruneEntityRefs(ArrayList references)
+{
+    for (int i = references.Length - 1; i >= 0; i--)
+    {
+        int entity = EntRefToEntIndex(references.Get(i));
+        if (entity == INVALID_ENT_REFERENCE || !IsValidEntity(entity))
+            references.Erase(i);
+    }
+}
+
+stock bool BalanceClampHealth(int client)
+{
+    if (client < 1 || client > MaxClients || !IsClientInGame(client))
+        return false;
+    char code[384];
+    Format(code, sizeof(code),
+        "local p=EntIndexToHScript(%d);if(p!=null){local max=p.GetMaxHealth();if(p.GetHealth()>max)p.SetHealth(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}", client);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Could not clamp health for client %d", client);
+    return false;
+}
+
+stock bool BalanceClampClip(int weapon)
+{
+    if (weapon <= MaxClients || !IsValidEntity(weapon))
+        return false;
+    char code[384];
+    Format(code, sizeof(code),
+        "local w=EntIndexToHScript(%d);if(w!=null){local max=w.GetMaxClip1();if(max>=0){if(w.Clip1()>max)w.SetClip1(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}", weapon);
+    if (BalanceAttributesRun(code))
+        return true;
+    LogError("Could not clamp clip on entity %d", weapon);
+    return false;
+}
+
 // Stock and stat-equivalent reskins, excluding Spy's knife.
 stock bool BalanceIsStockMelee(int client, int weapon)
 {

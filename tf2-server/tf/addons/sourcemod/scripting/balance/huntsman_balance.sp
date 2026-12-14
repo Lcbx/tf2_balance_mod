@@ -66,6 +66,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, 0);
     if (!IsHuntsman(weapon))
         return;
+    BalancePruneEntityRefs(g_Bows);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Bows.FindValue(reference) == -1)

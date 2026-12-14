@@ -70,6 +70,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
     if (!IsBackburner(weapon))
         return;
+    BalancePruneEntityRefs(g_Backburners);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Backburners.FindValue(reference) == -1)

@@ -65,6 +65,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Melee);
     if (!IsClaidheamhMor(weapon))
         return;
+    BalancePruneEntityRefs(g_Swords);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Swords.FindValue(reference) == -1)

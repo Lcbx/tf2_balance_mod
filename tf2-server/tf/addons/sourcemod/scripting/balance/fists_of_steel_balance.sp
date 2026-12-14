@@ -66,6 +66,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Melee);
     if (!IsFistsOfSteel(weapon))
         return;
+    BalancePruneEntityRefs(g_Fists);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Fists.FindValue(reference) == -1)

@@ -66,6 +66,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
     if (!IsGasPasser(weapon))
         return;
+    BalancePruneEntityRefs(g_GasPassers);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_GasPassers.FindValue(reference) == -1)

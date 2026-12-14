@@ -65,6 +65,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
     if (!IsBuffaloSteak(weapon))
         return;
+    BalancePruneEntityRefs(g_Steaks);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Steaks.FindValue(reference) == -1)

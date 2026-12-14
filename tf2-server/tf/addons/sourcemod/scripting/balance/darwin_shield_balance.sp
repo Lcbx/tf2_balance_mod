@@ -73,6 +73,7 @@ public void ApplyToClient(any userid)
         int definition = GetEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex");
         if (definition != DARWIN_INDEX)
             continue;
+        BalancePruneEntityRefs(g_Wearables);
 
         int reference = EntIndexToEntRef(wearable);
         if (g_Wearables.FindValue(reference) == -1)

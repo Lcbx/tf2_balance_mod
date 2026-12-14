@@ -66,6 +66,7 @@ public void ApplyToClient(any userid)
     if (!IsVaccinator(weapon))
         return;
 
+    BalancePruneEntityRefs(g_Vaccinators);
     int reference = EntIndexToEntRef(weapon);
     int index = g_Vaccinators.FindValue(reference);
     if (index != -1)

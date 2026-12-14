@@ -19,6 +19,8 @@ public Plugin myinfo =
 ArrayList g_Knives;
 ArrayList g_PenaltyApplied;
 ArrayList g_RetryAfter;
+int g_ClientKnife[MAXPLAYERS + 1];
+int g_ClientKnifeIndex[MAXPLAYERS + 1];
 
 public void OnPluginStart()
 {
@@ -28,6 +30,7 @@ public void OnPluginStart()
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
     {
+        ResetKnifeCache(client);
         if (IsClientInGame(client))
             RequestFrame(ApplyToClient, GetClientUserId(client));
     }
@@ -39,6 +42,19 @@ public void OnMapStart()
     g_Knives.Clear();
     g_PenaltyApplied.Clear();
     g_RetryAfter.Clear();
+    for (int client = 1; client <= MaxClients; client++)
+        ResetKnifeCache(client);
+}
+
+public void OnClientDisconnect(int client)
+{
+    ResetKnifeCache(client);
+}
+
+void ResetKnifeCache(int client)
+{
+    g_ClientKnife[client] = INVALID_ENT_REFERENCE;
+    g_ClientKnifeIndex[client] = -1;
 }
 
 public void OnPluginEnd()
@@ -79,7 +95,7 @@ public void OnGameFrame()
     for (int client = 1; client <= MaxClients; client++)
     {
         if (BalanceIsClass(client, TFClass_Spy) && IsPlayerAlive(client))
-            ApplyToClient(GetClientUserId(client));
+            UpdateClientKnife(client);
     }
 }
 
@@ -108,18 +124,36 @@ public void ApplyToClient(any userid)
     int client = GetClientOfUserId(userid);
     if (!BalanceIsClass(client, TFClass_Spy) || !IsPlayerAlive(client))
         return;
+    UpdateClientKnife(client);
+}
 
+void UpdateClientKnife(int client)
+{
     int weapon = GetPlayerWeaponSlot(client, 2);
-    if (!IsKnife(weapon))
+    if (weapon <= MaxClients || !IsValidEntity(weapon))
         return;
 
     int reference = EntIndexToEntRef(weapon);
-    int index = g_Knives.FindValue(reference);
-    if (index == -1)
+    int index = g_ClientKnifeIndex[client];
+    // Pruning can shift list positions, so verify the cached index as well as
+    // the entity reference before avoiding the classname and linear searches.
+    if (g_ClientKnife[client] != reference || index < 0 || index >= g_Knives.Length
+        || g_Knives.Get(index) != reference)
     {
-        index = g_Knives.Push(reference);
-        g_PenaltyApplied.Push(false);
-        g_RetryAfter.Push(0.0);
+        if (!IsKnife(weapon))
+        {
+            ResetKnifeCache(client);
+            return;
+        }
+        index = g_Knives.FindValue(reference);
+        if (index == -1)
+        {
+            index = g_Knives.Push(reference);
+            g_PenaltyApplied.Push(false);
+            g_RetryAfter.Push(0.0);
+        }
+        g_ClientKnife[client] = reference;
+        g_ClientKnifeIndex[client] = index;
     }
 
     bool shouldApply = !TF2_IsPlayerInCondition(client, TFCond_Cloaked)

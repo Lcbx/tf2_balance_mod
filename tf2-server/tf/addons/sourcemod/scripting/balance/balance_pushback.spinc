@@ -1,0 +1,40 @@
+#if defined _balance_pushback_included
+    #endinput
+#endif
+#define _balance_pushback_included
+
+Handle g_BalancePushback = null;
+
+stock void BalanceInitPushback()
+{
+    GameData config = new GameData("balance-ammo");
+    if (config == null)
+        SetFailState("Missing balance-ammo gamedata; run the balance build script");
+    StartPrepSDKCall(SDKCall_Player);
+    if (!PrepSDKCall_SetFromConf(config, SDKConf_Signature, "CTFPlayer::ApplyGenericPushbackImpulse"))
+        SetFailState("Could not find TF2's pushback function; balance-ammo gamedata may need updating");
+    PrepSDKCall_AddParameter(SDKType_Vector, SDKPass_ByRef);
+    PrepSDKCall_AddParameter(SDKType_CBasePlayer, SDKPass_Pointer);
+    g_BalancePushback = EndPrepSDKCall();
+    delete config;
+    if (g_BalancePushback == null)
+        SetFailState("Could not prepare TF2's pushback function");
+}
+
+// Match the Scorch Shot's immunity check, slow and upward impulse.
+stock void BalancePushEnemy(int victim, int attacker, float upward, float slowDuration)
+{
+    if (TF2_IsPlayerInCondition(victim, TFCond_RuneKnockout))
+        return;
+    char code[256];
+    Format(code, sizeof(code),
+        "local p=EntIndexToHScript(%d);if(p!=null && !p.IsImmuneToPushback())self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");",
+        victim);
+    if (!BalanceAttributesRun(code))
+        return;
+    float impulse[3];
+    impulse[2] = upward;
+    if (!TF2_IsPlayerInCondition(victim, TFCond_KnockedIntoAir))
+        TF2_StunPlayer(victim, slowDuration, 1.0, TF_STUNFLAG_SLOWDOWN, attacker);
+    SDKCall(g_BalancePushback, victim, impulse, attacker);
+}

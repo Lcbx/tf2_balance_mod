@@ -109,7 +109,8 @@ public void OnGameFrame()
 {
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsClientInGame(client))
+        if ((g_LastBoots[client] != INVALID_ENT_REFERENCE || g_DamageActive[client] || g_CacheDirty[client])
+            && IsClientInGame(client))
             UpdateDamageBonus(client, GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon"));
     }
 }

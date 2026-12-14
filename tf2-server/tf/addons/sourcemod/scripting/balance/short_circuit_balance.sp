@@ -104,12 +104,7 @@ public void ApplyToClient(any userid)
     if (!client || !IsClientInGame(client) || !IsPlayerAlive(client))
         return;
 
-    for (int i = g_ShortCircuits.Length - 1; i >= 0; i--)
-    {
-        int tracked = EntRefToEntIndex(g_ShortCircuits.Get(i));
-        if (tracked == INVALID_ENT_REFERENCE || !IsValidEntity(tracked))
-            g_ShortCircuits.Erase(i);
-    }
+    BalancePruneEntityRefs(g_ShortCircuits);
 
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
     if (!BalanceIsClass(client, TFClass_Engineer) || !IsShortCircuit(weapon))
@@ -130,12 +125,7 @@ public void ApplyToClient(any userid)
     // Clamp when the penalty is first equipped or after spawning, not on resupply.
     if (g_LastShortCircuit[client] != reference)
     {
-        char code[384];
-        Format(code, sizeof(code),
-            "local p=EntIndexToHScript(%d);if(p!=null){local max=p.GetMaxHealth();if(p.GetHealth()>max)p.SetHealth(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}",
-            client);
-        if (!BalanceAttributesRun(code))
-            LogError("Could not clamp health after applying the Short Circuit penalty to client %d", client);
+        BalanceClampHealth(client);
         g_LastShortCircuit[client] = reference;
     }
 }

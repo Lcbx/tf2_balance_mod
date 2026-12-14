@@ -67,6 +67,7 @@ public void ApplyToClient(any userid)
     if (!IsAmbassador(weapon))
         return;
 
+    BalancePruneEntityRefs(g_Ambassadors);
     int reference = EntIndexToEntRef(weapon);
     int index = g_Ambassadors.FindValue(reference);
     if (index != -1)

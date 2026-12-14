@@ -133,6 +133,8 @@ public void OnGameFrame()
 {
     for (int client = 1; client <= MaxClients; client++)
     {
+        if (g_WeaponRef[client] == INVALID_ENT_REFERENCE)
+            continue;
         if (!BalanceIsClass(client, TFClass_Scout) || !IsPlayerAlive(client))
             continue;
         int weapon = EntRefToEntIndex(g_WeaponRef[client]);

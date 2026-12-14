@@ -3,7 +3,7 @@
 
 #include <sourcemod>
 #include <tf2_stocks>
-#include "balance_attributes.spinc"
+#include "balance_common.spinc"
 
 #define RAZORBACK_INDEX 57
 #define HEALTH_PENALTY 40
@@ -82,6 +82,7 @@ public void ApplyToClient(any userid)
         if (GetEntPropEnt(wearable, Prop_Send, "m_hOwnerEntity") != client
             || GetEntProp(wearable, Prop_Send, "m_iItemDefinitionIndex") != RAZORBACK_INDEX)
             continue;
+        BalancePruneEntityRefs(g_Razorbacks);
 
         int reference = EntIndexToEntRef(wearable);
         int index = g_Razorbacks.FindValue(reference);
@@ -95,12 +96,7 @@ public void ApplyToClient(any userid)
         // Clamp only when first equipping the penalty, not on resupply.
         if (g_LastRazorback[client] == INVALID_ENT_REFERENCE)
         {
-            char code[384];
-            Format(code, sizeof(code),
-                "local p=EntIndexToHScript(%d);if(p!=null){local max=p.GetMaxHealth();if(p.GetHealth()>max)p.SetHealth(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}",
-                client);
-            if (!BalanceAttributesRun(code))
-                LogError("Could not clamp health after applying the Razorback penalty to client %d", client);
+            BalanceClampHealth(client);
         }
 
         g_LastRazorback[client] = reference;

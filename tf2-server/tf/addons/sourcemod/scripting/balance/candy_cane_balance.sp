@@ -89,6 +89,8 @@ public void ApplyToClient(any userid)
     if (!IsCandyCane(weapon))
         return;
 
+    BalancePruneEntityRefs(g_Canes);
+    BalancePruneEntityRefs(g_SpeedCanes);
     int reference = EntIndexToEntRef(weapon);
     if (g_Canes.FindValue(reference) == -1)
         g_Canes.Push(reference);

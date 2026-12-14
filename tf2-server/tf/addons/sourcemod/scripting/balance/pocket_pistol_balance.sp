@@ -71,6 +71,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
     if (!IsPocketPistol(weapon))
         return;
+    BalancePruneEntityRefs(g_Pistols);
 
     int reference = EntIndexToEntRef(weapon);
     int index = g_Pistols.FindValue(reference);
@@ -88,12 +89,7 @@ public void ApplyToClient(any userid)
     if (BalanceSetAttribute(weapon, CLIP_ATTRIBUTE, "clip", CLIP_SCALE))
     {
         // Applying the smaller clip to a loaded weapon must not leave extra rounds.
-        char code[384];
-        Format(code, sizeof(code),
-            "local w=EntIndexToHScript(%d);if(w!=null){local max=w.GetMaxClip1();if(max>=0){if(w.Clip1()>max)w.SetClip1(max);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}",
-            weapon);
-        if (!BalanceAttributesRun(code))
-            LogError("Could not clamp Pocket Pistol clip on entity %d", weapon);
+        BalanceClampClip(weapon);
     }
 }
 

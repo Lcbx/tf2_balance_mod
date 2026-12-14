@@ -79,6 +79,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
     if (!IsThruster(weapon))
         return;
+    BalancePruneEntityRefs(g_Thrusters);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Thrusters.FindValue(reference) == -1)

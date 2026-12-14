@@ -70,6 +70,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Melee);
     if (!IsFan(weapon))
         return;
+    BalancePruneEntityRefs(g_Fans);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Fans.FindValue(reference) == -1)

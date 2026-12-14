@@ -67,6 +67,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Melee);
     if (!IsUbersaw(weapon))
         return;
+    BalancePruneEntityRefs(g_Ubersaws);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Ubersaws.FindValue(reference) == -1)

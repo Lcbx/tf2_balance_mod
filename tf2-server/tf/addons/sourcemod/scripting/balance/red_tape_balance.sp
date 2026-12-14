@@ -108,6 +108,7 @@ public void ApplyToClient(any userid)
     if (!IsRecorder(weapon))
         return;
 
+    BalancePruneEntityRefs(g_Recorders);
     int reference = EntIndexToEntRef(weapon);
     int index = g_Recorders.FindValue(reference);
     if (index != -1)

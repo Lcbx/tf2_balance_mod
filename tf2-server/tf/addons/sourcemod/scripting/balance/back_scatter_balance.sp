@@ -66,6 +66,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
     if (!IsBackScatter(weapon))
         return;
+    BalancePruneEntityRefs(g_BackScatters);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_BackScatters.FindValue(reference) == -1)

@@ -145,6 +145,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
     if (!IsScorchShot(weapon))
         return;
+    BalancePruneEntityRefs(g_ScorchShots);
 
     int reference = EntIndexToEntRef(weapon);
     int index = g_ScorchShots.FindValue(reference);

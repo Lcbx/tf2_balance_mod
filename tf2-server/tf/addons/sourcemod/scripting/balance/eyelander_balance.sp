@@ -83,6 +83,7 @@ public void ApplyToClient(any userid)
     if (!IsEyelander(weapon))
         return;
 
+    BalancePruneEntityRefs(g_Swords);
     int reference = EntIndexToEntRef(weapon);
     int index = g_Swords.FindValue(reference);
     if (index != -1)

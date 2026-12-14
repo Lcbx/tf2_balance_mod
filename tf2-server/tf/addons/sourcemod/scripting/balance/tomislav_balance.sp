@@ -67,6 +67,7 @@ public void ApplyToClient(any userid)
     int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
     if (!IsTomislav(weapon))
         return;
+    BalancePruneEntityRefs(g_Tomislavs);
 
     int reference = EntIndexToEntRef(weapon);
     if (g_Tomislavs.FindValue(reference) == -1)

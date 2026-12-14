@@ -89,6 +89,7 @@ public void ApplyToClient(any userid)
     if (!IsJarate(jar))
         return;
 
+    BalancePruneEntityRefs(g_Jars);
     int reference = EntIndexToEntRef(jar);
     int index = g_Jars.FindValue(reference);
     if (index != -1)
