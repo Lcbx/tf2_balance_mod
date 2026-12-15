@@ -5,14 +5,15 @@
 #include <sdktools>
 #include "balance_common.spinc"
 
-#define EYELANDER_SPEED_SCALE 0.95
-#define SPEED_ATTRIBUTE "mult_player_movespeed_active"
+#define DECAPITATE_ATTRIBUTE "decapitate type"
+#define HIT_BOOST_ATTRIBUTE "speed_boost_on_hit"
+#define HIT_BOOST_SECONDS 3.0
 
 public Plugin myinfo =
 {
     name = "Eyelander Balance",
     author = "TF2 balance mod",
-    description = "Reduce movement speed while the Eyelander is active",
+    description = "Replace Eyelander head collection with speed on hit",
     version = "1.0"
 };
 
@@ -41,8 +42,10 @@ public void OnPluginEnd()
         if (weapon == INVALID_ENT_REFERENCE || !IsValidEntity(weapon))
             continue;
         int client = GetEntPropEnt(weapon, Prop_Send, "m_hOwnerEntity");
-        if (BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed"))
-            AdjustActiveSpeed(client, weapon, 1.0 / EYELANDER_SPEED_SCALE);
+        bool decapitateRestored = BalanceRestoreDisabledAttribute(weapon, DECAPITATE_ATTRIBUTE, "decapitate");
+        BalanceRestoreAttribute(weapon, HIT_BOOST_ATTRIBUTE, "hit_boost");
+        if (decapitateRestored)
+            RecalculateSpeed(client);
     }
     BalanceAttributesShutdown();
 }
@@ -63,15 +66,22 @@ bool IsEyelander(int weapon)
     return item == 132 || item == 266 || item == 482 || item == 1082;
 }
 
-// Attribute changes do not themselves recalculate the player's cached speed.
-void AdjustActiveSpeed(int client, int weapon, float multiplier)
+// These conditions cause TF2 to recalculate speed on both addition and removal.
+// Preserve any existing condition and its duration by using one that is absent.
+void RecalculateSpeed(int client)
 {
-    if (!BalanceIsClass(client, TFClass_DemoMan) || !IsPlayerAlive(client)
-        || GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon") != weapon)
+    if (!BalanceIsClass(client, TFClass_DemoMan) || !IsPlayerAlive(client))
         return;
-    float speed = GetEntPropFloat(client, Prop_Send, "m_flMaxspeed");
-    if (speed > 1.0)
-        SetEntPropFloat(client, Prop_Send, "m_flMaxspeed", speed * multiplier);
+    TFCond condition = TFCond_SpeedBuffAlly;
+    if (TF2_IsPlayerInCondition(client, condition))
+        condition = TFCond_DisguisedAsDispenser;
+    if (TF2_IsPlayerInCondition(client, condition))
+    {
+        LogError("Could not recalculate speed for client %d: both refresh conditions are active", client);
+        return;
+    }
+    TF2_AddCondition(client, condition);
+    TF2_RemoveCondition(client, condition);
 }
 
 public void ApplyToClient(any userid)
@@ -85,18 +95,22 @@ public void ApplyToClient(any userid)
 
     BalancePruneEntityRefs(g_Swords);
     int reference = EntIndexToEntRef(weapon);
-    int index = g_Swords.FindValue(reference);
-    if (index != -1)
+    if (g_Swords.FindValue(reference) != -1)
     {
-        if (!BalanceRestoreAttribute(weapon, SPEED_ATTRIBUTE, "speed"))
+        bool decapitateRestored = BalanceRestoreDisabledAttribute(weapon, DECAPITATE_ATTRIBUTE, "decapitate");
+        bool boostRestored = BalanceRestoreAttribute(weapon, HIT_BOOST_ATTRIBUTE, "hit_boost");
+        if (decapitateRestored)
+            RecalculateSpeed(client);
+        if (!decapitateRestored || !boostRestored)
             return;
-        g_Swords.Erase(index);
-        AdjustActiveSpeed(client, weapon, 1.0 / EYELANDER_SPEED_SCALE);
     }
-    if (BalanceApplyAttributeMultiplier(weapon, SPEED_ATTRIBUTE, "speed", EYELANDER_SPEED_SCALE))
-    {
+    else
         g_Swords.Push(reference);
-        AdjustActiveSpeed(client, weapon, EYELANDER_SPEED_SCALE);
+
+    if (BalanceDisableAttribute(weapon, DECAPITATE_ATTRIBUTE, "decapitate"))
+    {
+        BalanceSetAttribute(weapon, HIT_BOOST_ATTRIBUTE, "hit_boost", HIT_BOOST_SECONDS);
+        RecalculateSpeed(client);
     }
 }
 
@@ -104,8 +118,6 @@ public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_DemoMan) && IsEyelander(weapon))
     {
-        char speed[24];
-        BalanceFormatPercentChange(speed, sizeof(speed), EYELANDER_SPEED_SCALE);
-        PrintToChat(client, "\x04[Balance]\x01 Eyelander: %s movement speed while active.", speed);
+        PrintToChat(client, "\x04[Balance]\x01 Eyelander: no head bonuses; speed boost for %.0f seconds on hit.", HIT_BOOST_SECONDS);
     }
 }

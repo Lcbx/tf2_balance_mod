@@ -122,6 +122,12 @@ class GuideTests(unittest.TestCase):
         old = (Kind.NEGATIVE, 'Costs 65 metal per energy ball', Status.REMOVED)
         self.assertEqual(lines[lines.index(old) + 1], (Kind.NEGATIVE, f'Costs {cost} metal per energy ball', Status.ADDED))
 
+    def test_panic_attack_spread_matches_plugin(self):
+        source = (ROOT.parent / 'tf2-server/tf/addons/sourcemod/scripting/balance/panic_attack_balance.sp').read_text(encoding='utf-8')
+        scale = float(re.search(r'^#define SPREAD_PER_MISSING_SHELL ([\d.]+)', source, re.MULTILINE).group(1))
+        lines = stats.panic_attack[4]
+        self.assertIn((Kind.NEGATIVE, f'+{scale:.0%} spread per missing shell', Status.ADDED), lines)
+
 
 class WikiTests(unittest.TestCase):
     def test_nested_and_hidden_spans(self):
