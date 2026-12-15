@@ -16,30 +16,14 @@ public Plugin myinfo =
     version = "1.0"
 };
 
-TFClassType g_LastClass[MAXPLAYERS + 1];
-
 public void OnPluginStart()
 {
     HookEvent("player_spawn", OnPlayerSpawn, EventHookMode_Post);
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsClientInGame(client))
-        {
-            g_LastClass[client] = TF2_GetPlayerClass(client);
-            if (IsPlayerAlive(client))
-                UpdateClassHealth(client);
-        }
+        if (IsClientInGame(client) && IsPlayerAlive(client))
+            UpdateClassHealth(client);
     }
-}
-
-public void OnClientPutInServer(int client)
-{
-    g_LastClass[client] = TFClass_Unknown;
-}
-
-public void OnClientDisconnect(int client)
-{
-    g_LastClass[client] = TFClass_Unknown;
 }
 
 public void OnMapStart()
@@ -68,12 +52,7 @@ public void ApplyAfterSpawn(any userid)
     if (!client || !IsClientInGame(client) || !IsPlayerAlive(client))
         return;
 
-    TFClassType playerClass = TF2_GetPlayerClass(client);
-    bool applied = UpdateClassHealth(client);
-    if (applied && playerClass != g_LastClass[client] && HasHealthBonusClass(client))
-        PrintClassBalance(client);
-    if (applied)
-        g_LastClass[client] = playerClass;
+    UpdateClassHealth(client);
 }
 
 void PrintClassBalance(int client)
@@ -94,12 +73,12 @@ bool HasHealthBonusClass(int client)
     return TF2_GetPlayerClass(client) == TFClass_Pyro;
 }
 
-bool UpdateClassHealth(int client)
+void UpdateClassHealth(int client)
 {
     if (!HasHealthBonusClass(client))
     {
         RemoveClassHealth(client, true);
-        return true;
+        return;
     }
 
     // Player attributes use a different VScript API from weapon attributes.
@@ -110,11 +89,7 @@ bool UpdateClassHealth(int client)
         "local p=EntIndexToHScript(%d);if(p!=null){p.ValidateScriptScope();local s=p.GetScriptScope();local k=\"balance_class_health\";local a=\"%s\";local v=p.GetCustomAttribute(a,-999.0);if((k in s && v==s[k]) || (!(k in s) && v == -999.0) || (k in s && v == -999.0)){local old=p.GetMaxHealth();local hp=p.GetHealth();p.AddCustomAttribute(a,%.1f,-1.0);if(p.GetCustomAttribute(a,-999.0)==%.1f){s[k]<-%.1f;local n=p.GetMaxHealth();if(hp==old && n>old) p.SetHealth(hp+n-old);self.__KeyValueFromString(\"targetname\",\"balance_attribute_ok\");}}}",
         client, HEALTH_ATTRIBUTE, HEALTH_BONUS, HEALTH_BONUS, HEALTH_BONUS);
     if (!BalanceAttributesRun(code))
-    {
         LogError("Could not apply class health bonus to client %d; the attribute may already be in use", client);
-        return false;
-    }
-    return true;
 }
 
 void RemoveClassHealth(int client, bool classChanged = false)

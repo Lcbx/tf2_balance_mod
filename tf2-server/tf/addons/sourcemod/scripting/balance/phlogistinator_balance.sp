@@ -11,6 +11,7 @@
 #define AIRBLAST_ATTRIBUTE "airblast disabled"
 #define AIRBLAST_COST_ATTRIBUTE "airblast cost increased"
 #define AIRBLAST_COST_SCALE 2.0
+#define AIRBLAST_SOUND "weapons/flame_thrower_airblast.wav"
 #define SPEED_ATTRIBUTE "mult_player_movespeed_active"
 #define SPEED_SCALE 0.93
 #define AFTERBURN_ATTRIBUTE "weapon burn dmg reduced"
@@ -87,6 +88,7 @@ public void OnClientPutInServer(int client)
 public void OnMapStart()
 {
     BalanceAttributesOnMapStart();
+    PrecacheSound(AIRBLAST_SOUND);
     g_BlastParticle = INVALID_STRING_INDEX;
     g_ParticleErrorLogged = false;
     g_Phlogs.Clear();
@@ -380,6 +382,9 @@ public void OnPostThinkPost(int client)
         float meter = GetEntPropFloat(client, Prop_Send, "m_flRageMeter");
         SetEntPropFloat(client, Prop_Send, "m_flRageMeter", meter * METER_REMAINING);
         ShowAirblast(client);
+        // The Phlog's client-side weapon does not play the predicted airblast sound.
+        if (!IsFakeClient(client))
+            EmitSoundToClient(client, AIRBLAST_SOUND);
     }
 }
 
