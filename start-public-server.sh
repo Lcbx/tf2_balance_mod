@@ -44,7 +44,7 @@ if (@(netstat -ano -p UDP | Where-Object { $_ -match '^\s*UDP\s+\S+:27015\s' }).
 
 # Steam reads the token during startup, before public.cfg is executed.
 $serverArgs = @(
-    '/box:DefaultBox', ('"' + $server + '"'), '-console', '-usercon', '-game', 'tf', '-enablefakeip',
+    '/box:DefaultBox', ('"' + $server + '"'), '-console', '-usercon', '-game', 'tf', '-enablefakeip', '-balance_public_bots',
     '-port', '27015', '+sv_setsteamaccount', $match.Groups[1].Value,
     '+exec', 'public.cfg', '+sv_use_steam_networking', '1', '+maxplayers', '24', '+map', $map
 )
