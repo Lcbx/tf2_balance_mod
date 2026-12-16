@@ -93,7 +93,7 @@ The normal `build-and-start.sh` launcher is for private testing: it requires a p
    bash start-public-server.sh ctf_2fort
    ```
 
-   The standalone Bash launcher starts the server with 24 player slots, enables Steam Networking, and uses Sandboxie Plus's `DefaultBox` and the default installation path `C:\Program Files\Sandboxie-Plus\Start.exe`. It fills each team to at least three players with bots, removing its bots as players join and keeping a slot open. Bots need a navigation mesh for the current map. The launcher reads the token from the comment in `public.cfg` and supplies it to the server at startup, before Steam logs in. The token can be visible to local process-inspection tools while the server is running. Stop the existing server before starting another instance on the same port.
+   The standalone Bash launcher starts the server with 24 player slots, enables Steam Networking, and uses Sandboxie Plus's `DefaultBox` and the default installation path `C:\Program Files\Sandboxie-Plus\Start.exe`. It fills each team to five players with bots, removing its bots as players join and removing all filler bots from a team once it has four human players. It also keeps a slot open. Bots need a navigation mesh for the current map. The launcher reads the token from the comment in `public.cfg` and supplies it to the server at startup, before Steam logs in. The token can be visible to local process-inspection tools while the server is running. Stop the existing server before starting another instance on the same port.
 
 5. Steam Networking uses a relay, so players do not need router port forwarding to join. Allow the server outbound Internet access in Sandboxie and any other firewall. To check the relay address, connect to the server locally and use the TF2 console:
 
@@ -153,6 +153,7 @@ Stop the server completely, then run from Git Bash at the project root:
 * **Back Scatter** (`back_scatter_balance.sp`)
 * **Candy Cane** (`candy_cane_balance.sp`)
 * **Fan O'War** (`fan_of_war_balance.sp`)
+* **Flying Guillotine** (`flying_guillotine_balance.sp`)
 * **Sun-on-a-Stick** (`sun_on_a_stick_balance.sp`)
 * **Sandman** (`sandman_balance.sp`)
 * **Shortstop** (`shortstop_balance.sp`)
@@ -192,7 +193,6 @@ Stop the server completely, then run from Git Bash at the project root:
 ### Heavy
 
 * **Natascha** (`natascha_balance.sp`)
-* **Tomislav** (`tomislav_balance.sp`)
 * **Dalokohs Bar & Fishcake** (`dalokohs_balance.sp`)
 * **Buffalo Steak Sandvich** (`buffalo_steak_balance.sp`)
 * **Fists of Steel** (`fists_of_steel_balance.sp`)

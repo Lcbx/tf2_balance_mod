@@ -10,12 +10,14 @@
 #define HOLSTER_RELOAD_TIME 1.3
 #define RELOAD_CHECK_INTERVAL 0.1
 #define SCRIPT_RETRY_DELAY 5.0
+#define SYRINGE_SPEED_SCALE 1.4
+#define SYRINGE_HEAL 6
 
 public Plugin myinfo =
 {
     name = "Syringe Gun Balance",
     author = "TF2 balance mod",
-    description = "Reload Medic's syringe guns while holstered",
+    description = "Faster syringes heal allies; syringe guns reload while holstered",
     version = "1.0"
 };
 
@@ -23,10 +25,13 @@ int g_Weapon[MAXPLAYERS + 1];
 float g_ReloadAt[MAXPLAYERS + 1];
 int g_LastClip[MAXPLAYERS + 1];
 int g_LastReserve[MAXPLAYERS + 1];
+ArrayList g_PendingSyringes;
 
 public void OnPluginStart()
 {
+    g_PendingSyringes = new ArrayList();
     HookEvent("post_inventory_application", OnInventoryApplied, EventHookMode_Post);
+    AddTempEntHook("EffectDispatch", OnEffectDispatch);
     CreateTimer(RELOAD_CHECK_INTERVAL, CheckReloads, _, TIMER_REPEAT);
     for (int client = 1; client <= MaxClients; client++)
         if (IsClientInGame(client))
@@ -39,6 +44,7 @@ public void OnPluginStart()
 public void OnMapStart()
 {
     BalanceAttributesOnMapStart();
+    g_PendingSyringes.Clear();
     for (int client = 1; client <= MaxClients; client++)
         g_Weapon[client] = INVALID_ENT_REFERENCE;
 }
@@ -69,6 +75,80 @@ bool IsSyringeGun(int weapon)
     char classname[64];
     return BalanceWeaponClassname(weapon, classname, sizeof(classname))
         && StrEqual(classname, "tf_weapon_syringegun_medic");
+}
+
+public void OnEntityCreated(int entity, const char[] classname)
+{
+    if (StrEqual(classname, "tf_projectile_syringe"))
+    {
+        SDKHook(entity, SDKHook_SpawnPost, OnSyringeSpawned);
+        SDKHook(entity, SDKHook_Touch, OnSyringeTouch);
+    }
+}
+
+public void OnSyringeSpawned(int entity)
+{
+    // The launcher and velocity are assigned after the projectile spawns.
+    // TF2 can call Spawn twice for the same syringe; schedule only one boost.
+    int reference = EntIndexToEntRef(entity);
+    if (g_PendingSyringes.FindValue(reference) == -1)
+    {
+        g_PendingSyringes.Push(reference);
+        RequestFrame(BoostSyringe, reference);
+    }
+}
+
+public void BoostSyringe(any reference)
+{
+    int pending = g_PendingSyringes.FindValue(reference);
+    if (pending != -1)
+        g_PendingSyringes.Erase(pending);
+    int syringe = EntRefToEntIndex(reference);
+    if (syringe == INVALID_ENT_REFERENCE || !HasEntProp(syringe, Prop_Send, "m_hLauncher")
+        || !IsSyringeGun(GetEntPropEnt(syringe, Prop_Send, "m_hLauncher")))
+        return;
+    float velocity[3];
+    GetEntPropVector(syringe, Prop_Data, "m_vecAbsVelocity", velocity);
+    ScaleVector(velocity, SYRINGE_SPEED_SCALE);
+    TeleportEntity(syringe, NULL_VECTOR, NULL_VECTOR, velocity);
+}
+
+// Scale the server-dispatched visual for recipients. The shooter's predicted
+// client-side effect does not pass through this hook and still uses stock speed.
+public Action OnEffectDispatch(const char[] name, const int[] clients, int count, float delay)
+{
+    int table = FindStringTable("EffectDispatch");
+    if (table == INVALID_STRING_TABLE || !TE_IsValidProp("m_iEffectName")
+        || !TE_IsValidProp("m_vStart[0]") || !TE_IsValidProp("m_vStart[1]")
+        || !TE_IsValidProp("m_vStart[2]"))
+        return Plugin_Continue;
+    int effect = TE_ReadNum("m_iEffectName");
+    if (effect < 0 || effect >= GetStringTableNumStrings(table))
+        return Plugin_Continue;
+    char effectName[64];
+    ReadStringTable(table, effect, effectName, sizeof(effectName));
+    if (!StrEqual(effectName, "ClientProjectile_Syringe"))
+        return Plugin_Continue;
+    TE_WriteFloat("m_vStart[0]", TE_ReadFloat("m_vStart[0]") * SYRINGE_SPEED_SCALE);
+    TE_WriteFloat("m_vStart[1]", TE_ReadFloat("m_vStart[1]") * SYRINGE_SPEED_SCALE);
+    TE_WriteFloat("m_vStart[2]", TE_ReadFloat("m_vStart[2]") * SYRINGE_SPEED_SCALE);
+    return Plugin_Continue;
+}
+
+public Action OnSyringeTouch(int syringe, int target)
+{
+    if (target < 1 || target > MaxClients || !IsClientInGame(target) || !IsPlayerAlive(target)
+        || !HasEntProp(syringe, Prop_Send, "m_hLauncher"))
+        return Plugin_Continue;
+    int owner = GetEntPropEnt(syringe, Prop_Send, "m_hOwnerEntity");
+    int weapon = GetEntPropEnt(syringe, Prop_Send, "m_hLauncher");
+    if (owner < 1 || owner > MaxClients || owner == target || !IsClientInGame(owner)
+        || GetClientTeam(owner) != GetClientTeam(target) || !IsSyringeGun(weapon))
+        return Plugin_Continue;
+
+    BalanceHealClient(target, SYRINGE_HEAL);
+    RemoveEntity(syringe);
+    return Plugin_Handled;
 }
 
 public void RefreshInventory(any userid)
@@ -182,5 +262,5 @@ public Action CheckReloads(Handle timer)
 public void BalanceOnLoadoutItem(int client, int weapon)
 {
     if (BalanceIsClass(client, TFClass_Medic) && IsSyringeGun(weapon))
-        PrintToChat(client, "\x04[Balance]\x01 Syringe guns reload after %.1f seconds holstered.", HOLSTER_RELOAD_TIME);
+        PrintToChat(client, "\x04[Balance]\x01 Syringe guns: +40%% projectile speed; heal allies for %d; reload after %.1f seconds holstered.", SYRINGE_HEAL, HOLSTER_RELOAD_TIME);
 }

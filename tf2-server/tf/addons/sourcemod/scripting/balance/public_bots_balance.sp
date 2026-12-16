@@ -5,7 +5,8 @@
 #include <commandline>
 #include <tf2_stocks>
 
-#define TEAM_MINIMUM 3
+#define TEAM_MINIMUM 5
+#define HUMAN_BOT_LIMIT 4
 #define FILLER_NAME "BalanceFillBot"
 
 public Plugin myinfo =
@@ -59,6 +60,7 @@ public void OnPluginEnd()
 public Action MaintainTeams(Handle timer)
 {
     int total[4];
+    int humans[4];
     bool used[TEAM_MINIMUM * 2];
     int connected;
     for (int client = 1; client <= MaxClients; client++)
@@ -75,6 +77,8 @@ public Action MaintainTeams(Handle timer)
         if (team != view_as<int>(TFTeam_Red) && team != view_as<int>(TFTeam_Blue))
             continue;
         total[team]++;
+        if (!IsFakeClient(client))
+            humans[team]++;
     }
 
     // Remove only our own bots when people join, or to leave a slot open.
@@ -84,6 +88,7 @@ public Action MaintainTeams(Handle timer)
             continue;
         int team = GetClientTeam(client);
         if ((team != view_as<int>(TFTeam_Red) && team != view_as<int>(TFTeam_Blue))
+            || humans[team] >= HUMAN_BOT_LIMIT
             || total[team] > TEAM_MINIMUM || connected >= MaxClients)
         {
             KickClient(client, "Making room for players");
@@ -106,9 +111,11 @@ public Action MaintainTeams(Handle timer)
         }
     if (number == -1)
         return Plugin_Continue;
-    if (red < TEAM_MINIMUM && (red <= blue || blue >= TEAM_MINIMUM))
+    bool fillRed = humans[view_as<int>(TFTeam_Red)] < HUMAN_BOT_LIMIT && red < TEAM_MINIMUM;
+    bool fillBlue = humans[view_as<int>(TFTeam_Blue)] < HUMAN_BOT_LIMIT && blue < TEAM_MINIMUM;
+    if (fillRed && (red <= blue || !fillBlue))
         ServerCommand("tf_bot_add 1 red %s%d noquota", FILLER_NAME, number);
-    else if (blue < TEAM_MINIMUM)
+    else if (fillBlue)
         ServerCommand("tf_bot_add 1 blue %s%d noquota", FILLER_NAME, number);
     return Plugin_Continue;
 }

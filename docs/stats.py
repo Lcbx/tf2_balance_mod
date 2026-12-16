@@ -91,6 +91,15 @@ CLASSES = [
             (Kind.NEGATIVE, '-75% damage penalty', Status.UNCHANGED),
             'A longer reach makes marking enemies more practical, while a slower swing speed makes missing more punishing.',
         ]),
+        ('Flying Guillotine', 'Secondary', 'Flying_Guillotine', 'cleaver', [
+            (Kind.POSITIVE, 'Dealing damage reduces recharge time (full meter at 300 damage)', Status.ADDED),
+            (Kind.POSITIVE, 'Long-distance hits reduce recharge time', Status.REMOVED),
+            (Kind.NEGATIVE, 'Meter charges in 5 seconds', Status.REMOVED),
+            (Kind.NEGATIVE, 'Meter charges in 15 seconds', Status.ADDED),
+            (Kind.NEGATIVE, 'No random critical hits', Status.UNCHANGED),
+            (Kind.NEUTRAL, 'On hit: causes bleeding', Status.UNCHANGED),
+            'Vanilla charges fast enough you can nearly use it like a primary. This tones it down and pushes use of the rest of your kit.',
+        ]),
         ('Mad Milk & reskins', 'Secondary', 'Mad_Milk', 'mutated milk', [
             (Kind.POSITIVE, 'Damage dealt to coated enemies restores health', Status.UNCHANGED),
             (Kind.POSITIVE, 'Can be used to extinguish teammates', Status.UNCHANGED),
@@ -335,14 +344,6 @@ CLASSES = [
             'Instead of slowing everyone else down, let\'s make Heavy more nimble.',
         ]),
         panic_attack,
-        ('Tomislav', 'Primary', 'Tomislav', '', [
-            (Kind.POSITIVE, '20% faster spin up time', Status.UNCHANGED),
-            (Kind.POSITIVE, '20% more accurate', Status.UNCHANGED),
-            (Kind.POSITIVE, 'Silent Killer: No barrel spin sound', Status.UNCHANGED),
-            (Kind.NEGATIVE, '20% slower firing speed', Status.REMOVED),
-            (Kind.NEGATIVE, '25% slower firing speed', Status.ADDED),
-            'Arguably the best primary. Toning it down a little.',
-        ]),
     ]),
     ('engineer', 'Engineer', '06', [
         with_slot(panic_attack, 'Primary'),
@@ -387,16 +388,18 @@ CLASSES = [
     ]),
     ('medic', 'Medic', '07', [
         ('Syringe guns', 'Primary', 'Syringe_Gun', '', [
-            (Kind.POSITIVE, 'Automatically reload after 1.3 seconds holstered', Status.ADDED),
+            (Kind.POSITIVE, '+40% projectile speed', Status.ADDED),
+            (Kind.POSITIVE, 'Syringes heal teammates for 6 health on hit', Status.ADDED),
+            (Kind.NEUTRAL, 'This weapon reloads automatically when not active', Status.ADDED),
             (Kind.NEUTRAL, 'Applies to all Syringe guns', Status.UNCHANGED),
-            'A little quality-of-life improvement.',
+            'Faster syringes are easier to land and give Medic another way to support teammates.',
         ]),
         ("Crusader's Crossbow", 'Primary', 'Crusader%27s_Crossbow', '', [
             (Kind.NEGATIVE, '+35% deploy time', Status.ADDED),
             (Kind.NEGATIVE, '-75% max primary ammo on wearer', Status.REMOVED),
             (Kind.NEGATIVE, '-93% max primary ammo on wearer', Status.ADDED),
             (Kind.NEGATIVE, 'No headshots', Status.UNCHANGED),
-            (Kind.NEUTRAL, 'Fires special bolts that heal teammates and deals damage based on distance traveled This weapon will reload automatically when not active', Status.UNCHANGED),
+            (Kind.NEUTRAL, 'Fires special bolts that heal teammates and deals damage based on distance traveled. This weapon reloads automatically when not active', Status.UNCHANGED),
             'Easily the best Medic primary. Making it a little more situational.',
         ]),
         ('Übersaw', 'Melee', '%C3%9Cbersaw', '', [
